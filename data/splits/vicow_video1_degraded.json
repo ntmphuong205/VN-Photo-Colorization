@@ -1,0 +1,6366 @@
+{
+ "vicow/video1/frame_0014.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0014.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0018.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0018.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0025.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0025.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0027.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0027.png",
+  "ops": [
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0053.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0053.png",
+  "ops": [
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0065.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0065.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0066.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0066.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_0067.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0067.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0068.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0068.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0071.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0071.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0072.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0072.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0076.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0076.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0078.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0078.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0084.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0084.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0093.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0093.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0095.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0095.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0096.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0096.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0109.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0109.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0110.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0110.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0111.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0111.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0112.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0112.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0113.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0113.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0114.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0114.png",
+  "ops": [
+   "blur",
+   "fade",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0115.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0115.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0116.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0116.png",
+  "ops": [
+   "blur",
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_0118.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0118.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0119.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0119.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0122.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0122.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0123.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0123.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0126.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0126.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0127.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0127.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0128.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0128.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0131.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0131.png",
+  "ops": [
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0134.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0134.png",
+  "ops": [
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0135.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0135.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0142.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0142.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0143.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0143.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0145.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0145.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0146.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0146.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0147.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0147.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0148.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0148.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0149.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0149.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0150.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0150.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0151.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0151.png",
+  "ops": [
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0152.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0152.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0153.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0153.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0155.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0155.png",
+  "ops": [
+   "blur",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0157.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0157.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0158.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0158.png",
+  "ops": [
+   "blur",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0159.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0159.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0163.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0163.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0166.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0166.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0171.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0171.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0172.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0172.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0173.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0173.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0175.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0175.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0178.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0178.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0181.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0181.png",
+  "ops": [
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0183.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0183.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0187.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0187.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0189.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0189.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0207.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0207.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0214.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0214.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0222.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0222.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0223.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0223.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0246.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0246.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0247.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0247.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0248.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0248.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0255.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0255.png",
+  "ops": [
+   "blur",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0258.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0258.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0259.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0259.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0260.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0260.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0261.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0261.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_0263.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0263.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0264.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0264.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0265.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0265.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0267.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0267.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0269.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0269.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0272.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0272.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0273.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0273.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0274.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0274.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0275.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0275.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0279.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0279.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0281.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0281.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0283.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0283.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0288.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0288.png",
+  "ops": [
+   "blur",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0291.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0291.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0292.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0292.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0296.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0296.png",
+  "ops": [
+   "stain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0299.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0299.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0301.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0301.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0302.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0302.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0309.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0309.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0310.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0310.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0312.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0312.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0313.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0313.png",
+  "ops": [
+   "fade",
+   "stain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0314.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0314.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0316.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0316.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0320.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0320.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0326.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0326.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0337.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0337.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0342.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0342.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0344.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0344.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0345.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0345.png",
+  "ops": [
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0346.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0346.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0348.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0348.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0349.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0349.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0350.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0350.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0351.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0351.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0352.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0352.png",
+  "ops": [
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0353.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0353.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0354.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0354.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0355.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0355.png",
+  "ops": [
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0356.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0356.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0357.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0357.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0358.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0358.png",
+  "ops": [
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0362.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0362.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0363.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0363.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0364.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0364.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0367.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0367.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0368.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0368.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0369.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0369.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0370.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0370.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0375.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0375.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0376.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0376.png",
+  "ops": [
+   "blur",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0378.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0378.png",
+  "ops": [
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0379.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0379.png",
+  "ops": [
+   "blur",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0382.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0382.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0383.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0383.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0384.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0384.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0385.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0385.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0386.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0386.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0387.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0387.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0391.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0391.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0392.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0392.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0393.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0393.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0396.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0396.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0399.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0399.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0406.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0406.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0416.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0416.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0417.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0417.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0418.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0418.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0419.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0419.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0421.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0421.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0422.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0422.png",
+  "ops": [
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0423.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0423.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0424.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0424.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0431.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0431.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0433.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0433.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0434.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0434.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0435.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0435.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0436.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0436.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0437.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0437.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0438.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0438.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0440.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0440.png",
+  "ops": [
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0441.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0441.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0444.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0444.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0446.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0446.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0451.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0451.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0457.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0457.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0459.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0459.png",
+  "ops": [
+   "fade",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0464.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0464.png",
+  "ops": [
+   "fade",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0468.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0468.png",
+  "ops": [
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0476.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0476.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0480.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0480.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0482.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0482.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0484.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0484.png",
+  "ops": [
+   "blur",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0486.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0486.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0491.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0491.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0492.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0492.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0493.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0493.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0501.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0501.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0503.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0503.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0508.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0508.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0509.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0509.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0513.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0513.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0514.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0514.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0517.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0517.png",
+  "ops": [
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0519.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0519.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0524.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0524.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0525.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0525.png",
+  "ops": [
+   "blur",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0526.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0526.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0527.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0527.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0529.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0529.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0530.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0530.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0531.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0531.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0532.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0532.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0539.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0539.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0545.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0545.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0546.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0546.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0549.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0549.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0551.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0551.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0552.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0552.png",
+  "ops": [
+   "fade",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0553.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0553.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0558.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0558.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0559.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0559.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0562.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0562.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0563.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0563.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0564.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0564.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0565.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0565.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_0580.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0580.png",
+  "ops": [
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0581.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0581.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0589.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0589.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0604.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0604.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0608.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0608.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0609.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0609.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0610.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0610.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0612.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0612.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0613.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0613.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0614.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0614.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0616.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0616.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0617.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0617.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0626.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0626.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0627.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0627.png",
+  "ops": [
+   "fade",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0628.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0628.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0630.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0630.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0632.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0632.png",
+  "ops": [
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0635.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0635.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0638.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0638.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0641.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0641.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0642.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0642.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0643.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0643.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0645.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0645.png",
+  "ops": [
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0649.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0649.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0652.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0652.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_0653.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0653.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0655.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0655.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0656.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0656.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0659.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0659.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0661.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0661.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0662.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0662.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0665.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0665.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0669.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0669.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0674.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0674.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0677.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0677.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0678.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0678.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0682.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0682.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0683.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0683.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0709.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0709.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0712.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0712.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0714.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0714.png",
+  "ops": [
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0718.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0718.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0720.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0720.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0722.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0722.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0735.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0735.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0736.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0736.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0737.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0737.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0738.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0738.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0739.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0739.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0740.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0740.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0741.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0741.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0746.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0746.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0747.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0747.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0749.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0749.png",
+  "ops": [
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0750.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0750.png",
+  "ops": [
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0751.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0751.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0763.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0763.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0765.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0765.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0766.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0766.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0771.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0771.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0773.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0773.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0774.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0774.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_0775.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0775.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0776.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0776.png",
+  "ops": [
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0778.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0778.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0780.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0780.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0781.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0781.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0785.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0785.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0786.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0786.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0787.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0787.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0788.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0788.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0789.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0789.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0792.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0792.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0793.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0793.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0797.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0797.png",
+  "ops": [
+   "fade",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0805.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0805.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0806.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0806.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0807.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0807.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_0808.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0808.png",
+  "ops": [
+   "fade",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0810.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0810.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0811.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0811.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0812.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0812.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0813.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0813.png",
+  "ops": [
+   "blur",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0814.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0814.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0820.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0820.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0821.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0821.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0823.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0823.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0824.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0824.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0825.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0825.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0826.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0826.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0828.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0828.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0832.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0832.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0836.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0836.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0837.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0837.png",
+  "ops": [
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0838.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0838.png",
+  "ops": [
+   "fade",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0866.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0866.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0868.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0868.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0883.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0883.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0888.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0888.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0890.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0890.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0892.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0892.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0897.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0897.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0898.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0898.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0899.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0899.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0901.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0901.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0902.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0902.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0908.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0908.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0909.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0909.png",
+  "ops": [
+   "blur"
+  ]
+ },
+ "vicow/video1/frame_0911.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0911.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0912.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0912.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0913.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0913.png",
+  "ops": [
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0914.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0914.png",
+  "ops": [
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0915.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0915.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0916.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0916.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0917.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0917.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0919.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0919.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_0922.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0922.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0923.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0923.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0924.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0924.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0925.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0925.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0927.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0927.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0928.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0928.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0933.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0933.png",
+  "ops": [
+   "fade",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0935.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0935.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0938.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0938.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0939.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0939.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0940.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0940.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0941.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0941.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0942.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0942.png",
+  "ops": [
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0951.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0951.png",
+  "ops": [
+   "fade",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0962.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0962.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0963.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0963.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0971.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0971.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0973.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0973.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0974.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0974.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0976.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0976.png",
+  "ops": [
+   "fade",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_0977.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0977.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0982.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0982.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0983.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0983.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0984.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0984.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0985.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0985.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0987.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0987.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0991.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0991.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_0992.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0992.png",
+  "ops": [
+   "fade",
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_0993.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0993.png",
+  "ops": [
+   "blur",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0994.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0994.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0995.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0995.png",
+  "ops": [
+   "fade",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_0998.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0998.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_0999.jpg": {
+  "degraded": "degraded/vicow/video1/frame_0999.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1000.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1000.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1001.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1001.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1003.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1003.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1006.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1006.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1007.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1007.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1009.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1009.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1010.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1010.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1011.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1011.png",
+  "ops": [
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1014.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1014.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1017.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1017.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1018.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1018.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1019.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1019.png",
+  "ops": [
+   "blur",
+   "fade",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1020.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1020.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1022.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1022.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1025.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1025.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1037.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1037.png",
+  "ops": [
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1038.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1038.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1045.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1045.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1047.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1047.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1049.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1049.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1051.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1051.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1052.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1052.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1054.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1054.png",
+  "ops": [
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1067.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1067.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1069.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1069.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1071.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1071.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1072.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1072.png",
+  "ops": [
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_1073.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1073.png",
+  "ops": [
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1074.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1074.png",
+  "ops": [
+   "blur",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1080.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1080.png",
+  "ops": [
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1082.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1082.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1083.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1083.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1087.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1087.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1088.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1088.png",
+  "ops": [
+   "fade",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1091.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1091.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1102.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1102.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1106.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1106.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1108.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1108.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1114.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1114.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1116.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1116.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1117.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1117.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1119.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1119.png",
+  "ops": [
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1120.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1120.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1126.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1126.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1133.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1133.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1137.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1137.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1138.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1138.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1139.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1139.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1141.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1141.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_1142.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1142.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1143.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1143.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1144.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1144.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1145.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1145.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1147.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1147.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1148.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1148.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1149.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1149.png",
+  "ops": [
+   "blur",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1150.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1150.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1151.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1151.png",
+  "ops": [
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1152.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1152.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1153.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1153.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_1155.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1155.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1157.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1157.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1158.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1158.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1159.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1159.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1162.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1162.png",
+  "ops": [
+   "blur",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1199.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1199.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1200.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1200.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1201.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1201.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1219.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1219.png",
+  "ops": [
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1221.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1221.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1224.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1224.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1228.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1228.png",
+  "ops": [
+   "blur"
+  ]
+ },
+ "vicow/video1/frame_1232.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1232.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1234.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1234.png",
+  "ops": [
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1237.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1237.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1239.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1239.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1240.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1240.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1243.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1243.png",
+  "ops": [
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1244.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1244.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1245.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1245.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1246.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1246.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1248.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1248.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1249.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1249.png",
+  "ops": [
+   "fade",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_1254.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1254.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1255.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1255.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1257.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1257.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1259.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1259.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1261.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1261.png",
+  "ops": [
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1264.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1264.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1272.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1272.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1273.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1273.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1281.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1281.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1282.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1282.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1283.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1283.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1285.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1285.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1286.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1286.png",
+  "ops": [
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1287.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1287.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1291.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1291.png",
+  "ops": [
+   "stain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1292.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1292.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1296.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1296.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1298.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1298.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1307.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1307.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1309.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1309.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1311.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1311.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1316.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1316.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1328.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1328.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1329.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1329.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1333.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1333.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1334.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1334.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1335.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1335.png",
+  "ops": [
+   "blur",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1337.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1337.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1343.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1343.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1346.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1346.png",
+  "ops": [
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1348.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1348.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1361.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1361.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1366.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1366.png",
+  "ops": [
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1368.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1368.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1369.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1369.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1370.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1370.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1372.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1372.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1373.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1373.png",
+  "ops": [
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1374.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1374.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1375.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1375.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1380.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1380.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1387.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1387.png",
+  "ops": [
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1405.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1405.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1407.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1407.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1408.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1408.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1409.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1409.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1410.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1410.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1411.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1411.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1413.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1413.png",
+  "ops": [
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1416.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1416.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1417.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1417.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1421.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1421.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1423.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1423.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1427.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1427.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_1431.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1431.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1433.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1433.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1434.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1434.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1440.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1440.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1441.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1441.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1447.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1447.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1448.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1448.png",
+  "ops": [
+   "blur",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1449.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1449.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1450.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1450.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1451.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1451.png",
+  "ops": [
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1452.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1452.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1453.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1453.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1454.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1454.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1456.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1456.png",
+  "ops": [
+   "blur",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1457.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1457.png",
+  "ops": [
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1461.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1461.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1462.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1462.png",
+  "ops": [
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1464.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1464.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1465.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1465.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1466.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1466.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1467.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1467.png",
+  "ops": [
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1468.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1468.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1470.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1470.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1471.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1471.png",
+  "ops": [
+   "fade",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_1474.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1474.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1475.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1475.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1478.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1478.png",
+  "ops": [
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1479.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1479.png",
+  "ops": [
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1482.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1482.png",
+  "ops": [
+   "fade",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1484.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1484.png",
+  "ops": [
+   "blur",
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_1485.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1485.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1489.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1489.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1495.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1495.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1499.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1499.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1500.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1500.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1506.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1506.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1509.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1509.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1510.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1510.png",
+  "ops": [
+   "fade",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1511.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1511.png",
+  "ops": [
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1512.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1512.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1513.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1513.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1514.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1514.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1515.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1515.png",
+  "ops": [
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1516.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1516.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1517.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1517.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1521.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1521.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1524.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1524.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1531.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1531.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1534.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1534.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1535.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1535.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1536.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1536.png",
+  "ops": [
+   "fade",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1538.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1538.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1541.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1541.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1543.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1543.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1546.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1546.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1548.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1548.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1549.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1549.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1552.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1552.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1553.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1553.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1555.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1555.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1556.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1556.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1558.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1558.png",
+  "ops": [
+   "fade",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1559.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1559.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_1562.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1562.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1564.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1564.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1569.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1569.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1570.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1570.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1572.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1572.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1574.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1574.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1575.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1575.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1578.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1578.png",
+  "ops": [
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1579.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1579.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1584.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1584.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1585.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1585.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1586.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1586.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1587.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1587.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1589.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1589.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1590.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1590.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1591.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1591.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1593.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1593.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1594.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1594.png",
+  "ops": [
+   "blur",
+   "fade",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1599.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1599.png",
+  "ops": [
+   "fade",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1603.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1603.png",
+  "ops": [
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1605.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1605.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1606.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1606.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1607.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1607.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1608.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1608.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1609.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1609.png",
+  "ops": [
+   "fade",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1612.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1612.png",
+  "ops": [
+   "blur",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1613.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1613.png",
+  "ops": [
+   "fade",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1615.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1615.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1619.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1619.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1621.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1621.png",
+  "ops": [
+   "fade",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1623.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1623.png",
+  "ops": [
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1626.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1626.png",
+  "ops": [
+   "fade",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1627.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1627.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1631.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1631.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1632.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1632.png",
+  "ops": [
+   "blur",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1633.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1633.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1634.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1634.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1635.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1635.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1637.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1637.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1638.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1638.png",
+  "ops": [
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1639.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1639.png",
+  "ops": [
+   "blur",
+   "fade",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1640.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1640.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1643.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1643.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1645.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1645.png",
+  "ops": [
+   "fade",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1646.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1646.png",
+  "ops": [
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1647.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1647.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1656.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1656.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1657.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1657.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1660.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1660.png",
+  "ops": [
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1662.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1662.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1664.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1664.png",
+  "ops": [
+   "vignette",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1665.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1665.png",
+  "ops": [
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1669.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1669.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1671.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1671.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1675.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1675.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1677.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1677.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1678.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1678.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1679.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1679.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1680.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1680.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1681.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1681.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1682.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1682.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1683.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1683.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1685.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1685.png",
+  "ops": [
+   "fade"
+  ]
+ },
+ "vicow/video1/frame_1687.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1687.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1689.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1689.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1690.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1690.png",
+  "ops": [
+   "blur",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1691.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1691.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1692.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1692.png",
+  "ops": [
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_1693.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1693.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1694.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1694.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1696.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1696.png",
+  "ops": [
+   "stain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1697.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1697.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1699.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1699.png",
+  "ops": [
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1704.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1704.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1707.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1707.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1708.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1708.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1709.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1709.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1710.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1710.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1714.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1714.png",
+  "ops": [
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1715.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1715.png",
+  "ops": [
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1716.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1716.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1718.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1718.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1719.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1719.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_1721.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1721.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1722.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1722.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1723.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1723.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1724.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1724.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1728.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1728.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1729.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1729.png",
+  "ops": [
+   "blur",
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1732.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1732.png",
+  "ops": [
+   "fade",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1733.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1733.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1734.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1734.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1736.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1736.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1737.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1737.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1738.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1738.png",
+  "ops": [
+   "stain",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1740.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1740.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1741.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1741.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1742.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1742.png",
+  "ops": [
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1748.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1748.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1750.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1750.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1751.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1751.png",
+  "ops": [
+   "vignette",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1753.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1753.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1755.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1755.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1758.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1758.png",
+  "ops": [
+   "blur",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1759.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1759.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1760.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1760.png",
+  "ops": [
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1761.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1761.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1763.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1763.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1765.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1765.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1767.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1767.png",
+  "ops": [
+   "blur",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1769.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1769.png",
+  "ops": [
+   "blur",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1772.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1772.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1774.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1774.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1775.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1775.png",
+  "ops": [
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1776.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1776.png",
+  "ops": [
+   "blur",
+   "fade",
+   "vignette",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1778.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1778.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1784.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1784.png",
+  "ops": [
+   "fade",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1794.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1794.png",
+  "ops": [
+   "blur",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1795.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1795.png",
+  "ops": [
+   "fade",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1801.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1801.png",
+  "ops": [
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1802.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1802.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1803.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1803.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1804.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1804.png",
+  "ops": [
+   "blur",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1807.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1807.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1808.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1808.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1809.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1809.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1811.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1811.png",
+  "ops": [
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1812.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1812.png",
+  "ops": [
+   "fade",
+   "stain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1822.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1822.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1824.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1824.png",
+  "ops": [
+   "blur",
+   "stain",
+   "grain",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1825.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1825.png",
+  "ops": [
+   "fade",
+   "stain"
+  ]
+ },
+ "vicow/video1/frame_1828.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1828.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "vignette",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1830.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1830.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1832.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1832.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1843.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1843.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1844.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1844.png",
+  "ops": [
+   "blur",
+   "fade",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1847.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1847.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1848.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1848.png",
+  "ops": [
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1849.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1849.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette"
+  ]
+ },
+ "vicow/video1/frame_1850.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1850.png",
+  "ops": [
+   "fade",
+   "grain",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1851.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1851.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1852.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1852.png",
+  "ops": [
+   "blur",
+   "grain"
+  ]
+ },
+ "vicow/video1/frame_1854.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1854.png",
+  "ops": [
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1855.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1855.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1856.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1856.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1857.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1857.png",
+  "ops": [
+   "blur",
+   "fade",
+   "stain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1860.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1860.png",
+  "ops": [
+   "blur",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust",
+   "jpeg"
+  ]
+ },
+ "vicow/video1/frame_1861.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1861.png",
+  "ops": [
+   "blur",
+   "stain",
+   "vignette",
+   "grain",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1864.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1864.png",
+  "ops": [
+   "fade",
+   "stain",
+   "grain",
+   "scratch"
+  ]
+ },
+ "vicow/video1/frame_1865.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1865.png",
+  "ops": [
+   "fade",
+   "stain",
+   "vignette",
+   "grain",
+   "scratch",
+   "dust"
+  ]
+ },
+ "vicow/video1/frame_1866.jpg": {
+  "degraded": "degraded/vicow/video1/frame_1866.png",
+  "ops": [
+   "fade",
+   "vignette",
+   "grain",
+   "scratch"
+  ]
+ }
+}

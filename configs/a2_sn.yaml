@@ -1,0 +1,37 @@
+# A2 + spectral norm cho D, GIỮ BatchNorm trong D (decision 0006).
+# Mục đích: tách tác dụng của SN khỏi việc bỏ BN (A4 đổi cả hai cùng lúc), và bỏ qua A3 (không có lợi).
+name: a2_sn
+seed: 1
+data:
+  root: data
+  train_list: splits/coco_train.txt
+  val_n: 200
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  spectral_norm_D: true
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 5
+  epochs_decay: 5
+  lr: 0.0002
+  beta1: 0.5
+  workers: 4
+  log_every: 500
+  n_val_samples: 8
+  warmup_epochs: 2

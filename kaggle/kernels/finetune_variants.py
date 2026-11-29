@@ -1,0 +1,125 @@
+# Thân kernel so sánh nhiều biến thể fine-tune trên ít fold (GPU T4, decision 0012).
+# build_kernel.py thay __INIT_RUN__, __VARIANTS__ [{tag, config}], __FOLDS__, __BASELINES__ [{label, run, file}].
+#   Mỗi biến thể × fold: khởi tạo từ A2, train (ViCoW fold + vn_train + trộn COCO theo config).
+#   Chấm (đầu vào sạch): phim bị giữ ra, vn_test theo category (có hue_acc/green_acc), COCO test (FID).
+#   Baseline (vd v2 cùng fold, A2) chấm lại cùng lúc để có metric mới, cùng điều kiện.
+# Dữ liệu: gộp vnc-prepare-data + vnc-prepare-vn bằng symlink ở /tmp.
+import json
+import os
+import subprocess
+import sys
+import time
+from glob import glob
+from pathlib import Path
+
+INIT_RUN = __INIT_RUN__
+VARIANTS = __VARIANTS__
+FOLDS = __FOLDS__
+BASELINES = __BASELINES__
+TIME_BUDGET_H = 11.0
+VN_SETS = ["vn_test"] + [f"vn_test_{c}" for c in ["quan_phuc", "do_vat_xua", "trang_phuc", "nong_thon",
+                                                  "pho_kien_truc", "con_nguoi", "co_bieu_tuong"]]
+
+CODE = Path("/kaggle/working/code")
+OUT = Path("/kaggle/working")
+DATA = Path("/tmp/dataroot")
+
+
+def run(cmd, check=True):
+    print("+", " ".join(map(str, cmd)), flush=True)
+    return subprocess.run(list(map(str, cmd)), check=check).returncode
+
+
+def merge_into(dst: Path, src: Path):
+    """Symlink nội dung src vào dst; thư mục trùng tên ở cả hai nguồn thì tạo thật rồi gộp đệ quy."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for p in src.iterdir():
+        q = dst / p.name
+        if q.is_symlink() and p.is_dir() and q.resolve().is_dir():
+            old = q.resolve()
+            q.unlink()
+            merge_into(q, old)
+            merge_into(q, p)
+        elif q.is_dir() and p.is_dir():
+            merge_into(q, p)
+        elif not q.exists():
+            os.symlink(p, q)
+        else:
+            sys.exit(f"Trùng file khi gộp dữ liệu: {q}")
+
+
+def find_root(marker):
+    hits = sorted(glob(f"/kaggle/input/**/splits/{marker}", recursive=True))
+    assert hits, f"không thấy {marker}"
+    return Path(hits[0]).parents[1]
+
+
+def ckpt(run_name, names):
+    for n in names:
+        hits = sorted(glob(f"/kaggle/input/**/runs/{run_name}/{n}", recursive=True))
+        if hits:
+            return hits[0]
+    return None
+
+
+merge_into(DATA, find_root("coco_report.json"))
+merge_into(DATA, find_root("vn_report.json"))
+# Danh sách phụ sinh từ vn_meta.csv: ảnh train theo category (để lặp/oversample trong config)
+import csv  # noqa: E402
+from collections import defaultdict  # noqa: E402
+by_cat = defaultdict(list)
+for r in csv.DictReader(open(DATA / "splits/vn_meta.csv", encoding="utf-8")):
+    if r["split"] == "train":
+        by_cat[r["category"]].append(r["path"])
+for c, files in by_cat.items():
+    (DATA / "splits" / f"vn_train_{c}.txt").write_text("\n".join(sorted(files)) + "\n")
+print({c: len(v) for c, v in by_cat.items()}, flush=True)
+init = ckpt(INIT_RUN, ["ckpt_last.pt", "G_final.pt"])
+assert init, f"không thấy checkpoint của {INIT_RUN}"
+folds = json.loads((DATA / "splits/vicow_folds.json").read_text())
+print("Init:", init, flush=True)
+
+t0 = time.time()
+jobs = [(v, k) for v in VARIANTS for k in FOLDS]
+for i, (v, k) in enumerate(jobs):
+    left = TIME_BUDGET_H - (time.time() - t0) / 3600 - 1.2
+    per = left / (len(jobs) - i)
+    if per <= 0.2:
+        print("Hết thời gian, bỏ", v["tag"], k, flush=True)
+        continue
+    rc = run([sys.executable, CODE / "scripts/train_pix2pix.py", "--config", CODE / v["config"],
+              "--out", OUT / "runs" / f"{v['tag']}_f{k}", "--data-root", DATA, "--fold", k, "--init", init,
+              "--time-budget-h", round(per, 2)], check=False)
+    if rc:
+        print(f"!! {v['tag']} fold {k} lỗi (rc={rc}), chạy tiếp biến thể khác", flush=True)
+
+run([sys.executable, "-m", "pip", "install", "-q", "lpips", "torch-fidelity", "torchmetrics"])
+bench = [sys.executable, CODE / "scripts/run_benchmark.py", "--root", DATA, "--inputs", "clean"]
+base_models = []
+for b in BASELINES:
+    p = ckpt(b["run"], [b["file"]])
+    if p:
+        base_models.append(f"{b['label']}=pix2pix:{p}")
+    else:
+        print("Không thấy baseline", b, flush=True)
+for k in FOLDS:
+    models = list(base_models)
+    for v in VARIANTS:
+        d = OUT / "runs" / f"{v['tag']}_f{k}"
+        for n in ("best", "final"):
+            if (d / f"G_{n}.pt").exists():
+                models.append(f"{v['tag']}_f{k}_{n}=pix2pix:{d / f'G_{n}.pt'}")
+    film = folds[k]["test_film"]
+    run([*bench, "--models", *models, "--sets", f"vicow_{film}", *VN_SETS, "--no-fid",
+         "--out", OUT / "bench" / f"fold{k}", "--n-samples", 8], check=False)
+    # COCO (FID, chậm): baseline + bản final của biến thể (G_best của head phân loại là checkpoint sớm, gần xám)
+    coco = base_models + [x for x in models[len(base_models):] if "_final=" in x]
+    run([*bench, "--models", *coco, "--sets", "coco_test", "--out", OUT / "bench" / f"coco{k}",
+         "--n-samples", 4], check=False)
+
+merged = {}
+for f in sorted((OUT / "bench").glob("*/results.json")):
+    merged.update(json.loads(f.read_text()))
+(OUT / "bench" / "results.json").write_text(json.dumps(merged, indent=1))
+subprocess.run(["rm", "-rf", str(CODE)])
+print(json.dumps({"done": True, "hours": round((time.time() - t0) / 3600, 2)}))

@@ -1,0 +1,43 @@
+# A2-VN v2 (decision 0011): như ft_vn_a2 nhưng thêm ảnh VN nhóm thu thập và trộn COCO để giảm quên.
+# Chạy: train_pix2pix.py --config configs/ft_vn_a2_mix.yaml --fold k --init <A2 ckpt_last.pt>
+#   train = ViCoW 3 phim của fold + vn_train (~1,8k)  |  val = val của fold + vn_val
+#   mỗi epoch thêm COCO train rút ngẫu nhiên bằng số ảnh VN (mix_frac 0.5) → ~6k ảnh ≈ 390 iteration
+#   3 + 3 epoch ≈ 2,3k iteration/fold ≈ 40 phút T4 (v1: 20 epoch ≈ 1,6k iteration, 0,4 giờ)
+name: ft_vn_a2_mix
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 0
+  extra_train: [splits/vn_train.txt]
+  extra_val: [splits/vn_val.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0

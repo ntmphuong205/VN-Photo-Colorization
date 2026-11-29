@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Dữ liệu và kết quả – không commit ảnh/checkpoint
+data/*
+!data/splits/
+!data/README.md
+outputs/
+runs/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+
+# Secrets
+kaggle.json
+.env
+
+# OS
+.DS_Store
+kaggle/build/
+third_party/

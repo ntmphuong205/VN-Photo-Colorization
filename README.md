@@ -1,0 +1,153 @@
+# VN Photo Colorization – Phục hồi và tô màu ảnh lịch sử Việt Nam
+
+Đồ án capstone Deep Learning (nhóm 6 người):
+*Restoring and Colorizing Vietnamese Historical Photographs with Adapted Conditional GANs*.
+
+README này là **hướng dẫn cho thành viên mới**. Đọc theo thứ tự: mục 1 → 4 để hiểu dự án, mục 5 → 7 khi bắt tay làm.
+
+---
+
+## 1. Đề tài trong 1 phút
+
+- Đầu vào: ảnh lịch sử Việt Nam **đen trắng, thường bị hư hỏng** (nhiễu, mờ, xước).
+- Đầu ra: ảnh **đã phục hồi và tô màu**.
+- Mô hình chính: **pix2pix** (cGAN, CVPR 2017) được cải tiến dần. **DDColor** (ICCV 2023) là baseline mạnh để so sánh.
+- Kiến trúc 2 stage, làm việc trong không gian màu **Lab**:
+  - **Stage R** – phục hồi kênh sáng: L hỏng → L sạch.
+  - **Stage C** – tô màu: L → ab (2 kênh màu). Ghép ab với L gốc ra ảnh màu.
+- Ảnh lịch sử không có "màu thật" để chấm điểm, nên ta đo trên **ảnh màu chuyển sang xám**:
+  - **COCO** – ảnh nước ngoài, nhiều, dùng để train chung và đo FID.
+  - **ViCoW** – frame 4 phim màu Việt Nam. Chia theo phim (leave-one-film-out: train 3 phim, test phim thứ 4).
+  - **Ảnh màu VN nhóm thu thập** – 2.358 ảnh, 7 nhóm nội dung (quân phục, áo dài, đồ vật xưa…).
+- Cuối dự án có **user study** trên ảnh lịch sử thật.
+
+## 2. Đã làm được gì (cập nhật 30/11)
+
+Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng nhiễu giữa các seed. Chi tiết số liệu trong `specs/decisions/`.
+
+| Bước | Thay đổi | Kết luận chính | Decision |
+|---|---|---|---|
+| Baseline DDColor | Không train lại | Mạnh trên COCO (FID 9–10) nhưng **thua cả ảnh xám** trên phim Việt (quân phục ra tím) | 0003 |
+| A0 | pix2pix gốc | Tái hiện đúng paper, kể cả lỗi nhạt màu | 0005 |
+| A1 | + encoder ResNet34 pretrained | FID −6, hết nhạt màu | 0006 |
+| **A2** | + perceptual loss | **FID 10,1 – ngang DDColor-tiny**, nhỏ hơn 2 lần, nhanh hơn ~6 lần → **chọn A2** | 0006, 0007 |
+| A3, A4, A2+SN | colorfulness loss, spectral norm, bỏ BN trong D | Không có lợi / chỉ thắng LPIPS vì tô nhạt | 0006, 0007 |
+| A2-VN v1 | Fine-tune A2 trên phim ViCoW | Tốt trên phim, nhưng **quên COCO** (FID 10 → 24–29) | 0008 |
+| Dữ liệu VN | Xử lý ảnh nhóm thu thập, chia theo group | train 1.830 / val 139 / test 389 | 0010 |
+| **A2-VN v2** | + ảnh VN + trộn 50% COCO khi fine-tune | **Hết quên COCO**, tốt nhất trên ảnh VN. Nhưng **quân phục vẫn sai màu** | 0011 |
+| Sửa màu đồ vật | Head **phân loại màu ab** (Zhang 2016) + lấy mẫu nhiều ảnh quân phục | Đang thử nghiệm | 0012 |
+
+**Bài học về metric** (quan trọng khi đọc kết quả):
+- LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
+- FID và ΔCF (độ rực) ưu tiên màu đủ rực, nhưng không đo *đúng* màu.
+- Vì vậy thêm `hue_acc` (tô đúng tông màu) và `green_acc` (pixel xanh lá có ra xanh lá không) – xem 0012.
+- **Luôn xem ảnh mẫu** kèm số liệu.
+
+## 3. Cấu trúc repo
+
+```
+src/vnc/            thư viện chính
+  color.py            chuyển RGB ↔ Lab, chuẩn hoá L/50−1, ab/110
+  degrade.py          giả lập ảnh cũ hư hỏng (cho stage R và tập test xuống cấp)
+  datasets.py         Dataset PyTorch + MixSampler (trộn COCO khi fine-tune)
+  prep.py             tiền xử lý ảnh, chia tập theo group
+  abbins.py           lượng tử hoá màu ab (head phân loại màu)
+  metrics.py          PSNR/SSIM, LPIPS, FID/KID, colorfulness, hue_acc, green_acc
+  predictors.py       bọc model để chấm điểm: ảnh xám, DDColor, pix2pix
+  models/             pix2pix gốc (vendored, giữ LICENSE) + bản cải tiến (improved.py)
+scripts/            chạy được độc lập (local hoặc trong Kaggle)
+  prepare_coco.py / prepare_vicow.py / prepare_vn.py   tiền xử lý từng nguồn dữ liệu
+  make_degraded_testset.py                             tạo tập test xuống cấp cố định
+  train_pix2pix.py                                     train / fine-tune (đọc config YAML)
+  run_benchmark.py                                     chấm điểm model × tập test → results.json
+configs/            1 file YAML = 1 thí nghiệm (a0…a4, ft_vn_*)
+kaggle/             đóng gói code thành Kaggle notebook
+  build_kernel.py     danh sách notebook + cách đóng gói
+  kernels/            thân từng notebook
+specs/              quyết định thiết kế và kết quả đo (đọc specs/index.md)
+data/splits/        danh sách file train/val/test (ảnh thật nằm trên Kaggle)
+tests/              pytest
+docs/               đề cương gốc, paper tham khảo
+```
+
+## 4. Dữ liệu và Kaggle
+
+**Không có ảnh trong git.** Toàn bộ dữ liệu và việc train chạy trên Kaggle (GPU T4 miễn phí, ~30 giờ/tuần/tài khoản).
+
+- Tài khoản Kaggle **team**: `nguynthkimchi`. Các notebook (đều private):
+
+  | Notebook | Nội dung |
+  |---|---|
+  | `vnc-prepare-data` | COCO + ViCoW đã xử lý, tập test xuống cấp |
+  | `vnc-prepare-vn` | Ảnh màu VN nhóm thu thập đã xử lý + split |
+  | `vnc-a12-pix2pix` | A1, A2 (checkpoint A2 là điểm xuất phát cho mọi fine-tune) |
+  | `vnc-ftvn-a2`, `vnc-ftvn-a2-mix` | A2-VN v1, v2 |
+  | `vnc-colorfix-r1`, `vnc-colorfix-r2` | Thử nghiệm sửa màu đồ vật |
+
+- Dataset ảnh VN gốc: `hienminhpham/vnc-vn-color-raw` (đã share cho tài khoản team).
+  Có ~317 ảnh bản quyền báo chí (`press-copyright`) → **chỉ dùng nội bộ, không đưa vào báo cáo/demo**
+  (lọc bằng cột `press` trong `splits/vn_meta.csv`).
+- Muốn dùng tài khoản team: xin token từ người giữ, lưu ở `~/.kaggle-team/access_token`
+  (**không commit, không dán vào chat/log**), rồi luôn chạy kèm biến môi trường:
+
+  ```bash
+  export KAGGLE_API_TOKEN="$(cat ~/.kaggle-team/access_token)" KAGGLE_CONFIG_DIR=~/.kaggle-team
+  kaggle config view          # phải ra username: nguynthkimchi
+  ```
+
+## 5. Cài đặt trên máy
+
+Cần Python 3.11 và [uv](https://github.com/astral-sh/uv).
+
+```bash
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python torch torchvision kornia numpy pillow opencv-python-headless \
+    scikit-image lpips torchmetrics torch-fidelity pyyaml tqdm pytest kaggle
+.venv/bin/python -m pytest -q          # phải pass hết
+```
+
+Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
+
+```bash
+# coco128 (~7 MB) giải nén vào data/raw/coco128; ViCoW mirror tải từ Kaggle rhythmgc/vietnamfilmframe vào data/raw/vicow
+.venv/bin/python scripts/prepare_coco.py --coco-root data/raw/coco128/coco128/images --train-dir train2017 \
+    --val-dir train2017 --n-train 100 --out data/sample
+.venv/bin/python scripts/prepare_vicow.py --vicow-root data/raw/vicow --out data/sample --limit-per-film 40
+```
+
+## 6. Quy trình làm một thí nghiệm
+
+1. **Đọc decision liên quan** trong `specs/` để biết đã thử gì, vì sao.
+2. **Tạo config mới** trong `configs/` (copy config gần nhất, đổi *một* thứ, ghi chú thích đầu file).
+3. **Chạy thử trên máy** vài iteration với dữ liệu mẫu:
+   ```bash
+   .venv/bin/python scripts/train_pix2pix.py --config configs/<config>.yaml --out runs/smoke \
+       --data-root data/sample --max-iters 5 --workers 0
+   ```
+4. **Thêm notebook** vào `KERNELS` trong `kaggle/build_kernel.py`, build rồi push:
+   ```bash
+   .venv/bin/python kaggle/build_kernel.py <tên> --user nguynthkimchi
+   kaggle kernels push -p kaggle/build/<tên>
+   kaggle kernels status nguynthkimchi/<title>
+   ```
+   Báo nhóm trước khi chạy việc tốn > 3 giờ GPU (quota chung).
+5. **Tải kết quả** – chỉ file nhỏ, tránh bị Kaggle chặn (lỗi 429):
+   ```bash
+   kaggle kernels output nguynthkimchi/<title> -p outputs/<tên> --file-pattern '.*(results\.json|log\.jsonl)$'
+   ```
+6. **Ghi kết quả** vào `specs/decisions/NNNN-*.md` (bảng số + nhận xét + kết luận) và cập nhật `specs/index.md`.
+
+## 7. Quy ước
+
+- Seed mặc định `2026`. Ảnh lưu JPEG q95 **4:4:4** (không subsampling màu – màu chính là đáp án).
+- **Không** dùng split chính thức của ViCoW (trộn các phim → rò rỉ). Ảnh VN chia theo **group**, không theo ảnh.
+- Quyết định quan trọng → file decision trong `specs/decisions/`, thêm dòng vào `specs/index.md`.
+- Commit nhỏ, message tiếng Anh ngắn gọn. Không commit dữ liệu, checkpoint (`*.pt`), token.
+- Notebook Kaggle để **private**.
+
+## 8. Việc đang làm / tiếp theo
+
+1. Sửa màu đồ vật (quân phục) – 0012, đang chạy vòng 2.
+2. DDColor-VN: fine-tune DDColor trên cùng fold để so công bằng.
+3. Stage R (phục hồi) và bảng 2×2 (có/không phục hồi × có/không fine-tune VN).
+4. User study, đánh giá bằng VLM, demo Gradio, Docker.

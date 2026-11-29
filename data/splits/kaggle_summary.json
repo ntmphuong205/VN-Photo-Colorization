@@ -1,0 +1,93 @@
+{
+  "dirs": {
+    "coco/test": {
+      "files": 4794,
+      "MB": 195.5
+    },
+    "coco/train": {
+      "files": 20000,
+      "MB": 814.8
+    },
+    "degraded/coco": {
+      "files": 4794,
+      "MB": 187.5
+    },
+    "degraded/vicow": {
+      "files": 1896,
+      "MB": 123.4
+    },
+    "splits/coco_report.json": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/coco_test.txt": {
+      "files": 1,
+      "MB": 0.1
+    },
+    "splits/coco_test_degraded.json": {
+      "files": 1,
+      "MB": 0.7
+    },
+    "splits/coco_train.txt": {
+      "files": 1,
+      "MB": 0.6
+    },
+    "splits/vicow_folds.json": {
+      "files": 1,
+      "MB": 0.3
+    },
+    "splits/vicow_report.json": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/vicow_video1.txt": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/vicow_video1_degraded.json": {
+      "files": 1,
+      "MB": 0.1
+    },
+    "splits/vicow_video2.txt": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/vicow_video2_degraded.json": {
+      "files": 1,
+      "MB": 0.1
+    },
+    "splits/vicow_video3.txt": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/vicow_video3_degraded.json": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/vicow_video4.txt": {
+      "files": 1,
+      "MB": 0.0
+    },
+    "splits/vicow_video4_degraded.json": {
+      "files": 1,
+      "MB": 0.1
+    },
+    "vicow/video1": {
+      "files": 700,
+      "MB": 32.2
+    },
+    "vicow/video2": {
+      "files": 535,
+      "MB": 25.7
+    },
+    "vicow/video3": {
+      "files": 225,
+      "MB": 10.4
+    },
+    "vicow/video4": {
+      "files": 436,
+      "MB": 19.2
+    }
+  },
+  "total_GB": 1.411
+}

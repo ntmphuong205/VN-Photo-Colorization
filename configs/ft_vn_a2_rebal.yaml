@@ -1,0 +1,42 @@
+# C1 (decision 0012): như ft_vn_a2_mix nhưng L1 có trọng số theo độ hiếm của màu GT (cân bằng lại kiểu Zhang 2016,
+# λ=0.5, prior ước lượng từ dữ liệu train của fold). Mục tiêu: không kéo màu hiếm (xanh lá quân phục) về màu phổ biến.
+name: ft_vn_a2_rebal
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 0
+  extra_train: [splits/vn_train.txt]
+  extra_val: [splits/vn_val.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+  l1_rebalance: true
+  rebalance_lambda: 0.5
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0

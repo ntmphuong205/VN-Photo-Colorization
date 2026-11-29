@@ -1,0 +1,228 @@
+"""Đóng gói code thành một Kaggle kernel (script) tự chứa.
+
+Kaggle kernel chỉ nhận một file code, nên script này nhúng `src/` + `scripts/`
+(zip, base64) vào file kernel; khi chạy, kernel giải nén ra /kaggle/working/code
+rồi gọi các script như ở local.
+
+    python kaggle/build_kernel.py prepare_data --user <kaggle-username>
+    kaggle kernels push -p kaggle/build/prepare_data
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import io
+import json
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+KERNELS = {
+    "prepare_data": {
+        "title": "vnc-prepare-data",
+        "datasets": ["awsaf49/coco-2017-dataset", "rhythmgc/vietnamfilmframe"],
+        "gpu": False,
+        "body": "kaggle/kernels/prepare_data.py",
+    },
+    # Ảnh màu VN do nhóm thu thập (decision 0010), dataset của thành viên đã share cho tài khoản team
+    "prepare_vn": {
+        "title": "vnc-prepare-vn",
+        "datasets": ["hienminhpham/vnc-vn-color-raw"],
+        "gpu": False,
+        "body": "kaggle/kernels/prepare_vn.py",
+    },
+    "data_summary": {
+        "title": "vnc-data-summary",
+        "datasets": [],
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": False,
+        "body": "kaggle/kernels/data_summary.py",
+    },
+    "bench_baseline": {
+        "title": "vnc-bench-baseline",
+        "datasets": [],
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/bench_baseline.py",
+    },
+    # Đo tốc độ train A0 trên T4 (3000 iteration) để chốt số epoch
+    "a0_timing": {
+        "title": "vnc-a0-timing",
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "body": "kaggle/kernels/train_pix2pix.py",
+        "subs": {
+            "__RUNS__": [{"name": "a0_timing", "config": "configs/a0_pix2pix.yaml", "seed": 1,
+                          "extra": ["--max-iters", "3000"]}],
+            "__BENCH__": False,
+        },
+    },
+    # Đo tốc độ A1 (ResNet34, batch 16) và A4 (đủ cải tiến) trên T4
+    "a14_timing": {
+        "title": "vnc-a14-timing",
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "internet": True,  # tải trọng số ResNet34 / VGG16-BN từ torchvision
+        "body": "kaggle/kernels/train_pix2pix.py",
+        "subs": {
+            "__RUNS__": [{"name": f"{n}_timing", "config": f"configs/{n}.yaml", "seed": 1,
+                          "extra": ["--max-iters", "400"]} for n in ("a1_resnet34", "a4_spectral_norm")],
+            "__BENCH__": False,
+        },
+    },
+    # A1–A4 (tài khoản team): 2 kernel song song, mỗi kernel 2 run + benchmark (decision 0004)
+    **{f"a{x}{y}": {
+        "title": f"vnc-a{x}{y}-pix2pix",
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/train_pix2pix.py",
+        "subs": {
+            "__RUNS__": [{"name": f"{c}_s1", "config": f"configs/{c}.yaml", "seed": 1} for c in cfgs],
+            "__BENCH__": True,
+        },
+    } for (x, y, cfgs) in [(1, 2, ("a1_resnet34", "a2_perceptual")),
+                           (3, 4, ("a3_colorfulness", "a4_spectral_norm"))]},
+    # Decision 0006: seed 2 cho 2 ứng viên + tách confound spectral norm (tài khoản team)
+    "seed2": {
+        "title": "vnc-seed2-pix2pix",
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/train_pix2pix.py",
+        "subs": {
+            "__RUNS__": [{"name": f"{c}_s2", "config": f"configs/{c}.yaml", "seed": 2}
+                         for c in ("a2_perceptual", "a4_spectral_norm")],
+            "__BENCH__": True,
+        },
+    },
+    "a2sn": {
+        "title": "vnc-a2sn-pix2pix",
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/train_pix2pix.py",
+        "subs": {
+            "__RUNS__": [{"name": "a2_sn_s1", "config": "configs/a2_sn.yaml", "seed": 1}],
+            "__BENCH__": True,
+        },
+    },
+    # Decision 0008: fine-tune A2 s1 trên ViCoW, 4 fold LOFO (tài khoản team)
+    "ftvn_a2": {
+        "title": "vnc-ftvn-a2",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-a12-pix2pix"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_vn.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1", "__CONFIG__": "configs/ft_vn_a2.yaml",
+                 "__FOLDS__": [0, 1, 2, 3], "__TAG__": "ftvn_a2"},
+    },
+    # Decision 0011: A2-VN v2 = ViCoW fold + ảnh VN nhóm thu thập + trộn COCO (tài khoản team)
+    "ftvn_a2_mix": {
+        "title": "vnc-ftvn-a2-mix",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_vn_mix.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1", "__CONFIG__": "configs/ft_vn_a2_mix.yaml",
+                 "__FOLDS__": [0, 1, 2, 3], "__TAG__": "ftvn_a2mix", "__PREV_TAG__": "ftvn_a2"},
+    },
+    # Decision 0012: sửa màu đồ vật – vòng 1, 1 fold (video2): C1 L1 cân bằng lại, C2 head phân loại ab
+    "colorfix_r1": {
+        "title": "vnc-colorfix-r1",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2-mix"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1",
+                 "__VARIANTS__": [{"tag": "c1rebal", "config": "configs/ft_vn_a2_rebal.yaml"},
+                                  {"tag": "c2cls", "config": "configs/ft_vn_a2_cls.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "a2", "run": "a2_perceptual_s1", "file": "G_final.pt"},
+                                   {"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"}]},
+    },
+    # Vòng 2: C2 + oversample quân phục (×3, ×6) + COCO 30%; so với v2 và C2 final (vòng 1)
+    "colorfix_r2": {
+        "title": "vnc-colorfix-r2",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2-mix", "{user}/vnc-colorfix-r1"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1",
+                 "__VARIANTS__": [{"tag": "c3qp3", "config": "configs/ft_vn_a2_cls_qp3.yaml"},
+                                  {"tag": "c4qp6", "config": "configs/ft_vn_a2_cls_qp6.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
+                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}]},
+    },
+    # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
+    "a0": {
+        "title": "vnc-a0-pix2pix",
+        "kernels": ["{user}/vnc-prepare-data"],
+        "gpu": True,
+        "internet": True,  # pip install lpips/torch-fidelity cho benchmark
+        "body": "kaggle/kernels/train_pix2pix.py",
+        "subs": {
+            "__RUNS__": [{"name": f"a0_s{s}", "config": "configs/a0_pix2pix.yaml", "seed": s}
+                         for s in (1, 2)],
+            "__BENCH__": True,
+        },
+    },
+}
+
+
+def bundle() -> str:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for d in ("src", "scripts", "configs"):
+            for p in sorted((ROOT / d).rglob("*")):
+                if p.is_file() and "__pycache__" not in p.parts:
+                    z.write(p, p.relative_to(ROOT))
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("kernel", choices=sorted(KERNELS))
+    ap.add_argument("--user", required=True, help="Kaggle username sở hữu kernel")
+    a = ap.parse_args()
+    k = KERNELS[a.kernel]
+
+    out = ROOT / "kaggle" / "build" / a.kernel
+    out.mkdir(parents=True, exist_ok=True)
+    header = (
+        "# AUTO-GENERATED bởi kaggle/build_kernel.py – đừng sửa tay\n"
+        "import base64, io, sys, zipfile\n"
+        f"_CODE = '{bundle()}'\n"
+        "zipfile.ZipFile(io.BytesIO(base64.b64decode(_CODE))).extractall('/kaggle/working/code')\n"
+        "sys.path.insert(0, '/kaggle/working/code/src')\n\n"
+    )
+    body = (ROOT / k["body"]).read_text()
+    for token, val in k.get("subs", {}).items():
+        body = body.replace(token, repr(val))
+    (out / "kernel.py").write_text(header + body)
+    meta = {
+        "id": f"{a.user}/{k['title']}",
+        "title": k["title"],
+        "code_file": "kernel.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": k["gpu"],
+        **({"machine_shape": "NvidiaTeslaT4"} if k["gpu"] else {}),
+        "enable_internet": k.get("internet", False),
+        "dataset_sources": k.get("datasets", []),
+        "competition_sources": [],
+        "kernel_sources": [s.format(user=a.user) for s in k.get("kernels", [])],
+    }
+    (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
+    print(f"Đã tạo {out}. Đẩy lên bằng: kaggle kernels push -p {out.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

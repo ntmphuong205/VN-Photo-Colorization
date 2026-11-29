@@ -1,0 +1,36 @@
+# A2 = A1 + perceptual loss (VGG16-BN conv1_1..conv5_1, trọng số tầng như DDColor).
+# lambda_perc = 45: giữ tỉ lệ perceptual/L1 của DDColor (5.0 / (0.1 × 110)) với lambda_l1 = 100 của paper.
+name: a2_perceptual
+seed: 1
+data:
+  root: data
+  train_list: splits/coco_train.txt
+  val_n: 200
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 5
+  epochs_decay: 5
+  lr: 0.0002
+  beta1: 0.5
+  workers: 4
+  log_every: 500
+  n_val_samples: 8
+  warmup_epochs: 2

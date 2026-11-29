@@ -1,0 +1,54 @@
+{
+  "films": {
+    "video1": {
+      "name": "VIDEO1_NhungNguoiVietLenHuyenThoai",
+      "frames": 700
+    },
+    "video2": {
+      "name": "VIDEO2_VaoNamRaBac",
+      "frames": 535
+    },
+    "video3": {
+      "name": "VIDEO3_MuiCoChay",
+      "frames": 225
+    },
+    "video4": {
+      "name": "VIDEO4_HaNoi12NgayDem",
+      "frames": 436
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "test_film": "video1",
+      "train": 1077,
+      "val": 119,
+      "test": 700
+    },
+    {
+      "fold": 1,
+      "test_film": "video2",
+      "train": 1225,
+      "val": 136,
+      "test": 535
+    },
+    {
+      "fold": 2,
+      "test_film": "video3",
+      "train": 1504,
+      "val": 167,
+      "test": 225
+    },
+    {
+      "fold": 3,
+      "test_film": "video4",
+      "train": 1314,
+      "val": 146,
+      "test": 436
+    }
+  ],
+  "stats": {
+    "ok": 1896
+  },
+  "seed": 2026
+}

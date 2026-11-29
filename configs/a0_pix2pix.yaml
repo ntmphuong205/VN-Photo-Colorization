@@ -1,0 +1,37 @@
+# A0 – pix2pix gốc, đúng cấu hình paper (Isola et al., CVPR 2017) + repo chính thức.
+# specs/decisions/0001: train trên COCO, L sạch.
+name: a0_pix2pix
+seed: 1
+
+data:
+  root: data                     # ghi đè bằng --data-root trên Kaggle
+  train_list: splits/coco_train.txt
+  val_n: 200                     # lấy 200 ảnh cuối của train list làm val (không đụng tập test)
+  size: 256
+  load_size: 286                 # jitter: phóng 286 rồi random-crop 256 (như paper)
+  degrade_p: 0.0                 # A0: L sạch
+
+model:
+  netG: unet_256
+  netD: basic                    # PatchGAN 70x70
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true                  # nhiễu z dưới dạng dropout (paper mục 3.1)
+  init: normal
+  init_gain: 0.02
+
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+
+train:
+  batch_size: 1                  # paper/repo mặc định cho pix2pix
+  epochs: 5                      # LR không đổi (specs/decisions/0004: ~23 phút/epoch trên T4)
+  epochs_decay: 5                # LR giảm tuyến tính về 0 -> tổng 10 epoch = 198k iteration
+  lr: 0.0002
+  beta1: 0.5
+  workers: 4
+  log_every: 500
+  n_val_samples: 8               # số ảnh val lưu vào lưới mẫu mỗi epoch

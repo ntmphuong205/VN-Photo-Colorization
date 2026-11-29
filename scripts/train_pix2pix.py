@@ -1,0 +1,314 @@
+"""Train pix2pix tô màu (A0 và các dòng ablation sau này).
+
+    python scripts/train_pix2pix.py --config configs/a0_pix2pix.yaml --out runs/a0_s1 \
+        [--data-root /kaggle/input/...] [--seed 2] [--max-iters 300] [--time-budget-h 11]
+
+Đầu ra trong --out (ít file, hợp với Kaggle):
+    ckpt_last.pt     G + D + optimizer + scheduler + epoch  (resume tự động nếu có)
+    G_final.pt       chỉ generator + config (dùng cho benchmark/demo)
+    G_best.pt        generator ở epoch có val L1 thấp nhất (dùng khi fine-tune trên tập nhỏ)
+
+Fine-tune ảnh Việt Nam (decision 0008):
+    --init <ckpt_last.pt|G_final.pt>  khởi tạo G (và D nếu có) từ model đã train
+    --fold k                          train/val lấy từ data.folds (vd splits/vicow_folds.json), fold k
+    data.extra_train / extra_val      danh sách bổ sung (vd splits/vn_train.txt, decision 0011)
+    data.mix_list + data.mix_frac     trộn tập phụ (vd COCO train) chiếm mix_frac mỗi epoch, rút mới mỗi epoch
+
+Màu đồ vật (decision 0012):
+    loss.l1_rebalance: true           L1 có trọng số theo độ hiếm của màu GT (prior ước lượng từ dữ liệu train)
+    model.head: cls + loss.lambda_cls phân loại ab vào 529 bin (CE mềm, cân bằng lại), giải mã annealed mean
+    train.head_lr_mult                lr của head mới = lr × hệ số (head chưa train)
+    log.jsonl        loss theo chu kỳ, val L1 theo epoch, tốc độ
+    samples/epXX.jpg lưới ảnh val: L | ground truth | dự đoán
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+import yaml
+from PIL import Image
+from torch.utils.data import DataLoader
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from vnc.color import lab_norm_to_rgb_torch  # noqa: E402
+from vnc.datasets import ColorizationDataset, MixSampler, read_list  # noqa: E402
+from vnc.models.pix2pix import (build_discriminator, build_generator, gan_loss,  # noqa: E402
+                                linear_lambda, set_requires_grad)
+
+
+def pick_device():
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def seed_all(s):
+    random.seed(s)
+    np.random.seed(s)
+    torch.manual_seed(s)
+
+
+@torch.no_grad()
+def validate(G, loader, dev, n_samples, path):
+    """L1 trên ab (đơn vị chuẩn hoá) + lưu lưới ảnh mẫu. Chế độ của G (train/eval) do caller đặt."""
+    tot, n, rows = 0.0, 0, []
+    for b in loader:
+        L, ab = b["L_in"].to(dev), b["ab"].to(dev)
+        fake = G(L)
+        tot += (fake - ab).abs().mean().item() * L.shape[0]
+        n += L.shape[0]
+        if len(rows) < n_samples:
+            gray = lab_norm_to_rgb_torch(b["L"].to(dev), torch.zeros_like(ab))
+            real = lab_norm_to_rgb_torch(b["L"].to(dev), ab)
+            pred = lab_norm_to_rgb_torch(b["L"].to(dev), fake)
+            rows.append(torch.cat([gray, real, pred], dim=3)[0])
+    grid = torch.cat(rows, dim=1).clamp(0, 1).permute(1, 2, 0).cpu().numpy()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray((grid * 255 + 0.5).astype(np.uint8)).save(path, quality=88)
+    return tot / max(n, 1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--data-root", type=Path, default=None)
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--max-iters", type=int, default=None, help="dừng sớm (chạy thử / đo tốc độ)")
+    ap.add_argument("--limit-train", type=int, default=None, help="chỉ dùng N ảnh train (chạy thử)")
+    ap.add_argument("--time-budget-h", type=float, default=None, help="dừng an toàn trước giới hạn phiên")
+    ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--init", type=Path, default=None, help="checkpoint khởi tạo G (+D) cho fine-tune")
+    ap.add_argument("--fold", type=int, default=None, help="dùng fold k trong data.folds")
+    a = ap.parse_args()
+
+    cfg = yaml.safe_load(a.config.read_text())
+    if a.seed is not None:
+        cfg["seed"] = a.seed
+    if a.data_root is not None:
+        cfg["data"]["root"] = str(a.data_root)
+    if a.workers is not None:
+        cfg["train"]["workers"] = a.workers
+    if a.fold is not None:
+        cfg["data"]["fold"] = a.fold
+    if a.init is not None:
+        cfg["init"] = str(a.init)
+    d, m, lo, t = cfg["data"], cfg["model"], cfg["loss"], cfg["train"]
+    seed_all(cfg["seed"])
+    dev = pick_device()
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
+    log = open(a.out / "log.jsonl", "a")
+
+    def emit(rec):
+        rec["time"] = round(time.time(), 1)
+        log.write(json.dumps(rec) + "\n")
+        log.flush()
+        print(rec, flush=True)
+
+    root = Path(d["root"])
+    if d.get("folds"):  # chia theo phim (LOFO), không đụng tới phim test của fold
+        fold = json.loads((root / d["folds"]).read_text())[d["fold"]]
+        train_files, val_files = fold["train"], fold["val"]
+    else:
+        files = read_list(root / d["train_list"])
+        val_files, train_files = files[-d["val_n"]:], files[: -d["val_n"]]
+    train_files = list(train_files) + [f for x in d.get("extra_train", []) for f in read_list(root / x)]
+    val_files = list(val_files) + [f for x in d.get("extra_val", []) for f in read_list(root / x)]
+    if a.limit_train:
+        train_files = train_files[: a.limit_train]
+    ds_kw = dict(size=d["size"], train=True, degrade_p=d.get("degrade_p", 0.0), load_size=d.get("load_size"))
+    ds = ColorizationDataset(root, train_files, **ds_kw)
+    vds = ColorizationDataset(root, val_files, size=d["size"], train=False)
+    g = torch.Generator().manual_seed(cfg["seed"])
+    n_mix = 0
+    if d.get("mix_list"):
+        mix_ds = ColorizationDataset(root, read_list(root / d["mix_list"]), **ds_kw)
+        n_mix = len(mix_ds)
+        sampler = MixSampler(len(ds), n_mix, d["mix_frac"], generator=g)
+        ds = torch.utils.data.ConcatDataset([ds, mix_ds])
+    loader = DataLoader(ds, batch_size=t["batch_size"], num_workers=t["workers"],
+                        drop_last=True, generator=g, persistent_workers=t["workers"] > 0,
+                        pin_memory=dev.type == "cuda",
+                        **({"sampler": sampler} if n_mix else {"shuffle": True}))
+    vloader = DataLoader(vds, batch_size=1, shuffle=False, num_workers=min(2, t["workers"]))
+
+    G, D = build_generator(m).to(dev), build_discriminator(m).to(dev)
+    if cfg.get("init"):
+        ck0 = torch.load(cfg["init"], map_location="cpu", weights_only=False)
+        missing, unexpected = G.load_state_dict(ck0["G"], strict=not m.get("head") == "cls")
+        if missing or unexpected:
+            emit({"event": "init_partial", "missing": missing, "unexpected": unexpected})
+        if "D" in ck0:
+            D.load_state_dict(ck0["D"])
+        emit({"event": "init", "from": cfg["init"], "D_loaded": "D" in ck0})
+        del ck0
+    crit_gan, crit_l1 = gan_loss(lo["gan_mode"]).to(dev), torch.nn.L1Loss()
+    # Cải tiến (mặc định tắt -> A0 giữ nguyên paper)
+    lam_perc, lam_cf = lo.get("lambda_perc", 0.0), lo.get("lambda_cf", 0.0)
+    lam_gan = lo.get("lambda_gan", 1.0)
+    warmup_epochs = t.get("warmup_epochs", 0)  # A1: G chỉ học loss tái tạo, chưa có D (ý tưởng NoGAN)
+    infer_mode = m.get("infer_mode", "paper")   # paper: G.train() khi suy luận; eval: G.eval()
+    perc = None
+    if lam_perc > 0:
+        from vnc.models.improved import PerceptualLoss
+
+        perc = PerceptualLoss().to(dev)
+    if lam_cf > 0:
+        from vnc.models.improved import colorfulness_loss
+    lam_cls, l1_rebal = lo.get("lambda_cls", 0.0), lo.get("l1_rebalance", False)
+    w_bins = None
+    if lam_cls > 0 or l1_rebal:
+        from vnc import abbins
+
+        prior_path = a.out / "prior.npy"
+        if prior_path.exists():
+            prior = np.load(prior_path)
+        else:
+            pl = DataLoader(ds, batch_size=16, shuffle=True, num_workers=t["workers"],
+                            generator=torch.Generator().manual_seed(cfg["seed"]))
+            prior = abbins.estimate_prior(pl, n_batches=lo.get("prior_batches", 100))
+            np.save(prior_path, prior)
+        w_bins = torch.from_numpy(abbins.rebalance_weights(prior, lo.get("rebalance_lambda", 0.5))).to(dev)
+        emit({"event": "prior", "w_min": round(w_bins.min().item(), 3), "w_max": round(w_bins.max().item(), 3)})
+    head_params = list(G.cls_head.parameters()) if lam_cls > 0 else []
+    hp_ids = {id(p) for p in head_params}
+    groups = [{"params": [p for p in G.parameters() if id(p) not in hp_ids]}]
+    if head_params:
+        groups.append({"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)})
+    optG = torch.optim.Adam(groups, lr=t["lr"], betas=(t["beta1"], 0.999))
+    optD = torch.optim.Adam(D.parameters(), lr=t["lr"], betas=(t["beta1"], 0.999))
+    lam = linear_lambda(t["epochs"], t["epochs_decay"])
+    schG = torch.optim.lr_scheduler.LambdaLR(optG, lam)
+    schD = torch.optim.lr_scheduler.LambdaLR(optD, lam)
+    total_epochs = t["epochs"] + t["epochs_decay"]
+
+    start_epoch, step = 0, 0
+    ck_path = a.out / "ckpt_last.pt"
+    if ck_path.exists():
+        ck = torch.load(ck_path, map_location="cpu", weights_only=False)
+        G.load_state_dict(ck["G"]); D.load_state_dict(ck["D"])
+        optG.load_state_dict(ck["optG"]); optD.load_state_dict(ck["optD"])
+        schG.load_state_dict(ck["schG"]); schD.load_state_dict(ck["schD"])
+        start_epoch, step = ck["epoch"] + 1, ck["step"]
+        torch.set_rng_state(ck["torch_rng"]); g.set_state(ck["loader_rng"])
+        emit({"event": "resume", "epoch": start_epoch, "step": step})
+
+    n_params = {"G": sum(p.numel() for p in G.parameters()), "D": sum(p.numel() for p in D.parameters())}
+    emit({"event": "start", "device": str(dev), "n_train": len(ds) - n_mix, "n_mix_pool": n_mix,
+          "n_per_epoch": len(loader.sampler) if n_mix else len(ds), "n_val": len(vds),
+          "epochs": total_epochs, "seed": cfg["seed"], "params": n_params})
+    t_start, stop, epoch = time.time(), False, start_epoch - 1
+    best_path = a.out / "G_best.pt"
+    best = torch.load(best_path, map_location="cpu", weights_only=False)["val_l1_ab"] \
+        if best_path.exists() else float("inf")
+    if cfg.get("init") and start_epoch == 0 and not best_path.exists():
+        # mốc "chưa fine-tune" trên val của fold; G_best khởi đầu là model gốc
+        if infer_mode == "eval":
+            G.eval()
+        v0 = validate(G, vloader, dev, t["n_val_samples"], a.out / "samples" / "init.jpg")
+        emit({"event": "init_val", "val_l1_ab": round(v0, 5)})
+        if m.get("head") != "cls":  # head mới chưa train -> ra gần xám, không dùng làm mốc G_best
+            best = v0
+            torch.save({"G": G.state_dict(), "config": cfg, "epoch": -1, "step": 0, "val_l1_ab": best}, best_path)
+
+    for epoch in range(start_epoch, total_epochs):
+        G.train(); D.train()
+        use_gan = epoch >= warmup_epochs
+        acc = {"D": 0.0, "G_GAN": 0.0, "G_L1": 0.0, "G_perc": 0.0, "G_cf": 0.0, "G_cls": 0.0}
+        cnt, t_ep, t_win = 0, time.time(), time.time()
+        for b in loader:
+            real_A, real_B = b["L_in"].to(dev, non_blocking=True), b["ab"].to(dev, non_blocking=True)
+            if lam_cls > 0:
+                logits = G.logits(real_A)
+                fake_B = G.decode(logits, real_A.shape[-2:])
+            else:
+                fake_B = G(real_A)
+            # --- D: phân biệt [L, ab thật] với [L, ab giả]
+            zero = torch.zeros((), device=dev)
+            loss_D = zero
+            if use_gan:
+                set_requires_grad(D, True)
+                optD.zero_grad(set_to_none=True)
+                loss_D = 0.5 * (crit_gan(D(torch.cat([real_A, fake_B.detach()], 1)), False)
+                                + crit_gan(D(torch.cat([real_A, real_B], 1)), True))
+                loss_D.backward()
+                optD.step()
+            # --- G: lừa D + bám ground truth (L1) [+ perceptual + colorfulness]
+            set_requires_grad(D, False)
+            optG.zero_grad(set_to_none=True)
+            loss_G_GAN = crit_gan(D(torch.cat([real_A, fake_B], 1)), True) * lam_gan if use_gan else zero
+            if l1_rebal:
+                w_pix = w_bins[abbins.nearest_bin(real_B)].unsqueeze(1)
+                loss_G_L1 = (w_pix * (fake_B - real_B).abs()).mean() * lo["lambda_l1"]
+            else:
+                loss_G_L1 = crit_l1(fake_B, real_B) * lo["lambda_l1"]
+            loss_cls = zero
+            if lam_cls > 0:
+                ab_s = F.avg_pool2d(real_B, real_B.shape[-1] // logits.shape[-1])
+                target = abbins.soft_encode(ab_s, G.bins)
+                ce = -(target * F.log_softmax(logits, dim=1)).sum(1)
+                loss_cls = (w_bins[abbins.nearest_bin(ab_s)] * ce).mean() * lam_cls
+            loss_perc = loss_cf = zero
+            if perc is not None or lam_cf > 0:
+                L_clean = b["L"].to(dev, non_blocking=True)
+                fake_rgb = lab_norm_to_rgb_torch(L_clean, fake_B)
+                if perc is not None:
+                    loss_perc = perc(fake_rgb, lab_norm_to_rgb_torch(L_clean, real_B)) * lam_perc
+                if lam_cf > 0:
+                    loss_cf = colorfulness_loss(fake_rgb) * lam_cf
+            (loss_G_GAN + loss_G_L1 + loss_perc + loss_cf + loss_cls).backward()
+            optG.step()
+
+            step += 1
+            cnt += 1
+            acc["D"] += loss_D.item(); acc["G_GAN"] += loss_G_GAN.item(); acc["G_L1"] += loss_G_L1.item()
+            acc["G_perc"] += loss_perc.item(); acc["G_cf"] += loss_cf.item(); acc["G_cls"] += loss_cls.item()
+            if step % t["log_every"] == 0:
+                dt = time.time() - t_win
+                emit({"epoch": epoch, "step": step, **{k: round(v / cnt, 4) for k, v in acc.items()},
+                      "it_s": round(t["log_every"] / dt, 2), "lr": optG.param_groups[0]["lr"]})
+                t_win = time.time()
+            if a.max_iters and step >= a.max_iters:
+                stop = True
+                break
+            if a.time_budget_h and time.time() - t_start > a.time_budget_h * 3600:
+                stop = True
+                break
+
+        if infer_mode == "eval":
+            G.eval()
+        val_l1 = validate(G, vloader, dev, t["n_val_samples"], a.out / "samples" / f"ep{epoch:02d}.jpg")
+        schG.step(); schD.step()
+        if val_l1 < best:
+            best = val_l1
+            torch.save({"G": G.state_dict(), "config": cfg, "epoch": epoch, "step": step,
+                        "val_l1_ab": val_l1}, best_path)
+        emit({"event": "epoch_end", "epoch": epoch, "step": step, "val_l1_ab": round(val_l1, 5),
+              "epoch_min": round((time.time() - t_ep) / 60, 2), "iters": cnt,
+              **{k: round(v / max(cnt, 1), 4) for k, v in acc.items()}})
+        if not stop:  # chỉ lưu ckpt khi epoch trọn vẹn -> resume sạch theo epoch
+            torch.save({"G": G.state_dict(), "D": D.state_dict(), "optG": optG.state_dict(),
+                        "optD": optD.state_dict(), "schG": schG.state_dict(), "schD": schD.state_dict(),
+                        "epoch": epoch, "step": step, "torch_rng": torch.get_rng_state(),
+                        "loader_rng": g.get_state(), "config": cfg}, ck_path)
+        if stop:
+            break
+
+    torch.save({"G": G.state_dict(), "config": cfg, "epoch": epoch, "step": step,
+                "finished": not stop}, a.out / "G_final.pt")
+    emit({"event": "done", "finished": not stop, "hours": round((time.time() - t_start) / 3600, 3)})
+
+
+if __name__ == "__main__":
+    main()
