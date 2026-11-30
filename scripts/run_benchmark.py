@@ -60,6 +60,9 @@ def main():
     ap.add_argument("--resize", default="square", choices=["square", "keep"],
                     help="pix2pix: ép vuông (cũ) hay giữ tỉ lệ khung hình (0013)")
     ap.add_argument("--short", type=int, default=None, help="pix2pix --resize keep: cạnh ngắn khi suy luận")
+    ap.add_argument("--hints", type=int, default=0, help="số gợi ý màu rút từ GT cho model hỗ trợ gợi ý (0014)")
+    ap.add_argument("--hint-mode", default="uniform", choices=["uniform", "green"],
+                    help="uniform: vị trí đều; green: trong vùng GT xanh lá (mô phỏng chấm vào quân phục)")
     a = ap.parse_args()
 
     dev = pick_device(a.device)
@@ -80,9 +83,11 @@ def main():
             manifest = json.loads((splits / f"{sname}_degraded.json").read_text()) \
                 if "degraded" in a.inputs else {}
             for inp in a.inputs:
-                key = f"{mname}|{sname}|{inp}"
+                tag = inp + (f"+h{a.hints}{'g' if a.hint_mode == 'green' else ''}"
+                             if a.hints and getattr(pred, "supports_hints", False) else "")
+                key = f"{mname}|{sname}|{tag}"
                 sm = SetMetrics(dev, lpips_net=lp, fid_kid=not a.no_fid)
-                t_model, sample_dir = 0.0, a.out / "samples" / mname / sname / inp
+                t_model, sample_dir = 0.0, a.out / "samples" / mname / sname / tag
                 for i, f in enumerate(files):
                     gt = np.asarray(Image.open(a.root / f).convert("RGB"))
                     if inp == "clean":
@@ -90,9 +95,17 @@ def main():
                     else:
                         L01 = np.asarray(Image.open(a.root / manifest[f]["degraded"]),
                                          dtype=np.float32) / 255.0
+                    pts = None
+                    if a.hints and getattr(pred, "supports_hints", False):
+                        from vnc.color import rgb_to_lab
+                        from vnc.degrade import seed_for
+                        from vnc.hints import sample_points
+
+                        pts = sample_points(rgb_to_lab(gt)[1], a.hints, np.random.default_rng(seed_for(f)),
+                                            mode=a.hint_mode)
                     sync(dev)
                     t0 = time.perf_counter()
-                    out = pred.predict(L01)
+                    out = pred.predict(L01, hints=pts) if pts is not None else pred.predict(L01)
                     sync(dev)
                     if i > 0:  # bỏ ảnh đầu (warm-up)
                         t_model += time.perf_counter() - t0

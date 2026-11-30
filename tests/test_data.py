@@ -144,3 +144,28 @@ def test_abbins_roundtrip_and_cls_generator():
     assert G.logits(L).shape == (2, abbins.Q, 16, 16)
     out = G(L)
     assert out.shape == (2, 2, 64, 64) and out.abs().max() <= 1.01
+
+
+def test_hints_sampling_and_zero_init_generator():
+    from vnc.hints import rasterize, sample_points
+    from vnc.models.pix2pix import build_generator
+    ab = np.zeros((2, 40, 60), np.float32)
+    ab[0, :, 30:] = -0.2  # nửa phải xanh lá (a<0, b>0)
+    ab[1, :, 30:] = 0.3
+    rng = np.random.default_rng(0)
+    pts = sample_points(ab, 5, rng, mode="green")
+    assert len(pts) == 5 and all(x01 >= 0.45 for _, x01, _, _, _ in pts)
+    h = rasterize(pts, 80, 120)  # vẽ ở độ phân giải khác
+    assert h.shape == (3, 80, 120) and h[2].sum() > 0
+    assert np.allclose(h[0][h[2] > 0], -0.2, atol=0.05)
+    assert rasterize([], 8, 8).sum() == 0
+    torch.manual_seed(0)
+    G0 = build_generator({"netG": "resnet34_unet"}, pretrained=False).eval()
+    G1 = build_generator({"netG": "resnet34_unet", "hints": True}, pretrained=False).eval()
+    missing, unexpected = G1.load_state_dict(G0.state_dict(), strict=False)
+    assert not unexpected and all(k.startswith("hint_") for k in missing)
+    L = torch.rand(1, 1, 64, 96) * 2 - 1
+    hint = torch.from_numpy(rasterize(pts, 64, 96))[None]
+    with torch.no_grad():  # lớp gợi ý khởi tạo 0 → y hệt model gốc
+        assert torch.allclose(G0(L), G1(L, hint), atol=1e-5)
+        assert torch.allclose(G1(L), G1(L, None))

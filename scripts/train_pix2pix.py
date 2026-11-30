@@ -18,6 +18,9 @@ Màu đồ vật (decision 0012):
     loss.l1_rebalance: true           L1 có trọng số theo độ hiếm của màu GT (prior ước lượng từ dữ liệu train)
     model.head: cls + loss.lambda_cls phân loại ab vào 529 bin (CE mềm, cân bằng lại), giải mã annealed mean
     train.head_lr_mult                lr của head mới = lr × hệ số (head chưa train)
+
+Gợi ý màu (decision 0014):
+    model.hints: true + data.hints: {p0, p, k_max}   G nhận thêm [a, b, mask]; lúc train rút gợi ý từ ảnh thật
     log.jsonl        loss theo chu kỳ, val L1 theo epoch, tốc độ
     samples/epXX.jpg lưới ảnh val: L | ground truth | dự đoán
 """
@@ -127,7 +130,8 @@ def main():
     val_files = list(val_files) + [f for x in d.get("extra_val", []) for f in read_list(root / x)]
     if a.limit_train:
         train_files = train_files[: a.limit_train]
-    ds_kw = dict(size=d["size"], train=True, degrade_p=d.get("degrade_p", 0.0), load_size=d.get("load_size"))
+    ds_kw = dict(size=d["size"], train=True, degrade_p=d.get("degrade_p", 0.0), load_size=d.get("load_size"),
+                 hints=d.get("hints"))  # gợi ý màu (0014)
     ds = ColorizationDataset(root, train_files, **ds_kw)
     vds = ColorizationDataset(root, val_files, size=d["size"], train=False)
     g = torch.Generator().manual_seed(cfg["seed"])
@@ -146,7 +150,8 @@ def main():
     G, D = build_generator(m).to(dev), build_discriminator(m).to(dev)
     if cfg.get("init"):
         ck0 = torch.load(cfg["init"], map_location="cpu", weights_only=False)
-        missing, unexpected = G.load_state_dict(ck0["G"], strict=not m.get("head") == "cls")
+        partial = m.get("head") == "cls" or m.get("hints", False)  # head/lớp gợi ý mới chưa có trong ckpt cũ
+        missing, unexpected = G.load_state_dict(ck0["G"], strict=not partial)
         if missing or unexpected:
             emit({"event": "init_partial", "missing": missing, "unexpected": unexpected})
         if "D" in ck0:
@@ -181,7 +186,10 @@ def main():
             np.save(prior_path, prior)
         w_bins = torch.from_numpy(abbins.rebalance_weights(prior, lo.get("rebalance_lambda", 0.5))).to(dev)
         emit({"event": "prior", "w_min": round(w_bins.min().item(), 3), "w_max": round(w_bins.max().item(), 3)})
+    # lớp mới (chưa có trong checkpoint khởi tạo): head phân loại, lớp chiếu gợi ý → lr × head_lr_mult
     head_params = list(G.cls_head.parameters()) if lam_cls > 0 else []
+    if m.get("hints", False):
+        head_params += [p for n, p in G.named_parameters() if n.startswith("hint_")]
     hp_ids = {id(p) for p in head_params}
     groups = [{"params": [p for p in G.parameters() if id(p) not in hp_ids]}]
     if head_params:
@@ -229,11 +237,13 @@ def main():
         cnt, t_ep, t_win = 0, time.time(), time.time()
         for b in loader:
             real_A, real_B = b["L_in"].to(dev, non_blocking=True), b["ab"].to(dev, non_blocking=True)
+            hint = b["hint"].to(dev, non_blocking=True) if "hint" in b else None
+            g_args = (real_A, hint) if hint is not None else (real_A,)
             if lam_cls > 0:
-                logits = G.logits(real_A)
+                logits = G.logits(*g_args)
                 fake_B = G.decode(logits, real_A.shape[-2:])
             else:
-                fake_B = G(real_A)
+                fake_B = G(*g_args)
             # --- D: phân biệt [L, ab thật] với [L, ab giả]
             zero = torch.zeros((), device=dev)
             loss_D = zero

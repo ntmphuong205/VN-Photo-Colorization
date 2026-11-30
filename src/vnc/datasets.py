@@ -34,6 +34,7 @@ class ColorizationDataset(Dataset):
         degrader: Degrader | None = None,
         seed: int = 2026,
         load_size: int | None = None,
+        hints: dict | None = None,
     ):
         self.root = Path(root)
         self.files = read_list(files) if isinstance(files, (str, Path)) else list(files)
@@ -44,6 +45,8 @@ class ColorizationDataset(Dataset):
         self.seed = seed
         # jitter kiểu pix2pix: phóng cạnh ngắn lên load_size (vd 286) rồi random-crop `size`
         self.load_size = load_size if (train and load_size) else size
+        # Gợi ý màu (0014): {"p0": 0.5, "p": 0.125, "k_max": 32}; eval: 0 gợi ý (chế độ tự động)
+        self.hints = hints
 
     def __len__(self):
         return len(self.files)
@@ -80,12 +83,18 @@ class ColorizationDataset(Dataset):
             gray01 = (L[0] + 1.0) * L_SCALE / 100.0
             deg, _ = self.degrader(gray01, rng)
             L_in = (deg * 100.0 / L_SCALE - 1.0)[None].astype(np.float32)
-        return {
+        out = {
             "L": torch.from_numpy(L),
             "L_in": torch.from_numpy(np.ascontiguousarray(L_in)),
             "ab": torch.from_numpy(ab),
             "path": self.files[idx],
         }
+        if self.hints is not None:
+            from .hints import rasterize, sample_k_train, sample_points
+
+            k = sample_k_train(rng, **self.hints) if self.train else 0
+            out["hint"] = torch.from_numpy(rasterize(sample_points(ab, k, rng), *ab.shape[1:]))
+        return out
 
 
 class MixSampler(torch.utils.data.Sampler):

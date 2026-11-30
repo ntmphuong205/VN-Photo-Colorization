@@ -103,8 +103,13 @@ class Pix2PixPredictor:
             self.G.anneal_T = anneal_T
         self.G.train() if self.mode == "paper" else self.G.eval()
 
+    @property
+    def supports_hints(self) -> bool:
+        return getattr(self.G, "use_hints", False)
+
     @torch.no_grad()
-    def predict(self, L01: np.ndarray) -> np.ndarray:
+    def predict(self, L01: np.ndarray, hints=None) -> np.ndarray:
+        """hints: danh sách điểm (y01, x01, s01, a, b) từ vnc.hints.sample_points – chỉ khi supports_hints."""
         h, w = L01.shape
         s = self.size
         Lt = torch.from_numpy(L01)[None, None].float().to(self.device) * 2.0 - 1.0  # L/50-1
@@ -114,7 +119,13 @@ class Pix2PixPredictor:
         else:
             hs, ws = s, s
         Ls = F.interpolate(Lt, size=(hs, ws), mode="bilinear", align_corners=False)
-        ab = self.G(Ls).float() * 110.0
+        if self.supports_hints:
+            from .hints import rasterize
+
+            hint = torch.from_numpy(rasterize(hints or [], hs, ws))[None].to(self.device)
+            ab = self.G(Ls, hint).float() * 110.0
+        else:
+            ab = self.G(Ls).float() * 110.0
         ab = F.interpolate(ab, size=(h, w), mode="bilinear", align_corners=False)[0].cpu()
         return compose(L01, ab.numpy().transpose(1, 2, 0))
 

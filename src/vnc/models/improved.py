@@ -58,7 +58,7 @@ class ResNet34UNet(nn.Module):
     """
 
     def __init__(self, pretrained: bool = True, self_attention: bool = False, head: str = "reg",
-                 anneal_T: float = 0.38):
+                 anneal_T: float = 0.38, hints: bool = False):
         super().__init__()
         from torchvision.models import ResNet34_Weights, resnet34
 
@@ -76,6 +76,16 @@ class ResNet34UNet(nn.Module):
         # head="cls" (decision 0012): phân loại ab vào Q bin ở 1/4 độ phân giải (lấy từ d2, 64@/4),
         # giải mã bằng annealed mean rồi upsample ×4. d1/d0/head vẫn giữ để nạp checkpoint A2 không lỗi.
         self.head_type, self.anneal_T = head, anneal_T
+        # hints=True (decision 0014): gợi ý màu [a, b, mask] được chiếu bằng conv khởi tạo 0 rồi CỘNG vào
+        # đặc trưng ở 4 tầng (encoder /2, /4; decoder /2, /1) → lúc khởi tạo G y hệt A2, nạp checkpoint cũ được.
+        self.use_hints = hints
+        if hints:
+            def proj(c):
+                m = nn.Conv2d(3, c, 3, padding=1)
+                nn.init.zeros_(m.weight)
+                nn.init.zeros_(m.bias)
+                return m
+            self.hint_s1, self.hint_s2, self.hint_d1, self.hint_d0 = proj(64), proj(64), proj(64), proj(32)
         if head == "cls":
             from ..abbins import Q, bin_centers
 
@@ -84,9 +94,9 @@ class ResNet34UNet(nn.Module):
         self.register_buffer("mean", torch.tensor(IMAGENET_MEAN).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor(IMAGENET_STD).view(1, 3, 1, 1))
 
-    def logits(self, L):
+    def logits(self, L, hint=None):
         """Chỉ cho head="cls": B×Q×H/4×W/4."""
-        return self.cls_head(self._features(L, upto_d2=True))
+        return self.cls_head(self._features(L, hint, upto_d2=True))
 
     def decode(self, logits, size):
         from ..abbins import annealed_mean
@@ -94,16 +104,23 @@ class ResNet34UNet(nn.Module):
         ab = annealed_mean(logits, self.bins, self.anneal_T)
         return F.interpolate(ab, size=size, mode="bilinear", align_corners=False)
 
-    def forward(self, L):
+    def forward(self, L, hint=None):
         if self.head_type == "cls":
-            return self.decode(self.logits(L), L.shape[-2:])
-        return self.head(self._features(L))
+            return self.decode(self.logits(L, hint), L.shape[-2:])
+        return self.head(self._features(L, hint))
 
-    def _features(self, L, upto_d2: bool = False):
+    def _features(self, L, hint=None, upto_d2: bool = False):
+        if self.use_hints and hint is None:
+            hint = L.new_zeros(L.shape[0], 3, *L.shape[-2:])
         x = ((L + 1) / 2).repeat(1, 3, 1, 1)
         x = (x - self.mean) / self.std
         s1 = self.stem(x)
+        if self.use_hints:
+            h2, h4 = F.avg_pool2d(hint, 2), F.avg_pool2d(hint, 4)
+            s1 = s1 + self.hint_s1(h2)
         s2 = self.l1(self.pool(s1))
+        if self.use_hints:
+            s2 = s2 + self.hint_s2(h4)
         s3 = self.l2(s2)
         s4 = self.l3(s3)
         b = self.l4(s4)
@@ -113,7 +130,12 @@ class ResNet34UNet(nn.Module):
         if upto_d2:
             return y
         y = self.d1(y, s1)
-        return self.d0(y, L)
+        if self.use_hints:
+            y = y + self.hint_d1(h2)
+        y = self.d0(y, L)
+        if self.use_hints:
+            y = y + self.hint_d0(hint)
+        return y
 
 
 # ------------------------------------------------------------------ A2 ---

@@ -16,6 +16,8 @@ INIT_RUN = __INIT_RUN__
 VARIANTS = __VARIANTS__
 FOLDS = __FOLDS__
 BASELINES = __BASELINES__
+BENCH_ARGS = __BENCH_ARGS__      # vd ["--resize", "keep", "--short", 286] (0013)
+HINT_BENCH = __HINT_BENCH__      # [{"hints": k, "mode": "uniform"|"green", "sets": [...]}] – chỉ model có gợi ý (0014)
 TIME_BUDGET_H = 11.0
 VN_SETS = ["vn_test"] + [f"vn_test_{c}" for c in ["quan_phuc", "do_vat_xua", "trang_phuc", "nong_thon",
                                                   "pho_kien_truc", "con_nguoi", "co_bieu_tuong"]]
@@ -94,7 +96,7 @@ for i, (v, k) in enumerate(jobs):
         print(f"!! {v['tag']} fold {k} lỗi (rc={rc}), chạy tiếp biến thể khác", flush=True)
 
 run([sys.executable, "-m", "pip", "install", "-q", "lpips", "torch-fidelity", "torchmetrics"])
-bench = [sys.executable, CODE / "scripts/run_benchmark.py", "--root", DATA, "--inputs", "clean"]
+bench = [sys.executable, CODE / "scripts/run_benchmark.py", "--root", DATA, "--inputs", "clean", *BENCH_ARGS]
 base_models = []
 for b in BASELINES:
     p = ckpt(b["run"], [b["file"]])
@@ -112,6 +114,11 @@ for k in FOLDS:
     film = folds[k]["test_film"]
     run([*bench, "--models", *models, "--sets", f"vicow_{film}", *VN_SETS, "--no-fid",
          "--out", OUT / "bench" / f"fold{k}", "--n-samples", 8], check=False)
+    for hb in HINT_BENCH:
+        hm = [x for x in models[len(base_models):] if "_final=" in x]
+        run([*bench, "--models", *hm, "--sets", *hb["sets"], "--no-fid", "--hints", hb["hints"],
+             "--hint-mode", hb["mode"], "--out", OUT / "bench" / f"fold{k}_h{hb['hints']}{hb['mode'][0]}",
+             "--n-samples", 6], check=False)
     # COCO (FID, chậm): baseline + bản final của biến thể (G_best của head phân loại là checkpoint sớm, gần xám)
     coco = base_models + [x for x in models[len(base_models):] if "_final=" in x]
     run([*bench, "--models", *coco, "--sets", "coco_test", "--out", OUT / "bench" / f"coco{k}",

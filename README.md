@@ -35,7 +35,9 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | A2-VN v1 | Fine-tune A2 trên phim ViCoW | Tốt trên phim, nhưng **quên COCO** (FID 10 → 24–29) | 0008 |
 | Dữ liệu VN | Xử lý ảnh nhóm thu thập, chia theo group | train 1.830 / val 139 / test 389 | 0010 |
 | **A2-VN v2** | + ảnh VN + trộn 50% COCO khi fine-tune | **Hết quên COCO**, tốt nhất trên ảnh VN. Nhưng **quân phục vẫn sai màu** | 0011 |
-| Sửa màu đồ vật | Head **phân loại màu ab** (Zhang 2016) + lấy mẫu nhiều ảnh quân phục | Đang thử nghiệm | 0012 |
+| Sửa màu đồ vật | Head phân loại màu ab (Zhang 2016), lặp ảnh quân phục, bỏ GAN, quét T | Cải thiện một phần (green_acc quân phục 0,20 → 0,33), chưa đủ; lặp ảnh làm GAN mất ổn định | 0012 |
+| Rà soát pipeline | Kiểm tra toàn bộ đường dữ liệu | **Lỗi suy luận ép ảnh về 256×256** (đã sửa, dùng `--resize keep --short 286`); nguyên nhân gốc màu quân phục là **dữ liệu** | 0013 |
+| Tô màu có gợi ý | Người dùng chấm 1–2 điểm màu khi model sai (không chấm = tự động) | Đang chạy thử | 0014 |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -147,7 +149,9 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 
 ## 8. Việc đang làm / tiếp theo
 
-1. Sửa màu đồ vật (quân phục) – 0012, đang chạy vòng 2.
+0. **Cần nhóm làm ngay**: gán nhãn ảnh quân phục và thu thêm ~500 ảnh bộ đội ô liu –
+   xem `docs/huong-dan-gan-nhan-quan-phuc.md`.
+1. Tô màu có gợi ý (0014) – đang chạy thử 1 fold.
 2. DDColor-VN: fine-tune DDColor trên cùng fold để so công bằng.
 3. Stage R (phục hồi) và bảng 2×2 (có/không phục hồi × có/không fine-tune VN).
 4. User study, đánh giá bằng VLM, demo Gradio, Docker.

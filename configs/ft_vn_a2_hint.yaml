@@ -1,0 +1,44 @@
+# H1 (decision 0014): v2 (ft_vn_a2_mix) + GỢI Ý MÀU kiểu Zhang 2017. G nhận thêm [a, b, mask];
+# lúc train rút gợi ý từ ảnh thật: 50% mẫu 0 gợi ý (chế độ tự động), còn lại k ~ Geometric(1/8), tối đa 32,
+# ô 3–9 px. Lớp gợi ý khởi tạo 0 (lúc đầu = A2), lr ×10. 4+4 epoch (lớp mới cần thêm iteration).
+name: ft_vn_a2_hint
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 0
+  extra_train: [splits/vn_train.txt]
+  extra_val: [splits/vn_val.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  hints: {p0: 0.5, p: 0.125, k_max: 32}
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  hints: true
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 4
+  epochs_decay: 4
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  head_lr_mult: 10.0

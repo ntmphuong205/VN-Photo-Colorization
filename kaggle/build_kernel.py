@@ -143,7 +143,8 @@ KERNELS = {
                                   {"tag": "c2cls", "config": "configs/ft_vn_a2_cls.yaml"}],
                  "__FOLDS__": [1],
                  "__BASELINES__": [{"label": "a2", "run": "a2_perceptual_s1", "file": "G_final.pt"},
-                                   {"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"}]},
+                                   {"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"}],
+                 "__BENCH_ARGS__": [], "__HINT_BENCH__": []},
     },
     # Vòng 2: C2 + oversample quân phục (×3, ×6) + COCO 30%; so với v2 và C2 final (vòng 1)
     "colorfix_r2": {
@@ -158,7 +159,8 @@ KERNELS = {
                                   {"tag": "c4qp6", "config": "configs/ft_vn_a2_cls_qp6.yaml"}],
                  "__FOLDS__": [1],
                  "__BASELINES__": [{"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
-                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}]},
+                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}],
+                 "__BENCH_ARGS__": [], "__HINT_BENCH__": []},
     },
     # Vòng 3: head phân loại KHÔNG GAN (C5) và + oversample quân phục (C6); so với v2 và C2 final
     "colorfix_r3": {
@@ -173,7 +175,8 @@ KERNELS = {
                                   {"tag": "c6nogan_qp3", "config": "configs/ft_vn_a2_cls_nogan_qp3.yaml"}],
                  "__FOLDS__": [1],
                  "__BASELINES__": [{"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
-                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}]},
+                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}],
+                 "__BENCH_ARGS__": [], "__HINT_BENCH__": []},
     },
     # Decision 0013: chấm lại (không train) – suy luận ép vuông vs giữ tỉ lệ; quét T giải mã của head phân loại
     "rebench_r1": {
@@ -200,6 +203,26 @@ KERNELS = {
                           {"tag": "keep286", "resize": "keep", "short": 286}],
             "__COCO__": ["c2_f1_T0.2", "c5_f1_T0.2", "c5_f1_T0.1"],
         },
+    },
+    # Decision 0014: tô màu có gợi ý (H1) trên fold video2; chấm giữ tỉ lệ; 0 gợi ý so với v2, k gợi ý
+    "hint_r1": {
+        "title": "vnc-hint-r1",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2-mix", "{user}/vnc-colorfix-r1"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1",
+                 "__VARIANTS__": [{"tag": "h1hint", "config": "configs/ft_vn_a2_hint.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
+                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": [
+                     {"hints": k, "mode": "uniform", "sets": ["vn_test", "vn_test_quan_phuc", "vicow_video2"]}
+                     for k in (1, 3, 10)] + [
+                     {"hints": k, "mode": "green", "sets": ["vn_test_quan_phuc", "vn_test_trang_phuc"]}
+                     for k in (1, 3)]},
     },
     # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
     "a0": {

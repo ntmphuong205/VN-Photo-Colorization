@@ -17,7 +17,8 @@ def build_generator(m: dict, pretrained: bool = True) -> nn.Module:
         from .improved import ResNet34UNet
 
         return ResNet34UNet(pretrained=pretrained, self_attention=m.get("self_attention", False),
-                            head=m.get("head", "reg"), anneal_T=m.get("anneal_T", 0.38))
+                            head=m.get("head", "reg"), anneal_T=m.get("anneal_T", 0.38),
+                            hints=m.get("hints", False))
     return nets.define_G(1, 2, m.get("ngf", 64), m.get("netG", "unet_256"), norm=m.get("norm", "batch"),
                          use_dropout=m.get("dropout", True), init_type=m.get("init", "normal"),
                          init_gain=m.get("init_gain", 0.02))
