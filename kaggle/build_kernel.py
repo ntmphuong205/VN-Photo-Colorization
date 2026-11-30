@@ -224,6 +224,24 @@ KERNELS = {
                      {"hints": k, "mode": "green", "sets": ["vn_test_quan_phuc", "vn_test_trang_phuc"]}
                      for k in (1, 3)]},
     },
+    # H2 (0014): gợi ý vào encoder sâu, không có đường tắt ở decoder
+    "hint_r2": {
+        "title": "vnc-hint-r2",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1",
+                 "__VARIANTS__": [{"tag": "h2deep", "config": "configs/ft_vn_a2_hint_deep.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": [
+                     {"hints": k, "mode": "uniform", "sets": ["vn_test", "vn_test_quan_phuc", "vicow_video2"]}
+                     for k in (1, 3, 10)] + [
+                     {"hints": k, "mode": "green", "sets": ["vn_test_quan_phuc", "vn_test_trang_phuc"]}
+                     for k in (1, 3)]},
+    },
     # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
     "a0": {
         "title": "vnc-a0-pix2pix",

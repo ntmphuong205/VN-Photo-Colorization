@@ -58,7 +58,7 @@ class ResNet34UNet(nn.Module):
     """
 
     def __init__(self, pretrained: bool = True, self_attention: bool = False, head: str = "reg",
-                 anneal_T: float = 0.38, hints: bool = False):
+                 anneal_T: float = 0.38, hints: bool | str = False):
         super().__init__()
         from torchvision.models import ResNet34_Weights, resnet34
 
@@ -78,14 +78,21 @@ class ResNet34UNet(nn.Module):
         self.head_type, self.anneal_T = head, anneal_T
         # hints=True (decision 0014): gợi ý màu [a, b, mask] được chiếu bằng conv khởi tạo 0 rồi CỘNG vào
         # đặc trưng ở 4 tầng (encoder /2, /4; decoder /2, /1) → lúc khởi tạo G y hệt A2, nạp checkpoint cũ được.
-        self.use_hints = hints
+        # H1 cho thấy lớp ở decoder /1 tạo "đường tắt" chép màu tại chỗ, không lan ra vùng (0014).
+        # hints="deep" (H2): chỉ cộng vào encoder sâu /8, /16, /32; gợi ý được thu nhỏ có chuẩn hoá theo mask
+        # (không bị pha loãng) → buộc G lan màu qua đặc trưng ngữ nghĩa thay vì chép pixel.
+        self.use_hints = bool(hints)
+        self.hint_mode = "deep" if hints == "deep" else "h1"
         if hints:
             def proj(c):
                 m = nn.Conv2d(3, c, 3, padding=1)
                 nn.init.zeros_(m.weight)
                 nn.init.zeros_(m.bias)
                 return m
-            self.hint_s1, self.hint_s2, self.hint_d1, self.hint_d0 = proj(64), proj(64), proj(64), proj(32)
+            if self.hint_mode == "deep":
+                self.hint_s3, self.hint_s4, self.hint_b = proj(128), proj(256), proj(512)
+            else:
+                self.hint_s1, self.hint_s2, self.hint_d1, self.hint_d0 = proj(64), proj(64), proj(64), proj(32)
         if head == "cls":
             from ..abbins import Q, bin_centers
 
@@ -115,6 +122,15 @@ class ResNet34UNet(nn.Module):
         x = ((L + 1) / 2).repeat(1, 3, 1, 1)
         x = (x - self.mean) / self.std
         s1 = self.stem(x)
+        if self.use_hints and self.hint_mode == "deep":
+            s2 = self.l1(self.pool(s1))
+            s3 = self.l2(s2)
+            s3 = s3 + self.hint_s3(_pool_hint(hint, s3))
+            s4 = self.l3(s3)
+            s4 = s4 + self.hint_s4(_pool_hint(hint, s4))
+            b = self.l4(s4)
+            b = b + self.hint_b(_pool_hint(hint, b))
+            return self._decode_feats(b, s4, s3, s2, s1, L, upto_d2)
         if self.use_hints:
             h2, h4 = F.avg_pool2d(hint, 2), F.avg_pool2d(hint, 4)
             s1 = s1 + self.hint_s1(h2)
@@ -124,6 +140,8 @@ class ResNet34UNet(nn.Module):
         s3 = self.l2(s2)
         s4 = self.l3(s3)
         b = self.l4(s4)
+        if not self.use_hints:
+            return self._decode_feats(b, s4, s3, s2, s1, L, upto_d2)
         y = self.d4(b, s4)
         y = self.attn(self.d3(y, s3))
         y = self.d2(y, s2)
@@ -136,6 +154,22 @@ class ResNet34UNet(nn.Module):
         if self.use_hints:
             y = y + self.hint_d0(hint)
         return y
+
+    def _decode_feats(self, b, s4, s3, s2, s1, L, upto_d2):
+        y = self.d4(b, s4)
+        y = self.attn(self.d3(y, s3))
+        y = self.d2(y, s2)
+        if upto_d2:
+            return y
+        return self.d0(self.d1(y, s1), L)
+
+
+def _pool_hint(hint, feat):
+    """Thu nhỏ [a, b, mask] về kích thước feat: ab = trung bình có trọng số mask, mask = 1 nếu ô có gợi ý."""
+    p = F.adaptive_avg_pool2d(hint, feat.shape[-2:])
+    m = p[:, 2:3]
+    has = (m > 0).to(hint.dtype)
+    return torch.cat([p[:, :2] / m.clamp_min(1e-6) * has, has], 1)
 
 
 # ------------------------------------------------------------------ A2 ---

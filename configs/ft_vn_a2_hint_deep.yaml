@@ -1,0 +1,43 @@
+# H2 (decision 0014): như H1 nhưng gợi ý chỉ cộng vào encoder sâu /8, /16, /32 (thu nhỏ có chuẩn hoá mask),
+# bỏ lớp gợi ý ở decoder (H1 học đường tắt chép màu tại chỗ, không lan ra vùng). 6+6 epoch.
+name: ft_vn_a2_hint_deep
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 0
+  extra_train: [splits/vn_train.txt]
+  extra_val: [splits/vn_val.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  hints: {p0: 0.5, p: 0.125, k_max: 32}
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  hints: deep
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 6
+  epochs_decay: 6
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  head_lr_mult: 10.0

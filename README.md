@@ -37,7 +37,7 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | **A2-VN v2** | + ảnh VN + trộn 50% COCO khi fine-tune | **Hết quên COCO**, tốt nhất trên ảnh VN. Nhưng **quân phục vẫn sai màu** | 0011 |
 | Sửa màu đồ vật | Head phân loại màu ab (Zhang 2016), lặp ảnh quân phục, bỏ GAN, quét T | Cải thiện một phần (green_acc quân phục 0,20 → 0,33), chưa đủ; lặp ảnh làm GAN mất ổn định | 0012 |
 | Rà soát pipeline | Kiểm tra toàn bộ đường dữ liệu | **Lỗi suy luận ép ảnh về 256×256** (đã sửa, dùng `--resize keep --short 286`); nguyên nhân gốc màu quân phục là **dữ liệu** | 0013 |
-| Tô màu có gợi ý | Người dùng chấm 1–2 điểm màu khi model sai (không chấm = tự động) | Đang chạy thử | 0014 |
+| Tô màu có gợi ý | Người dùng chấm 1–2 điểm màu khi model sai (không chấm = tự động) | H2: 3 gợi ý vào quân phục → green_acc 0,25 → 0,39, nhưng chế độ tự động kém v2. **Tạm dừng, chờ dữ liệu quân phục mới** | 0014 |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -151,7 +151,8 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 
 0. **Cần nhóm làm ngay**: gán nhãn ảnh quân phục và thu thêm ~500 ảnh bộ đội ô liu –
    xem `docs/huong-dan-gan-nhan-quan-phuc.md`.
-1. Tô màu có gợi ý (0014) – đang chạy thử 1 fold.
+1. Tô màu có gợi ý (0014) – đã chạy H1, H2 (1 fold); **tạm dừng chờ dữ liệu quân phục mới** (việc 0), sau đó chạy lại
+   `vnc-prepare-vn` và thử các ứng viên ở cuối 0014.
 2. DDColor-VN: fine-tune DDColor trên cùng fold để so công bằng.
 3. Stage R (phục hồi) và bảng 2×2 (có/không phục hồi × có/không fine-tune VN).
 4. User study, đánh giá bằng VLM, demo Gradio, Docker.

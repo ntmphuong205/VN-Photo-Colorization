@@ -169,3 +169,21 @@ def test_hints_sampling_and_zero_init_generator():
     with torch.no_grad():  # lớp gợi ý khởi tạo 0 → y hệt model gốc
         assert torch.allclose(G0(L), G1(L, hint), atol=1e-5)
         assert torch.allclose(G1(L), G1(L, None))
+
+
+def test_deep_hints_zero_init_and_pooling():
+    from vnc.models.improved import _pool_hint
+    from vnc.models.pix2pix import build_generator
+    torch.manual_seed(0)
+    G0 = build_generator({"netG": "resnet34_unet"}, pretrained=False).eval()
+    G2 = build_generator({"netG": "resnet34_unet", "hints": "deep"}, pretrained=False).eval()
+    missing, unexpected = G2.load_state_dict(G0.state_dict(), strict=False)
+    assert not unexpected and set(missing) == {f"hint_{n}.{p}" for n in ("s3", "s4", "b") for p in ("weight", "bias")}
+    L = torch.rand(1, 1, 64, 96) * 2 - 1
+    hint = torch.zeros(1, 3, 64, 96)
+    hint[:, 0, 10:13, 20:23], hint[:, 1, 10:13, 20:23], hint[:, 2, 10:13, 20:23] = -0.2, 0.3, 1.0
+    with torch.no_grad():
+        assert torch.allclose(G0(L), G2(L, hint), atol=1e-5)
+    p = _pool_hint(hint, torch.zeros(1, 1, 2, 3))  # /32: màu không bị pha loãng
+    m = p[0, 2] > 0
+    assert m.sum() == 1 and torch.allclose(p[0, 0][m], torch.tensor(-0.2)) and torch.allclose(p[0, 1][m], torch.tensor(0.3))

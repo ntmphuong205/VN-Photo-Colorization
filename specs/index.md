@@ -23,4 +23,4 @@
 | 0011 | [decisions/0011-a2-vn-v2-tron-coco.md](decisions/0011-a2-vn-v2-tron-coco.md) | A2-VN v2: ViCoW fold + vn_train + trộn COCO 50%, 3+3 epoch; chấm vn_test theo category. Kết quả: hết quên COCO (FID 10,3), tốt nhất trên ảnh VN, nhưng quân phục vẫn chưa xanh lá | Kết quả đo |
 | 0012 | [decisions/0012-sua-mau-do-vat.md](decisions/0012-sua-mau-do-vat.md) | Sửa màu đồ vật: metric hue_acc/green_acc; C1 L1 cân bằng lại, C2 head phân loại ab; tiêu chí đủ tốt | Đang chạy |
 | 0013 | [decisions/0013-ra-soat-pipeline.md](decisions/0013-ra-soat-pipeline.md) | Rà soát pipeline: lỗi suy luận ép vuông (đã sửa), chọn G_best thiên vị ảnh nhạt, dữ liệu quân phục ít tín hiệu + nhiễu nhãn | Đang sửa |
-| 0014 | [decisions/0014-to-mau-co-goi-y.md](decisions/0014-to-mau-co-goi-y.md) | Tô màu có gợi ý (Zhang 2017, lớp gợi ý khởi tạo 0) + nhóm gán nhãn/thu thêm ảnh quân phục | Đang chạy |
+| 0014 | [decisions/0014-to-mau-co-goi-y.md](decisions/0014-to-mau-co-goi-y.md) | Tô màu có gợi ý (Zhang 2017): H1 gợi ý không lan; H2 (gợi ý vào encoder sâu) lan được nhưng chế độ tự động kém đi | Tạm dừng chờ dữ liệu mới |
