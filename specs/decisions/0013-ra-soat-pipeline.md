@@ -1,6 +1,6 @@
 # 0013 – Rà soát toàn bộ pipeline (góc nhìn chuyên gia CV), nhất là tô màu quần áo
 
-Ngày: 2026-11-30 · Trạng thái: Đang sửa
+Ngày: 2026-11-30 · Trạng thái: Đã đo lại (A1, quét T); B chờ quyết định
 
 Rà soát đường dữ liệu từ tiền xử lý → Dataset → model/loss → suy luận/chấm điểm, tìm chỗ lệch giữa lúc train và lúc test,
 và kiểm chứng bằng số liệu khi có thể. Số liệu đo trên máy dùng checkpoint v2 fold video2
@@ -64,9 +64,39 @@ và kiểm chứng bằng số liệu khi có thể. Số liệu đo trên máy 
 - `green_acc` trộn cây cỏ (dễ) với quân phục (khó) → cần metric có **mặt nạ quân phục**
   (vd tự sinh bằng mô hình phân đoạn theo văn bản như CLIPSeg/SAM, kiểm tra tay ~50 ảnh).
 
+## Kết quả chấm lại `vnc-rebench-r1` (fold video2, ~1,2 giờ GPU, không train)
+
+Ép vuông → giữ tỉ lệ (cạnh ngắn 286). LPIPS ↓, hue_acc/green_acc ↑, CF so với GT.
+
+| Model | Tập | LPIPS | hue_acc | green_acc | CF (GT) |
+|---|---|---|---|---|---|
+| v2 | vn_test | 0,182 → **0,175** | 0,514 → **0,534** | 0,398 → 0,413 | 41,9 → 39,2 (47,1) |
+| v2 | quân phục | 0,189 → **0,178** | 0,456 → **0,482** | 0,203 → **0,237** | 37,9 → 35,9 (47,8) |
+| C2 | vn_test | 0,189 → 0,178 | 0,519 → 0,534 | 0,481 → 0,478 | 43,1 → 41,4 |
+| C2 | quân phục | 0,200 → 0,184 | 0,440 → 0,467 | 0,335 → 0,315 | 40,1 → 39,1 |
+| A2 | vn_test | 0,196 → 0,199 | 0,429 → 0,471 | 0,347 → 0,367 | 38,4 → 42,9 |
+| v2 | phim video2 | 0,196 → 0,157 | 0,376 → 0,297 | 0,451 → 0,363 | 34,9 → 20,9 (29,5) |
+
+- **Ảnh chụp**: giữ tỉ lệ tốt hơn ở mọi model về hue_acc (+0,02 đến +0,07), LPIPS tốt hơn ở model đã fine-tune.
+- **Phim 16:9**: LPIPS tốt hơn nhưng do ảnh nhạt đi (CF 35 → 21, GT 29), hue_acc giảm → không kết luận được.
+- → **Chuẩn mới cho ảnh chụp (VN, ảnh lịch sử): suy luận giữ tỉ lệ, cạnh ngắn 286.** Phim: báo cáo cả hai.
+
+Quét T giải mã (head phân loại):
+
+| Model | T | hue_acc vn_test | green_acc quân phục | CF vn_test | COCO FID |
+|---|---|---|---|---|---|
+| C2 | 0,38 | **0,534** | 0,315 | 41,4 | 14,7 |
+| C2 | 0,2 | 0,474 | **0,326** | **44,8** | 16,6 |
+| C5 | 0,38 | 0,525 | 0,167 | 23,8 | 21,8 |
+| C5 | 0,2 | 0,346 | 0,091 | 20,8 | 21,0 |
+| C5 | 0,1 | 0,290 | 0,064 | 24,6 | 23,2 |
+
+- Giảm T **không** làm C5 rực hơn mà còn nhạt và sai tông hơn: mode của phân phối thường là bin trung tính
+  → model không GAN bản chất không tự tin về màu; không cứu được bằng chỉnh lúc giải mã. Giữ T = 0,38.
+
 ## Thứ tự sửa
-1. [đang chạy] `vnc-rebench-r1`: chấm lại A2, v2, C2, C5 ở chế độ ép vuông và giữ tỉ lệ; quét T cho head phân loại.
-2. Đổi chuẩn đánh giá sang giữ tỉ lệ cho mọi model resnet34_unet.
+1. ~~Chấm lại ép vuông/giữ tỉ lệ, quét T~~ – xong (trên).
+2. ~~Đổi chuẩn đánh giá ảnh chụp sang giữ tỉ lệ~~ – áp dụng từ nay (`--resize keep --short 286`).
 3. Làm sạch nhóm quân phục: bỏ ảnh không phải quân phục; tách tập "quân phục bộ đội VN" (ô liu) làm tập oversample.
 4. Thử train/suy luận ở độ phân giải cao hơn (384) cho đồ vật nhỏ.
 5. Metric có mặt nạ quân phục.
