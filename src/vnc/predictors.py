@@ -85,14 +85,22 @@ class Pix2PixPredictor:
     mode="eval" : G.eval() (dropout tắt, BN dùng running stats).
     """
 
-    def __init__(self, ckpt: str | Path, device="cpu", mode: str | None = None, name: str | None = None):
+    def __init__(self, ckpt: str | Path, device="cpu", mode: str | None = None, name: str | None = None,
+                 resize: str = "square", short: int | None = None, anneal_T: float | None = None):
         from .models.pix2pix import load_generator
 
         self.device = torch.device(device)
         self.G, cfg = load_generator(ckpt, self.device)
         self.size = cfg["data"]["size"]
+        # resize="square": ép ảnh về size×size (cách cũ – méo tỉ lệ, lệch với lúc train: train cắt ô vuông
+        #                  từ ảnh giữ tỉ lệ). resize="keep": giữ tỉ lệ, cạnh ngắn = `short` (mặc định = size),
+        #                  làm tròn về bội số 32 – chỉ cho G fully-convolutional (resnet34_unet). Xem 0013.
+        self.resize = resize if cfg["model"].get("netG") == "resnet34_unet" else "square"
+        self.short = short or self.size
         self.mode = mode or cfg["model"].get("infer_mode", "paper")
         self.name = name or cfg.get("name", "pix2pix")
+        if anneal_T is not None and hasattr(self.G, "anneal_T"):  # head phân loại: T giải mã (0012/0013)
+            self.G.anneal_T = anneal_T
         self.G.train() if self.mode == "paper" else self.G.eval()
 
     @torch.no_grad()
@@ -100,7 +108,12 @@ class Pix2PixPredictor:
         h, w = L01.shape
         s = self.size
         Lt = torch.from_numpy(L01)[None, None].float().to(self.device) * 2.0 - 1.0  # L/50-1
-        Ls = F.interpolate(Lt, size=(s, s), mode="bilinear", align_corners=False)
+        if self.resize == "keep":
+            r = self.short / min(h, w)
+            hs, ws = (max(32, round(x * r / 32) * 32) for x in (h, w))
+        else:
+            hs, ws = s, s
+        Ls = F.interpolate(Lt, size=(hs, ws), mode="bilinear", align_corners=False)
         ab = self.G(Ls).float() * 110.0
         ab = F.interpolate(ab, size=(h, w), mode="bilinear", align_corners=False)[0].cpu()
         return compose(L01, ab.numpy().transpose(1, 2, 0))
@@ -110,12 +123,18 @@ class Pix2PixPredictor:
 
 
 def build_predictor(spec: str, device="cpu", **kw):
-    """spec: 'gray' | 'ddcolor_paper_tiny' | '<nhãn>=pix2pix:<đường dẫn G_final.pt>'."""
-    label, _, body = spec.rpartition("=")
+    """spec: 'gray' | 'ddcolor_paper_tiny' | '<nhãn>=pix2pix:<đường dẫn G_final.pt>[?T=<float>]'."""
+    label, _, body = spec.partition("=")  # tách ở '=' ĐẦU TIÊN (đường dẫn có thể chứa '?T=')
+    if not body:
+        label, body = "", label
     if body == "gray":
         return GrayPredictor()
     if body.startswith("ddcolor"):
         return DDColorPredictor(body, device=device, **kw)
     if body.startswith("pix2pix:"):
-        return Pix2PixPredictor(body.split(":", 1)[1], device=device, name=label or None, **kw)
+        path = body.split(":", 1)[1]
+        if "?T=" in path:  # '<nhãn>=pix2pix:<ckpt>?T=0.2' – đổi T giải mã của head phân loại
+            path, t = path.split("?T=")
+            kw["anneal_T"] = float(t)
+        return Pix2PixPredictor(path, device=device, name=label or None, **kw)
     raise ValueError(f"Model không hỗ trợ: {spec}")

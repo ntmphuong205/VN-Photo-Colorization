@@ -57,6 +57,9 @@ def main():
     ap.add_argument("--n-samples", type=int, default=6, help="số ảnh mẫu lưu mỗi cấu hình")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--no-fid", action="store_true")
+    ap.add_argument("--resize", default="square", choices=["square", "keep"],
+                    help="pix2pix: ép vuông (cũ) hay giữ tỉ lệ khung hình (0013)")
+    ap.add_argument("--short", type=int, default=None, help="pix2pix --resize keep: cạnh ngắn khi suy luận")
     a = ap.parse_args()
 
     dev = pick_device(a.device)
@@ -68,7 +71,8 @@ def main():
     print("device:", dev, flush=True)
 
     for spec in a.models:
-        pred = build_predictor(spec, device=dev)
+        kw = {"resize": a.resize, "short": a.short} if "pix2pix:" in spec else {}
+        pred = build_predictor(spec, device=dev, **kw)
         mname = pred.name
         meta = {"params": pred.n_params() if hasattr(pred, "n_params") else 0}
         for sname in a.sets:

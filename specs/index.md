@@ -22,3 +22,4 @@
 | 0010 | [decisions/0010-du-lieu-anh-mau-vn-nhom-thu-thap.md](decisions/0010-du-lieu-anh-mau-vn-nhom-thu-thap.md) | Dữ liệu ảnh màu VN nhóm thu thập (`hienminhpham/vnc-vn-color-raw`): chia theo group, tập test VN theo category, license press | Đã chốt |
 | 0011 | [decisions/0011-a2-vn-v2-tron-coco.md](decisions/0011-a2-vn-v2-tron-coco.md) | A2-VN v2: ViCoW fold + vn_train + trộn COCO 50%, 3+3 epoch; chấm vn_test theo category. Kết quả: hết quên COCO (FID 10,3), tốt nhất trên ảnh VN, nhưng quân phục vẫn chưa xanh lá | Kết quả đo |
 | 0012 | [decisions/0012-sua-mau-do-vat.md](decisions/0012-sua-mau-do-vat.md) | Sửa màu đồ vật: metric hue_acc/green_acc; C1 L1 cân bằng lại, C2 head phân loại ab; tiêu chí đủ tốt | Đang chạy |
+| 0013 | [decisions/0013-ra-soat-pipeline.md](decisions/0013-ra-soat-pipeline.md) | Rà soát pipeline: lỗi suy luận ép vuông (đã sửa), chọn G_best thiên vị ảnh nhạt, dữ liệu quân phục ít tín hiệu + nhiễu nhãn | Đang sửa |

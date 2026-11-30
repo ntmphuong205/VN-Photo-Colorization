@@ -160,6 +160,47 @@ KERNELS = {
                  "__BASELINES__": [{"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
                                    {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}]},
     },
+    # Vòng 3: head phân loại KHÔNG GAN (C5) và + oversample quân phục (C6); so với v2 và C2 final
+    "colorfix_r3": {
+        "title": "vnc-colorfix-r3",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2-mix", "{user}/vnc-colorfix-r1"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1",
+                 "__VARIANTS__": [{"tag": "c5nogan", "config": "configs/ft_vn_a2_cls_nogan.yaml"},
+                                  {"tag": "c6nogan_qp3", "config": "configs/ft_vn_a2_cls_nogan_qp3.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
+                                   {"label": "c2cls_f1_final", "run": "c2cls_f1", "file": "G_final.pt"}]},
+    },
+    # Decision 0013: chấm lại (không train) – suy luận ép vuông vs giữ tỉ lệ; quét T giải mã của head phân loại
+    "rebench_r1": {
+        "title": "vnc-rebench-r1",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2-mix", "{user}/vnc-colorfix-r1", "{user}/vnc-colorfix-r3"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/bench_models.py",
+        "subs": {
+            "__MODELS__": [
+                {"label": "a2", "run": "a2_perceptual_s1", "file": "G_final.pt"},
+                {"label": "v2_f1", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
+                {"label": "c2_f1", "run": "c2cls_f1", "file": "G_final.pt"},
+                {"label": "c2_f1_T0.2", "run": "c2cls_f1", "file": "G_final.pt", "T": 0.2},
+                {"label": "c5_f1", "run": "c5nogan_f1", "file": "G_final.pt"},
+                {"label": "c5_f1_T0.2", "run": "c5nogan_f1", "file": "G_final.pt", "T": 0.2},
+                {"label": "c5_f1_T0.1", "run": "c5nogan_f1", "file": "G_final.pt", "T": 0.1},
+            ],
+            "__SETS__": ["vicow_video2", "vn_test"] + [f"vn_test_{c}" for c in
+                        ["quan_phuc", "do_vat_xua", "trang_phuc", "nong_thon", "pho_kien_truc", "con_nguoi",
+                         "co_bieu_tuong"]],
+            "__MODES__": [{"tag": "square", "resize": "square"},
+                          {"tag": "keep286", "resize": "keep", "short": 286}],
+            "__COCO__": ["c2_f1_T0.2", "c5_f1_T0.2", "c5_f1_T0.1"],
+        },
+    },
     # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
     "a0": {
         "title": "vnc-a0-pix2pix",

@@ -224,7 +224,7 @@ def main():
 
     for epoch in range(start_epoch, total_epochs):
         G.train(); D.train()
-        use_gan = epoch >= warmup_epochs
+        use_gan = epoch >= warmup_epochs and lam_gan > 0  # lambda_gan = 0: bỏ hẳn D (0012 vòng 3)
         acc = {"D": 0.0, "G_GAN": 0.0, "G_L1": 0.0, "G_perc": 0.0, "G_cf": 0.0, "G_cls": 0.0}
         cnt, t_ep, t_win = 0, time.time(), time.time()
         for b in loader:

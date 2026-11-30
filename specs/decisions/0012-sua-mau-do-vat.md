@@ -51,6 +51,37 @@ Giả thuyết: loss hồi quy (L1 + perceptual) chọn màu "phổ biến" theo
 - **G_best của head phân loại vô dụng**: chọn theo val L1 thì checkpoint sớm (gần xám, CF 18) thắng → luôn dùng G_final.
   (L1 val thiên vị màu nhạt – cùng bài học "metric ưu tiên an toàn" như LPIPS.)
 
-## Vòng 2 (kernel `vnc-colorfix-r2`, đang chạy)
-Tăng tín hiệu liên kết quân phục → màu: C2 + ảnh quân phục train lặp ×3 (C3) / ×6 (C4), COCO giảm 50% → 30%.
-So với v2 và C2 final; chấm COCO cho bản final.
+## Vòng 2 (kernel `vnc-colorfix-r2`, fold video2, ~2,6 giờ GPU) – KẾT QUẢ ÂM
+
+C2 + ảnh quân phục train lặp ×3 (C3) / ×6 (C4), COCO giảm 50% → 30%. Bản final (G_best của head phân loại vô dụng).
+
+| Model (final) | LPIPS vn_test | hue_acc vn_test | green_acc quân phục | LPIPS phim | COCO FID | CF vn_test (GT 47,1) |
+|---|---|---|---|---|---|---|
+| v2 (mốc) | **0,182** | 0,514 | 0,203 | 0,196 | **10,4** | 41,9 |
+| C2 (vòng 1) | 0,189 | **0,519** | **0,335** | **0,195** | 14,7 | 43,1 |
+| C3 quân phục ×3 | 0,215 | 0,310 | 0,148 | 0,210 | 17,7 | 43,9 |
+| C4 quân phục ×6 | 0,295 | 0,204 | 0,103 | 0,312 | 22,4 | 56,7 |
+
+**Chẩn đoán từ log**: GAN mất cân bằng – D loss giảm 0,70 → 0,31 (C3) / 0,13 (C4), G_GAN tăng 0,87 → 1,5 / 2,5;
+C4 sụp ở epoch cuối (val L1 0,088 → 0,200, màu rực bất thường CF 57). Lặp cùng ảnh quân phục làm D dễ "học thuộc",
+mất cân bằng nhanh hơn. C2 cũng có xu hướng này (D 0,33) – có thể là lý do COCO FID 14,7 (> ngưỡng 12).
+→ Oversample **không** được đánh giá công bằng ở vòng này (bị nhiễu bởi GAN mất ổn định). Head phân loại của
+Zhang 2016 vốn train không GAN.
+
+## Vòng 3 (kernel `vnc-colorfix-r3`, fold video2) – ổn định nhưng nhạt
+- C5 = C2 bỏ GAN (`lambda_gan: 0`, không train D). C6 = C5 + quân phục ×3 + COCO 30%.
+
+| Model (final) | LPIPS vn_test | hue_acc vn_test | green_acc quân phục | LPIPS phim | COCO FID | CF vn_test (GT 47,1) |
+|---|---|---|---|---|---|---|
+| v2 (mốc) | 0,182 | 0,514 | 0,203 | 0,196 | **10,4** | 41,9 |
+| C2 (vòng 1) | 0,189 | 0,519 | **0,335** | 0,195 | 14,7 | 43,1 |
+| C5 không GAN | **0,177** | 0,506 | 0,159 | **0,145** | 21,8 | 23,4 |
+| C6 không GAN + quân phục ×3 | **0,177** | **0,540** | 0,166 | 0,146 | 23,1 | 24,3 |
+
+- Không GAN: val ổn định (0,070 → 0,069) nhưng ảnh **nhạt một nửa** (CF 23 so với GT 47) → LPIPS đẹp vì nhạt
+  (bẫy "metric an toàn"). green_acc quân phục còn thấp hơn v2. Oversample khi ổn định chỉ +0,007 (trong nhiễu).
+- GAN vừa làm màu đủ rực vừa gây mất ổn định. C2 là điểm cân bằng tốt nhất cho quân phục nhưng FID 14,7 > 12.
+
+## Kết luận tạm (trước rà soát 0013)
+Sau 3 vòng (~7,5 giờ GPU) chưa biến thể nào đạt đủ tiêu chí. Rà soát pipeline (0013) tìm thấy lỗi suy luận
+ép vuông và vấn đề dữ liệu quân phục → kết luận cuối chờ chấm lại (`vnc-rebench-r1`) và các bước sửa trong 0013.
