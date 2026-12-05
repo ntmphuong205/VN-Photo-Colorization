@@ -69,13 +69,14 @@ def main():
     table = Counter()
     with open(splits_dir / "vn_meta.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["path", "file", "category", "group", "license", "press", "year", "split"])
+        w.writerow(["path", "file", "category", "group", "license", "press", "year", "split", "uniform_origin"])
         for r, rel, x in zip(rows, rels, res):
             if x != "ok":
                 continue
             sp = assign[r["group"]]
-            press = int(r["license"].strip().lower() == "press-copyright")
-            w.writerow([rel, r["file"], r["category"], r["group"], r["license"], press, r["year"], sp])
+            press = int(r["license"].strip().lower() in ("press-copyright", "unknown-web"))
+            w.writerow([rel, r["file"], r["category"], r["group"], r["license"], press, r["year"], sp,
+                        r.get("uniform_origin", "")])
             lists[sp].append(rel)
             if sp == "test":
                 lists[f"test_{r['category']}"].append(rel)

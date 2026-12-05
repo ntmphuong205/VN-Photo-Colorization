@@ -18,10 +18,10 @@ README này là **hướng dẫn cho thành viên mới**. Đọc theo thứ t�
 - Ảnh lịch sử không có "màu thật" để chấm điểm, nên ta đo trên **ảnh màu chuyển sang xám**:
   - **COCO** – ảnh nước ngoài, nhiều, dùng để train chung và đo FID.
   - **ViCoW** – frame 4 phim màu Việt Nam. Chia theo phim (leave-one-film-out: train 3 phim, test phim thứ 4).
-  - **Ảnh màu VN nhóm thu thập** – 2.358 ảnh, 7 nhóm nội dung (quân phục, áo dài, đồ vật xưa…).
+  - **Ảnh màu VN nhóm thu thập** – 2.775 ảnh hợp lệ (cập nhật 04/12), 7 nhóm nội dung (950 ảnh quân phục đã gán nhãn đầy đủ 8 loại, áo dài, đồ vật xưa…).
 - Cuối dự án có **user study** trên ảnh lịch sử thật.
 
-## 2. Đã làm được gì (cập nhật 30/11)
+## 2. Đã làm được gì (cập nhật 05/12)
 
 Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng nhiễu giữa các seed. Chi tiết số liệu trong `specs/decisions/`.
 
@@ -37,7 +37,8 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | **A2-VN v2** | + ảnh VN + trộn 50% COCO khi fine-tune | **Hết quên COCO**, tốt nhất trên ảnh VN. Nhưng **quân phục vẫn sai màu** | 0011 |
 | Sửa màu đồ vật | Head phân loại màu ab (Zhang 2016), lặp ảnh quân phục, bỏ GAN, quét T | Cải thiện một phần (green_acc quân phục 0,20 → 0,33), chưa đủ; lặp ảnh làm GAN mất ổn định | 0012 |
 | Rà soát pipeline | Kiểm tra toàn bộ đường dữ liệu | **Lỗi suy luận ép ảnh về 256×256** (đã sửa, dùng `--resize keep --short 286`); nguyên nhân gốc màu quân phục là **dữ liệu** | 0013 |
-| Tô màu có gợi ý | Người dùng chấm 1–2 điểm màu khi model sai (không chấm = tự động) | H2: 3 gợi ý vào quân phục → green_acc 0,25 → 0,39, nhưng chế độ tự động kém v2. **Tạm dừng, chờ dữ liệu quân phục mới** | 0014 |
+| Tô màu có gợi ý | Người dùng chấm 1–2 điểm màu khi model sai (không chấm = tự động) | H2: 3 gợi ý vào quân phục → green_acc 0,25 → 0,39, nhưng chế độ tự động kém v2. | 0014 |
+| Làm sạch & gán nhãn quân phục v2 | Cập nhật `vnc-prepare-vn` v2 (04/12), sửa `press` cho `unknown-web`, soi mắt gán nhãn 100% ảnh `quan_phuc` | Xong 533 ảnh cũ (`quan_phuc_labels.csv`) + 950 ảnh v2 (`quan_phuc_labels_v2.csv`); lọc ra **235 `bodoi_oliu`** (187 train / 13 val / 35 test; 226 sạch) và tách sạch 118 ảnh `khong_phai`. | — |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -86,8 +87,8 @@ docs/               đề cương gốc, paper tham khảo
   | `vnc-ftvn-a2`, `vnc-ftvn-a2-mix` | A2-VN v1, v2 |
   | `vnc-colorfix-r1`, `vnc-colorfix-r2` | Thử nghiệm sửa màu đồ vật |
 
-- Dataset ảnh VN gốc: `hienminhpham/vnc-vn-color-raw` (đã share cho tài khoản team).
-  Có ~317 ảnh bản quyền báo chí (`press-copyright`) → **chỉ dùng nội bộ, không đưa vào báo cáo/demo**
+- Dataset ảnh VN gốc: `hienminhpham/vnc-vn-color-raw` (đã share cho tài khoản team, cập nhật 04/12).
+  Ảnh `press-copyright` và `unknown-web` **chỉ dùng nội bộ (train/eval), không đưa vào hình báo cáo/demo**
   (lọc bằng cột `press` trong `splits/vn_meta.csv`).
 - Muốn dùng tài khoản team: xin token từ người giữ, lưu ở `~/.kaggle-team/access_token`
   (**không commit, không dán vào chat/log**), rồi luôn chạy kèm biến môi trường:
@@ -149,10 +150,10 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 
 ## 8. Việc đang làm / tiếp theo
 
-0. **Cần nhóm làm ngay**: gán nhãn ảnh quân phục và thu thêm ~500 ảnh bộ đội ô liu –
-   xem `docs/huong-dan-gan-nhan-quan-phuc.md`.
-1. Tô màu có gợi ý (0014) – đã chạy H1, H2 (1 fold); **tạm dừng chờ dữ liệu quân phục mới** (việc 0), sau đó chạy lại
-   `vnc-prepare-vn` và thử các ứng viên ở cuối 0014.
-2. DDColor-VN: fine-tune DDColor trên cùng fold để so công bằng.
-3. Stage R (phục hồi) và bảng 2×2 (có/không phục hồi × có/không fine-tune VN).
+0. ~~Gán nhãn ảnh quân phục~~ **đã xong (05/12)**: `data/labels/quan_phuc_labels.csv` (533 ảnh cũ) và
+   `data/labels/quan_phuc_labels_v2.csv` (950 ảnh bản 04/12) + `vnc-prepare-vn` v2 đã chạy xong.
+1. Cải thiện Stage C & tô màu có gợi ý trên tập quân phục đã làm sạch (lọc `khong_phai`/`nuoc_ngoai`, đo riêng
+   35 ảnh test `bodoi_oliu`, khắc phục tụt chế độ tự động và độ lan gợi ý của H2).
+2. Stage R (phục hồi kênh L) và bảng 2×2 (có/không phục hồi × có/không fine-tune VN).
+3. DDColor-VN: fine-tune DDColor trên cùng fold để so công bằng.
 4. User study, đánh giá bằng VLM, demo Gradio, Docker.
