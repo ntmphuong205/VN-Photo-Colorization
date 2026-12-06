@@ -260,6 +260,42 @@ KERNELS = {
                  "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
                  "__HINT_BENCH__": []},
     },
+    # Bước 2 cải tiến (06/12): Stage R (NAFNet phục hồi kênh L) + Stage C deg-aware + Bảng 2×2 (Trục B)
+    "stage_r_2x2": {
+        "title": "vnc-stage-r-2x2",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-v3-clean"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/stage_r_2x2.py",
+    },
+    # Bước 3 cải tiến (06/12): Hint H3 – Zero-interference Semantic Cross-Attention + Null token + FiLM trên nền v3oliu2x_f1_ema
+    "hint_r3": {
+        "title": "vnc-hint-r3",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-v3-clean"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "v3oliu2x_f1",
+                 "__INIT_FILES__": ["G_ema.pt", "G_final.pt"],
+                 "__VARIANTS__": [{"tag": "h3attn", "config": "configs/ft_vn_a2_h3_attn.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v3oliu2x_ema", "run": "v3oliu2x_f1", "file": "G_ema.pt"}],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": [
+                     {"hints": k, "mode": "uniform", "sets": ["vn_test_clean", "vn_test_bodoi_oliu", "vicow_video2"]}
+                     for k in (1, 3, 10)] + [
+                     {"hints": k, "mode": "green", "sets": ["vn_test_bodoi_oliu", "vn_test_quan_phuc_clean", "vn_test_trang_phuc"]}
+                     for k in (1, 3)]},
+    },
+    # Bước 4 cải tiến (06/12): DDColor-VN (fine-tune ddcolor_paper_tiny trên cùng tập sạch để so công bằng)
+    "ddcolor_vn": {
+        "title": "vnc-ddcolor-vn",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-v3-clean"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_ddcolor_vn.py",
+    },
     # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
     "a0": {
         "title": "vnc-a0-pix2pix",
@@ -310,7 +346,10 @@ def main():
         "sys.path.insert(0, '/kaggle/working/code/src')\n\n"
     )
     body = (ROOT / k["body"]).read_text()
-    for token, val in k.get("subs", {}).items():
+    subs = dict(k.get("subs", {}))
+    if "__INIT_FILES__" in body and "__INIT_FILES__" not in subs:
+        subs["__INIT_FILES__"] = ["ckpt_last.pt", "G_final.pt"]
+    for token, val in subs.items():
         body = body.replace(token, repr(val))
     (out / "kernel.py").write_text(header + body)
     meta = {

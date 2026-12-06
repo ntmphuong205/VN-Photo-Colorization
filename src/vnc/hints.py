@@ -30,15 +30,27 @@ def _green_mask(ab: np.ndarray) -> np.ndarray:
 
 def sample_points(ab: np.ndarray, k: int, rng: np.random.Generator, size_range=(3, 9),
                   mode: str = "uniform") -> list[tuple[float, float, float, float, float]]:
-    """ab: 2×H×W (chuẩn hoá). Trả về [(y01, x01, s01, a, b)] – toạ độ/kích thước theo tỉ lệ cạnh ngắn."""
+    """ab: 2×H×W (chuẩn hoá). Trả về [(y01, x01, s01, a, b)] – toạ độ/kích thước theo tỉ lệ cạnh ngắn.
+
+    mode:
+      - "uniform": vị trí đều trên ảnh
+      - "green": trong vùng GT xanh lá (mô phỏng chấm vào quân phục)
+      - "chroma": pha 50% đều + 50% ưu tiên vùng có sắc độ rõ (cho train H3 học chấm đúng vật thể)
+    """
     _, H, W = ab.shape
     if k <= 0:
         return []
     cand = None
+    chroma_cand = None
     if mode == "green":
         ys, xs = np.nonzero(_green_mask(ab))
         if len(ys):
             cand = (ys, xs)
+    elif mode == "chroma":
+        c = np.hypot(ab[0] * AB_SCALE, ab[1] * AB_SCALE)
+        ys, xs = np.nonzero(c > 12.0)
+        if len(ys):
+            chroma_cand = (ys, xs)
     pts = []
     short = min(H, W)
     for _ in range(k):
@@ -46,6 +58,9 @@ def sample_points(ab: np.ndarray, k: int, rng: np.random.Generator, size_range=(
         if cand is not None:
             i = int(rng.integers(0, len(cand[0])))
             y, x = int(cand[0][i]), int(cand[1][i])
+        elif chroma_cand is not None and rng.random() < 0.5:
+            i = int(rng.integers(0, len(chroma_cand[0])))
+            y, x = int(chroma_cand[0][i]), int(chroma_cand[1][i])
         else:
             y, x = int(rng.integers(0, H)), int(rng.integers(0, W))
         y0, y1 = max(0, y - s // 2), min(H, y - s // 2 + s)

@@ -1,0 +1,59 @@
+# Hint H3 – Zero-Interference Semantic Cross-Attention + Null Token + FiLM (Bước 3 cải tiến sau 0014 & 0015).
+# Khởi tạo từ v3oliu2x_f1_ema (mốc tự động tốt nhất, mask_green_acc 0,419, COCO FID 10,75).
+# - freeze_base: true -> ĐÓNG BĂNG 100% nhánh tự động (kể cả BN running stats) + cổng `has_any`:
+#   khi k=0 đầu ra BẰNG TUYỆT ĐỐI v3oliu2x_f1_ema (0,000 tụt chất lượng tự động, giải quyết triệt để lỗi H2).
+# - hints: "attn" -> Cross-Attention O(N×K) ở /8 & /16 có Null token + FiLM + gated decoder adapters (/4,/2,/1):
+#   1 điểm chấm lan tức thì ra toàn bộ vùng vật thể cùng ngữ nghĩa, không loang sang da mặt/nền.
+# - 100% batch train có gợi ý (p0=0.0, mode=chroma) + hint_region_w=3.0 + không GAN (nhánh gốc đã có GAN sắc nét).
+name: ft_vn_a2_h3_attn
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt, splits/vn_train_bodoi_oliu.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  val_keep_aspect: true
+  val_short: 286
+  hints:
+    p0: 0.0
+    p: 0.15
+    k_max: 24
+    mode: chroma
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  hints: attn
+loss:
+  gan_mode: vanilla
+  lambda_gan: 0.0
+  lambda_l1: 100.0
+  hint_region_w: 3.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.0003
+  head_lr_mult: 1.0
+  freeze_base: true
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

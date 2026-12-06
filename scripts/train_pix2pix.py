@@ -63,10 +63,41 @@ def seed_all(s):
     torch.manual_seed(s)
 
 
+def _hint_region_weights(real_B: torch.Tensor, hint: torch.Tensor, boost: float, thresh: float = 0.14) -> torch.Tensor:
+    """Tăng trọng số L1 ở các pixel cùng tông màu với điểm gợi ý trong ảnh → khuyến khích lan màu toàn vật thể."""
+    b, _, h, w = real_B.shape
+    weights = real_B.new_ones(b, 1, h, w)
+    if boost <= 1.0:
+        return weights
+    for bi in range(b):
+        m = hint[bi, 2] > 0.5
+        if not m.any():
+            continue
+        hab = hint[bi, :2, m]  # 2×M
+        if hab.shape[1] > 64:
+            step = max(1, hab.shape[1] // 64)
+            hab = hab[:, ::step][:, :64]
+        diff = real_B[bi, :, None] - hab[:, :, None, None]  # 2×K×H×W
+        dist = diff.pow(2).sum(0).sqrt().amin(0)            # H×W
+        weights[bi, 0] = 1.0 + (boost - 1.0) * (dist < thresh).to(real_B.dtype)
+    return weights
+
+
+def _set_frozen_base_eval(G):
+    """Giữ các lớp cơ sở bị đóng băng ở eval() để running stats BatchNorm không bị trôi (k=0 giữ 100% nguyên bản)."""
+    for name, mod in G.named_modules():
+        if name == "" or name.startswith("hint_"):
+            continue
+        if any(p.requires_grad for p in mod.parameters(recurse=False)):
+            continue
+        mod.eval()
+
+
 @torch.no_grad()
 def update_ema(G_ema, G, decay: float):
     for pe, p in zip(G_ema.parameters(), G.parameters()):
-        pe.mul_(decay).add_(p, alpha=1.0 - decay)
+        if p.requires_grad:
+            pe.mul_(decay).add_(p, alpha=1.0 - decay)
     for be, b in zip(G_ema.buffers(), G.buffers()):
         be.copy_(b)
 
@@ -249,13 +280,21 @@ def main():
         w_bins = torch.from_numpy(abbins.rebalance_weights(prior, lo.get("rebalance_lambda", 0.5))).to(dev)
         emit({"event": "prior", "w_min": round(w_bins.min().item(), 3), "w_max": round(w_bins.max().item(), 3)})
     # lớp mới (chưa có trong checkpoint khởi tạo): head phân loại, lớp chiếu gợi ý → lr × head_lr_mult
+    freeze_base = bool(t.get("freeze_base", False))
     head_params = list(G.cls_head.parameters()) if lam_cls > 0 else []
     if m.get("hints", False):
         head_params += [p for n, p in G.named_parameters() if n.startswith("hint_")]
     hp_ids = {id(p) for p in head_params}
-    groups = [{"params": [p for p in G.parameters() if id(p) not in hp_ids]}]
-    if head_params:
-        groups.append({"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)})
+    if freeze_base:
+        assert head_params, "freeze_base=True yêu cầu có lớp mới (hint_* hoặc cls_head) để train"
+        for p in G.parameters():
+            p.requires_grad_(id(p) in hp_ids)
+        groups = [{"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)}]
+    else:
+        groups = [{"params": [p for p in G.parameters() if id(p) not in hp_ids]}]
+        if head_params:
+            groups.append({"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)})
+    hint_region_w = float(lo.get("hint_region_w", 1.0))
     optG = torch.optim.Adam(groups, lr=t["lr"], betas=(t["beta1"], 0.999))
     optD = torch.optim.Adam(D.parameters(), lr=t["lr"], betas=(t["beta1"], 0.999))
     lam = linear_lambda(t["epochs"], t["epochs_decay"])
@@ -309,6 +348,8 @@ def main():
 
     for epoch in range(start_epoch, total_epochs):
         G.train(); D.train()
+        if freeze_base:
+            _set_frozen_base_eval(G)
         use_gan = epoch >= warmup_epochs and lam_gan > 0  # lambda_gan = 0: bỏ hẳn D (0012 vòng 3)
         acc = {"D": 0.0, "G_GAN": 0.0, "G_L1": 0.0, "G_perc": 0.0, "G_cf": 0.0, "G_cls": 0.0}
         cnt, t_ep, t_win = 0, time.time(), time.time()
@@ -337,6 +378,9 @@ def main():
             loss_G_GAN = crit_gan(D(torch.cat([real_A, fake_B], 1)), True) * lam_gan if use_gan else zero
             if l1_rebal:
                 w_pix = w_bins[abbins.nearest_bin(real_B)].unsqueeze(1)
+                loss_G_L1 = (w_pix * (fake_B - real_B).abs()).mean() * lo["lambda_l1"]
+            elif hint is not None and hint_region_w > 1.0:
+                w_pix = _hint_region_weights(real_B, hint, hint_region_w)
                 loss_G_L1 = (w_pix * (fake_B - real_B).abs()).mean() * lo["lambda_l1"]
             else:
                 loss_G_L1 = crit_l1(fake_B, real_B) * lo["lambda_l1"]

@@ -1,0 +1,50 @@
+# Stage C degradation-aware (Trục B – Bảng 2x2, decision 0001):
+# Giống hệt ft_vn_a2_v3_oliu2x.yaml, CHỈ bật degrade_p: 0.5 (50% ảnh sạch, 50% kênh L xuống cấp)
+# để so sánh 2x2 công bằng với C_clean (v3oliu2x_f1_ema) trên cùng ngân sách 3+3 epoch từ A2.
+name: ft_vn_a2_v3_oliu2x_deg
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt, splits/vn_train_bodoi_oliu.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.5
+  val_keep_aspect: true
+  val_short: 286
+  aug:
+    scale: [0.9, 1.2]
+    rotate: 6.0
+    l_contrast: [0.94, 1.06]
+    l_shift: 0.05
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

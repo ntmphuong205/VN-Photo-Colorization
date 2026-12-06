@@ -24,6 +24,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from vnc.color import rgb_to_gray_L  # noqa: E402
 from vnc.datasets import read_list  # noqa: E402
+from vnc.degrade import HOLDOUT_KINDS  # noqa: E402
 from vnc.metrics import SetMetrics, make_lpips  # noqa: E402
 from vnc.predictors import build_predictor  # noqa: E402
 
@@ -83,13 +84,19 @@ def main():
         meta = {"params": pred.n_params() if hasattr(pred, "n_params") else 0}
         for sname in a.sets:
             files = read_list(splits / f"{sname}.txt")[: a.limit]
-            manifest = json.loads((splits / f"{sname}_degraded.json").read_text()) \
-                if "degraded" in a.inputs else {}
+            manifest = {}
+            if "degraded" in a.inputs:
+                mp = splits / f"{sname}_degraded.json"
+                if not mp.exists() and sname.startswith("vn_test_"):
+                    mp = splits / "vn_test_degraded.json"
+                manifest = json.loads(mp.read_text())
             for inp in a.inputs:
                 tag = inp + (f"+h{a.hints}{'g' if a.hint_mode == 'green' else ''}"
                              if a.hints and getattr(pred, "supports_hints", False) else "")
                 key = f"{mname}|{sname}|{tag}"
                 sm = SetMetrics(dev, lpips_net=lp, fid_kid=not a.no_fid)
+                sm_seen = SetMetrics(dev, lpips_net=None, fid_kid=False) if inp == "degraded" else None
+                sm_hold = SetMetrics(dev, lpips_net=None, fid_kid=False) if inp == "degraded" else None
                 t_model, sample_dir = 0.0, a.out / "samples" / mname / sname / tag
                 for i, f in enumerate(files):
                     gt = np.asarray(Image.open(a.root / f).convert("RGB"))
@@ -116,6 +123,13 @@ def main():
                     if m_arr is None:
                         m_arr = mask_db.get(Path(f).stem)
                     sm.add(f, out, gt, mask=m_arr)
+                    if inp == "degraded" and sm_seen is not None:
+                        ops = set(manifest.get(f, {}).get("ops", []))
+                        row_copy = dict(sm.rows[-1])
+                        if ops & set(HOLDOUT_KINDS):
+                            sm_hold.rows.append(row_copy)
+                        else:
+                            sm_seen.rows.append(row_copy)
                     if i < a.n_samples:
                         sample_dir.mkdir(parents=True, exist_ok=True)
                         Image.fromarray(np.concatenate([gt, out], axis=1)).save(
@@ -123,6 +137,14 @@ def main():
                     if (i + 1) % 500 == 0:
                         print(f"  {key}: {i + 1}/{len(files)}", flush=True)
                 s = sm.summary()
+                if inp == "degraded" and sm_seen is not None:
+                    by_deg = {}
+                    if sm_seen.rows:
+                        by_deg["seen_only"] = sm_seen.summary()
+                    if sm_hold.rows:
+                        by_deg["with_holdout"] = sm_hold.summary()
+                    if by_deg:
+                        s["by_degradation"] = by_deg
                 s["sec_per_img"] = t_model / max(len(files) - 1, 1)
                 s.update(meta)
                 results[key] = s

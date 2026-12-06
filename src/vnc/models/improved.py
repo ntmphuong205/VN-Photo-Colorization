@@ -37,6 +37,90 @@ class SelfAttention(nn.Module):
         return x + self.gamma * out
 
 
+class HintCrossAttnFiLM(nn.Module):
+    """Lan màu ngữ nghĩa từ các điểm gợi ý (k >= 1) ra toàn vùng cùng vật thể bằng Cross-Attention + Null token + FiLM.
+
+    - Chỉ tính attention O(N × K) từ mọi pixel sang các ô có gợi ý (K thường 1..32), rất nhẹ ở mọi độ phân giải.
+    - Có `null_logit` học được: pixel khác vật thể (da mặt, nền trời) dồn trọng số vào null → không bị loang màu.
+    - Khi ảnh không có gợi ý (`mask.sum() == 0`): cổng `has_any = 0` → trả về `feat` NGUYÊN BẢN (0 sai khác tuyệt đối).
+    """
+
+    def __init__(self, ch: int, dim: int = 64):
+        super().__init__()
+        self.q_proj = nn.Conv2d(ch, dim, 1, bias=False)
+        self.k_proj = nn.Conv2d(ch, dim, 1, bias=False)
+        self.scale = nn.Parameter(torch.tensor(8.0))
+        self.dist_decay = nn.Parameter(torch.tensor(0.5))
+        self.null_logit = nn.Parameter(torch.tensor(2.0))
+        self.film = nn.Sequential(
+            nn.Conv2d(3, ch, 3, padding=1, bias=False),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(ch, ch * 2, 3, padding=1, bias=False),
+        )
+        nn.init.zeros_(self.film[-1].weight)
+
+    def forward(self, feat: torch.Tensor, hint: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        b, _, h, w = feat.shape
+        n = h * w
+        hp = _pool_hint(hint, feat)  # B×3×H×W: [a, b, has]
+        h_ab, h_m = hp[:, :2], hp[:, 2]
+
+        q = F.normalize(self.q_proj(feat), dim=1)  # B×d×H×W
+        k = F.normalize(self.k_proj(feat), dim=1)
+
+        yy = torch.linspace(-1.0, 1.0, h, device=feat.device, dtype=feat.dtype)
+        xx = torch.linspace(-1.0, 1.0, w, device=feat.device, dtype=feat.dtype)
+        gy, gx = torch.meshgrid(yy, xx, indexing="ij")
+        coords = torch.stack([gy.flatten(), gx.flatten()], dim=1)  # N×2
+
+        prop_ab = feat.new_zeros(b, 2, h, w)
+        prop_conf = feat.new_zeros(b, 1, h, w)
+        has_any = feat.new_zeros(b, 1, 1, 1)
+        scale = self.scale.clamp(1.0, 25.0)
+        decay = self.dist_decay.clamp(0.0, 10.0)
+
+        for bi in range(b):
+            idx = torch.nonzero(h_m[bi].flatten() > 0.5, as_tuple=False).squeeze(1)
+            if idx.numel() == 0:
+                continue
+            has_any[bi] = 1.0
+            qi = q[bi].flatten(1).transpose(0, 1)         # N×d
+            kj = k[bi].flatten(1)[:, idx]                 # d×K
+            sim = (qi @ kj) * scale                       # N×K
+            dist = torch.cdist(coords, coords[idx])       # N×K
+            logits = sim - decay * dist
+            null_col = self.null_logit.expand(n, 1)
+            w_all = F.softmax(torch.cat([logits, null_col], dim=1), dim=1)
+            w_h = w_all[:, :-1]                           # N×K
+            conf = 1.0 - w_all[:, -1]                     # N
+            v_ab = h_ab[bi].flatten(1)[:, idx].transpose(0, 1)  # K×2
+            prop_ab[bi] = (w_h @ v_ab).transpose(0, 1).view(2, h, w)
+            prop_conf[bi, 0] = conf.view(h, w)
+
+        prop = torch.cat([prop_ab, prop_conf], dim=1)     # B×3×H×W
+        gamma, beta = self.film(prop).chunk(2, dim=1)
+        out = feat * (1.0 + has_any * gamma) + has_any * beta
+        return out, prop, has_any
+
+
+class GatedHintAdapter(nn.Module):
+    """Adapter residual cho tầng decoder: căn màu đã lan ngữ nghĩa theo biên độ sáng L; trả 0 tuyệt đối khi k=0."""
+
+    def __init__(self, ch: int):
+        super().__init__()
+        mid = max(16, ch // 2)
+        self.net = nn.Sequential(
+            nn.Conv2d(ch + 3, mid, 3, padding=1, bias=False),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(mid, ch, 1, bias=False),
+        )
+        nn.init.zeros_(self.net[-1].weight)
+
+    def forward(self, feat: torch.Tensor, prop: torch.Tensor, has_any: torch.Tensor) -> torch.Tensor:
+        p = F.interpolate(prop, size=feat.shape[-2:], mode="bilinear", align_corners=False)
+        return feat + has_any * self.net(torch.cat([feat, p], dim=1))
+
+
 # ------------------------------------------------------------------ A1 ---
 class UpBlock(nn.Module):
     def __init__(self, cin: int, cskip: int, cout: int):
@@ -81,15 +165,23 @@ class ResNet34UNet(nn.Module):
         # H1 cho thấy lớp ở decoder /1 tạo "đường tắt" chép màu tại chỗ, không lan ra vùng (0014).
         # hints="deep" (H2): chỉ cộng vào encoder sâu /8, /16, /32; gợi ý được thu nhỏ có chuẩn hoá theo mask
         # (không bị pha loãng) → buộc G lan màu qua đặc trưng ngữ nghĩa thay vì chép pixel.
+        # hints="attn" (H3): Cross-Attention + Null token + FiLM ở /8 và /16 + adapter decoder có cổng `has_any`
+        # → khi k=0 đầu ra BẰNG TUYỆT ĐỐI model tự động gốc (0 tụt chất lượng); khi k>=1 màu lan tức thì toàn vật thể.
         self.use_hints = bool(hints)
-        self.hint_mode = "deep" if hints == "deep" else "h1"
+        self.hint_mode = hints if hints in ("deep", "attn") else "h1"
         if hints:
             def proj(c):
                 m = nn.Conv2d(3, c, 3, padding=1)
                 nn.init.zeros_(m.weight)
                 nn.init.zeros_(m.bias)
                 return m
-            if self.hint_mode == "deep":
+            if self.hint_mode == "attn":
+                self.hint_s3 = HintCrossAttnFiLM(128, dim=64)
+                self.hint_s4 = HintCrossAttnFiLM(256, dim=64)
+                self.hint_ad2 = GatedHintAdapter(64)
+                self.hint_ad1 = GatedHintAdapter(64)
+                self.hint_ad0 = GatedHintAdapter(32)
+            elif self.hint_mode == "deep":
                 self.hint_s3, self.hint_s4, self.hint_b = proj(128), proj(256), proj(512)
             else:
                 self.hint_s1, self.hint_s2, self.hint_d1, self.hint_d0 = proj(64), proj(64), proj(64), proj(32)
@@ -122,6 +214,23 @@ class ResNet34UNet(nn.Module):
         x = ((L + 1) / 2).repeat(1, 3, 1, 1)
         x = (x - self.mean) / self.std
         s1 = self.stem(x)
+        if self.use_hints and self.hint_mode == "attn":
+            s2 = self.l1(self.pool(s1))
+            s3_raw = self.l2(s2)
+            s3, prop3, has_any = self.hint_s3(s3_raw, hint)
+            s4_raw = self.l3(s3)
+            s4, prop4, has_any4 = self.hint_s4(s4_raw, hint)
+            has_any = torch.maximum(has_any, has_any4)
+            b = self.l4(s4)
+            prop_hi = 0.5 * (prop3 + F.interpolate(prop4, size=prop3.shape[-2:], mode="bilinear", align_corners=False))
+            y = self.d4(b, s4)
+            y = self.attn(self.d3(y, s3))
+            y = self.hint_ad2(self.d2(y, s2), prop_hi, has_any)
+            if upto_d2:
+                return y
+            y = self.hint_ad1(self.d1(y, s1), prop_hi, has_any)
+            y = self.hint_ad0(self.d0(y, L), prop_hi, has_any)
+            return y
         if self.use_hints and self.hint_mode == "deep":
             s2 = self.l1(self.pool(s1))
             s3 = self.l2(s2)

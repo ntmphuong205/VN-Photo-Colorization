@@ -120,8 +120,10 @@ class ColorizationDataset(Dataset):
         if self.hints is not None:
             from .hints import rasterize, sample_k_train, sample_points
 
-            k = sample_k_train(rng, **self.hints) if self.train else 0
-            out["hint"] = torch.from_numpy(rasterize(sample_points(ab, k, rng), *ab.shape[1:]))
+            hcfg = dict(self.hints)
+            hmode = hcfg.pop("mode", "uniform")
+            k = sample_k_train(rng, **hcfg) if self.train else 0
+            out["hint"] = torch.from_numpy(rasterize(sample_points(ab, k, rng, mode=hmode), *ab.shape[1:]))
         return out
 
 

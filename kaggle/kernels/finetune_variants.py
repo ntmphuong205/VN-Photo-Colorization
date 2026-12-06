@@ -13,6 +13,7 @@ from glob import glob
 from pathlib import Path
 
 INIT_RUN = __INIT_RUN__
+INIT_FILES = __INIT_FILES__
 VARIANTS = __VARIANTS__
 FOLDS = __FOLDS__
 BASELINES = __BASELINES__
@@ -78,7 +79,7 @@ EXTRA_SETS = [s for s in ("vn_test_clean", "vn_test_quan_phuc_clean", "vn_test_b
 VN_SETS = VN_SETS + EXTRA_SETS
 MASKS_FILE = CODE / "data/labels/masks_bodoi_oliu.npz"
 MASK_ARGS = ["--masks", str(MASKS_FILE)] if MASKS_FILE.exists() else []
-init = ckpt(INIT_RUN, ["ckpt_last.pt", "G_final.pt"])
+init = ckpt(INIT_RUN, INIT_FILES)
 assert init, f"không thấy checkpoint của {INIT_RUN}"
 folds = json.loads((DATA / "splits/vicow_folds.json").read_text())
 print("Init:", init, flush=True)

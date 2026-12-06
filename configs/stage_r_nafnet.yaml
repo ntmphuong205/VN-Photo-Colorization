@@ -1,0 +1,35 @@
+# Stage R – NAFNet nhẹ phục hồi kênh sáng L_deg → L_clean (decision 0001).
+# Train trên COCO 20k + ViCoW fold 1 + vn_train_clean (~23k ảnh), degrade_p=0.9 (10% giữ ảnh sạch để không phá ảnh sạch).
+# Không GAN (tránh bịa chi tiết lịch sử); loss = Charbonnier + 0.15*MultiScaleSobel + 0.05*VGG16-BN perceptual.
+name: stage_r_nafnet
+seed: 2026
+data:
+  root: data
+  train_lists: [splits/coco_train.txt, splits/vn_train_clean.txt]
+  folds: splits/vicow_folds.json
+  fold: 1
+  val_lists: [splits/vn_val_clean.txt]
+  val_limit: 200
+  val_short: 256
+  size: 256
+  load_size: 286
+  degrade_p: 0.9
+model:
+  width: 32
+  enc_blks: [1, 1, 1, 4]
+  mid_blks: 2
+  dec_blks: [1, 1, 1, 1]
+loss:
+  lambda_edge: 0.15
+  lambda_perc: 0.05
+train:
+  batch_size: 16
+  epochs: 10
+  lr: 0.0003
+  lr_min: 0.000002
+  weight_decay: 0.0001
+  workers: 4
+  log_every: 100
+  n_val_samples: 8
+  ema_decay: 0.995
+  amp: true

@@ -265,3 +265,86 @@ def test_masked_color_metrics_and_set_summary():
     sm.add("b.jpg", gray, gt, mask=None)  # mixed: one with mask, one without
     s = sm.summary(n_boot=50)
     assert s["mask_green_acc"]["mean"] == 1.0 and s["mask_green_acc"]["n"] == 1
+
+
+def test_nafnet_restorer_and_two_stage_predictor(tmp_path):
+    from vnc.models.pix2pix import build_generator
+    from vnc.models.restorer import MultiScaleSobelLoss, NAFNetRestorer, charbonnier_loss
+    from vnc.predictors import build_predictor
+
+    R = NAFNetRestorer(width=16, enc_blks=(1, 1, 1, 1), mid_blks=1, dec_blks=(1, 1, 1, 1)).eval()
+    x = torch.rand(1, 1, 73, 95) * 2 - 1  # kích thước lẻ không chia hết cho 16
+    with torch.no_grad():
+        y = R(x)
+    assert y.shape == x.shape and torch.allclose(y, x, atol=1e-5)  # zero-init ending -> identity lúc khởi tạo
+    assert charbonnier_loss(y, x).item() > 0 and MultiScaleSobelLoss()(y, x).item() == 0.0
+
+    r_ckpt = tmp_path / "R_best.pt"
+    torch.save({"R": R.state_dict(), "config": {"name": "r_test", "model": {"width": 16, "enc_blks": [1, 1, 1, 1], "mid_blks": 1, "dec_blks": [1, 1, 1, 1]}}}, r_ckpt)
+    G_cfg = {"name": "g_test", "data": {"size": 64}, "model": {"netG": "resnet34_unet", "infer_mode": "eval"}}
+    G = build_generator(G_cfg["model"], pretrained=False).eval()
+    g_ckpt = tmp_path / "G_ema.pt"
+    torch.save({"G": G.state_dict(), "config": G_cfg}, g_ckpt)
+
+    rp = build_predictor(f"R_only=restorer:{r_ckpt}", device="cpu")
+    ts = build_predictor(f"R+C=two_stage:{r_ckpt}::pix2pix:{g_ckpt}", device="cpu", resize="keep", short=64)
+    L01 = np.full((73, 95), 0.5, dtype=np.float32)
+    out_r, out_ts = rp.predict(L01), ts.predict(L01)
+    assert out_r.shape == (73, 95, 3) and out_ts.shape == (73, 95, 3) and out_ts.dtype == np.uint8
+
+
+def test_h3_attn_hints_zero_interference_after_training():
+    from vnc.hints import sample_points
+    from vnc.models.pix2pix import build_generator
+
+    torch.manual_seed(0)
+    G0 = build_generator({"netG": "resnet34_unet"}, pretrained=False).eval()
+    G3 = build_generator({"netG": "resnet34_unet", "hints": "attn"}, pretrained=False)
+    missing, unexpected = G3.load_state_dict(G0.state_dict(), strict=False)
+    assert not unexpected and missing and all(k.startswith("hint_") for k in missing)
+
+    # Đóng băng base + giữ BN ở eval, chỉ train hint_*
+    hint_params = []
+    for name, p in G3.named_parameters():
+        is_h = name.startswith("hint_")
+        p.requires_grad_(is_h)
+        if is_h:
+            hint_params.append(p)
+    G3.eval()
+    for name, mod in G3.named_modules():
+        if name.startswith("hint_"):
+            mod.train()
+
+    L = torch.rand(2, 1, 64, 96) * 2 - 1
+    hint = torch.zeros(2, 3, 64, 96)
+    # Ảnh 0: k=0 (không gợi ý); Ảnh 1: có 2 gợi ý xanh
+    hint[1, 0, 10:15, 20:25], hint[1, 1, 10:15, 20:25], hint[1, 2, 10:15, 20:25] = -0.25, 0.35, 1.0
+    hint[1, 0, 40:45, 60:65], hint[1, 1, 40:45, 60:65], hint[1, 2, 40:45, 60:65] = -0.20, 0.30, 1.0
+
+    with torch.no_grad():
+        base_out = G0(L)
+        assert torch.allclose(G3(L, hint), base_out, atol=1e-5)  # zero-init ban đầu
+
+    opt = torch.optim.Adam(hint_params, lr=1e-2)
+    target = torch.full((2, 2, 64, 96), 0.4)
+    for _ in range(3):
+        opt.zero_grad()
+        loss = (G3(L, hint) - target).abs().mean()
+        loss.backward()
+        opt.step()
+
+    G3.eval()
+    with torch.no_grad():
+        out_mixed = G3(L, hint)
+        out_zero = G3(L, None)
+        # k=0 vẫn BẰNG TUYỆT ĐỐI G0 sau khi train!
+        assert torch.allclose(out_zero, base_out, atol=1e-6)
+        assert torch.allclose(out_mixed[0], base_out[0], atol=1e-6)
+        # k>=1 đã thực sự thay đổi theo gợi ý!
+        assert (out_mixed[1] - base_out[1]).abs().mean().item() > 1e-3
+
+    # Kiểm tra mode="chroma" trong sample_points
+    ab = np.zeros((2, 40, 60), np.float32)
+    ab[0, :20, :30] = -0.3; ab[1, :20, :30] = 0.3
+    pts = sample_points(ab, 10, np.random.default_rng(1), mode="chroma")
+    assert len(pts) == 10
