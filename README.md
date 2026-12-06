@@ -21,7 +21,7 @@ README này là **hướng dẫn cho thành viên mới**. Đọc theo thứ t�
   - **Ảnh màu VN nhóm thu thập** – 2.775 ảnh hợp lệ (cập nhật 04/12), 7 nhóm nội dung (950 ảnh quân phục đã gán nhãn đầy đủ 8 loại, áo dài, đồ vật xưa…).
 - Cuối dự án có **user study** trên ảnh lịch sử thật.
 
-## 2. Đã làm được gì (cập nhật 05/12)
+## 2. Đã làm được gì (cập nhật 06/12)
 
 Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng nhiễu giữa các seed. Chi tiết số liệu trong `specs/decisions/`.
 
@@ -38,7 +38,8 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | Sửa màu đồ vật | Head phân loại màu ab (Zhang 2016), lặp ảnh quân phục, bỏ GAN, quét T | Cải thiện một phần (green_acc quân phục 0,20 → 0,33), chưa đủ; lặp ảnh làm GAN mất ổn định | 0012 |
 | Rà soát pipeline | Kiểm tra toàn bộ đường dữ liệu | **Lỗi suy luận ép ảnh về 256×256** (đã sửa, dùng `--resize keep --short 286`); nguyên nhân gốc màu quân phục là **dữ liệu** | 0013 |
 | Tô màu có gợi ý | Người dùng chấm 1–2 điểm màu khi model sai (không chấm = tự động) | H2: 3 gợi ý vào quân phục → green_acc 0,25 → 0,39, nhưng chế độ tự động kém v2. | 0014 |
-| Làm sạch & gán nhãn quân phục v2 | Cập nhật `vnc-prepare-vn` v2 (04/12), sửa `press` cho `unknown-web`, soi mắt gán nhãn 100% ảnh `quan_phuc` | Xong 533 ảnh cũ (`quan_phuc_labels.csv`) + 950 ảnh v2 (`quan_phuc_labels_v2.csv`); lọc ra **235 `bodoi_oliu`** (187 train / 13 val / 35 test; 226 sạch) và tách sạch 118 ảnh `khong_phai`. | — |
+| Làm sạch & gán nhãn quân phục v2 | Cập nhật `vnc-prepare-vn` v2 (04/12), sửa `press` cho `unknown-web`, soi mắt gán nhãn 100% ảnh `quan_phuc` | Xong 533 ảnh cũ (`quan_phuc_labels.csv`) + 950 ảnh v2 (`quan_phuc_labels_v2.csv`); lọc ra **235 `bodoi_oliu`** (187 train / 13 val / 35 test; 226 sạch) và tách sạch 118 ảnh `khong_phai`. | 0015 |
+| **A2-VN v3 (`v3oliu2x`)** | Dữ liệu sạch + lặp ×2 `bodoi_oliu` sạch + EMA + aug nhẹ + mặt nạ đo 35 ảnh quân phục | **`mask_green_acc` quân phục 0,115 → 0,419 (EMA) / 0,471 (final)** (~4× v2, CI 95% không chồng lấp), **COCO FID 10,75**, hết sụp GAN. | 0015 |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -150,10 +151,8 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 
 ## 8. Việc đang làm / tiếp theo
 
-0. ~~Gán nhãn ảnh quân phục~~ **đã xong (05/12)**: `data/labels/quan_phuc_labels.csv` (533 ảnh cũ) và
-   `data/labels/quan_phuc_labels_v2.csv` (950 ảnh bản 04/12) + `vnc-prepare-vn` v2 đã chạy xong.
-1. Cải thiện Stage C & tô màu có gợi ý trên tập quân phục đã làm sạch (lọc `khong_phai`/`nuoc_ngoai`, đo riêng
-   35 ảnh test `bodoi_oliu`, khắc phục tụt chế độ tự động và độ lan gợi ý của H2).
-2. Stage R (phục hồi kênh L) và bảng 2×2 (có/không phục hồi × có/không fine-tune VN).
-3. DDColor-VN: fine-tune DDColor trên cùng fold để so công bằng.
-4. User study, đánh giá bằng VLM, demo Gradio, Docker.
+0. ~~Gán nhãn ảnh quân phục & lọc dữ liệu sạch + `v3oliu2x`~~ **đã xong (06/12, decision 0015)**: `mask_green_acc` quân phục đạt `0,42–0,47`, COCO FID `10,75`.
+1. **Stage R** (phục hồi kênh L) và **bảng 2×2** (có/không phục hồi × Stage C sạch/degradation-aware).
+2. **Hint H3** (Zero-interference + Semantic Cross-Attention) trên nền `v3oliu2x` cho ảnh lịch sử thiếu dấu hiệu quân hàm.
+3. **DDColor-VN**: fine-tune DDColor trên cùng tập sạch để so công bằng.
+4. Xác nhận 4 fold, user study, đánh giá bằng VLM, demo Gradio, Docker.

@@ -24,3 +24,4 @@
 | 0012 | [decisions/0012-sua-mau-do-vat.md](decisions/0012-sua-mau-do-vat.md) | Sửa màu đồ vật: metric hue_acc/green_acc; C1 L1 cân bằng lại, C2 head phân loại ab; tiêu chí đủ tốt | Đang chạy |
 | 0013 | [decisions/0013-ra-soat-pipeline.md](decisions/0013-ra-soat-pipeline.md) | Rà soát pipeline: lỗi suy luận ép vuông (đã sửa), chọn G_best thiên vị ảnh nhạt, dữ liệu quân phục ít tín hiệu + nhiễu nhãn | Đang sửa |
 | 0014 | [decisions/0014-to-mau-co-goi-y.md](decisions/0014-to-mau-co-goi-y.md) | Tô màu có gợi ý (Zhang 2017): H1 gợi ý không lan; H2 (gợi ý vào encoder sâu) lan được nhưng chế độ tự động kém đi | Tạm dừng chờ dữ liệu mới |
+| 0015 | [decisions/0015-du-lieu-sach-v3-va-mat-na-quan-phuc.md](decisions/0015-du-lieu-sach-v3-va-mat-na-quan-phuc.md) | Dữ liệu sạch v2 + EMA + aug nhẹ + lặp ×2 `bodoi_oliu` sạch + mặt nạ đo 35 ảnh quân phục: `mask_green_acc` 0,115 → 0,419 (EMA) / 0,471 (final), COCO FID 10,75, GAN ổn định | Kết quả đo |

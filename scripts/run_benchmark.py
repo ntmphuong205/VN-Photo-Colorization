@@ -63,12 +63,15 @@ def main():
     ap.add_argument("--hints", type=int, default=0, help="số gợi ý màu rút từ GT cho model hỗ trợ gợi ý (0014)")
     ap.add_argument("--hint-mode", default="uniform", choices=["uniform", "green"],
                     help="uniform: vị trí đều; green: trong vùng GT xanh lá (mô phỏng chấm vào quân phục)")
+    ap.add_argument("--masks", type=Path, default=None,
+                    help="file .npz mặt nạ đối tượng (vd data/labels/masks_bodoi_oliu.npz) để đo mask_green_acc/mask_de_ab")
     a = ap.parse_args()
 
     dev = pick_device(a.device)
     splits = a.splits or a.root / "splits"
     a.out.mkdir(parents=True, exist_ok=True)
     lp = make_lpips(dev)
+    mask_db = dict(np.load(a.masks)) if a.masks and a.masks.exists() else {}
     results_path = a.out / "results.json"
     results = json.loads(results_path.read_text()) if results_path.exists() else {}
     print("device:", dev, flush=True)
@@ -109,7 +112,10 @@ def main():
                     sync(dev)
                     if i > 0:  # bỏ ảnh đầu (warm-up)
                         t_model += time.perf_counter() - t0
-                    sm.add(f, out, gt)
+                    m_arr = mask_db.get(f)
+                    if m_arr is None:
+                        m_arr = mask_db.get(Path(f).stem)
+                    sm.add(f, out, gt, mask=m_arr)
                     if i < a.n_samples:
                         sample_dir.mkdir(parents=True, exist_ok=True)
                         Image.fromarray(np.concatenate([gt, out], axis=1)).save(
@@ -122,7 +128,9 @@ def main():
                 results[key] = s
                 results_path.write_text(json.dumps(results, indent=1, ensure_ascii=False))
                 brief = {k: (round(v["mean"], 4) if isinstance(v, dict) and "mean" in v else v)
-                         for k, v in s.items() if k in ("n", "lpips", "dcf", "hue_acc", "green_acc", "psnr_L", "fid", "kid")}
+                         for k, v in s.items() if k in ("n", "lpips", "dcf", "hue_acc", "green_acc",
+                                                        "mask_green_acc", "mask_hue_acc", "mask_de_ab",
+                                                        "psnr_L", "fid", "kid")}
                 print(key, brief, flush=True)
         del pred
         if dev.type == "cuda":

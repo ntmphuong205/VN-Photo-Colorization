@@ -16,6 +16,7 @@ Theo tập:
 """
 from __future__ import annotations
 
+import cv2
 import numpy as np
 import torch
 from skimage import color as skcolor
@@ -53,12 +54,34 @@ def hue_metrics(lab_pred: np.ndarray, lab_gt: np.ndarray) -> dict[str, float]:
     return out
 
 
-def per_image(pred: np.ndarray, gt: np.ndarray) -> dict[str, float]:
+def masked_color_metrics(lab_pred: np.ndarray, lab_gt: np.ndarray, mask: np.ndarray) -> dict[str, float]:
+    """Đo đúng màu riêng trong mặt nạ đối tượng (vd vùng áo/mũ quân phục, tách khỏi cây cỏ nền)."""
+    h, w = lab_gt.shape[:2]
+    m = mask.astype(np.uint8)
+    if m.shape != (h, w):
+        m = cv2.resize(m, (w, h), interpolation=cv2.INTER_NEAREST)
+    mb = m > 0
+    if mb.sum() < 25:
+        return {"mask_hue_acc": float("nan"), "mask_green_acc": float("nan"), "mask_de_ab": float("nan")}
+    ap, bp = lab_pred[..., 1], lab_pred[..., 2]
+    ag, bg = lab_gt[..., 1], lab_gt[..., 2]
+    cp, cg = np.hypot(ap, bp), np.hypot(ag, bg)
+    hp, hg = np.degrees(np.arctan2(bp, ap)) % 360, np.degrees(np.arctan2(bg, ag)) % 360
+    dh = np.abs((hp - hg + 180) % 360 - 180)
+    out = {"mask_de_ab": float(np.hypot(ap[mb] - ag[mb], bp[mb] - bg[mb]).mean())}
+    mc = mb & (cg > 4)
+    out["mask_hue_acc"] = float(((cp > 4) & (dh < 30))[mc].mean()) if mc.sum() >= 25 else float("nan")
+    mg = mb & (ag < -2.5) & (cg > 4) & (hg >= 88) & (hg <= 225)
+    out["mask_green_acc"] = float(((ap < -2.0) & (cp > 4) & (hp >= 85) & (hp <= 230))[mg].mean()) if mg.sum() >= 25 else float("nan")
+    return out
+
+
+def per_image(pred: np.ndarray, gt: np.ndarray, mask: np.ndarray | None = None) -> dict[str, float]:
     assert pred.shape == gt.shape and pred.dtype == np.uint8, (pred.shape, gt.shape, pred.dtype)
     lab_p, lab_g = skcolor.rgb2lab(pred), skcolor.rgb2lab(gt)
     Lp, Lg = lab_p[..., 0], lab_g[..., 0]
     cfp, cfg = colorfulness(pred), colorfulness(gt)
-    return {
+    out = {
         "psnr": peak_signal_noise_ratio(gt, pred, data_range=255),
         "ssim": structural_similarity(gt, pred, channel_axis=-1, data_range=255),
         "psnr_L": peak_signal_noise_ratio(Lg, Lp, data_range=100),
@@ -68,6 +91,9 @@ def per_image(pred: np.ndarray, gt: np.ndarray) -> dict[str, float]:
         "dcf": abs(cfp - cfg),
         **hue_metrics(lab_p, lab_g),
     }
+    if mask is not None:
+        out.update(masked_color_metrics(lab_p, lab_g, mask))
+    return out
 
 
 def to_tensor(rgb: np.ndarray) -> torch.Tensor:
@@ -93,8 +119,8 @@ class SetMetrics:
             self.kid = KernelInceptionDistance(subset_size=100, normalize=True).to(self.fid_device)
 
     @torch.no_grad()
-    def add(self, name: str, pred: np.ndarray, gt: np.ndarray):
-        row = {"file": name, **per_image(pred, gt)}
+    def add(self, name: str, pred: np.ndarray, gt: np.ndarray, mask: np.ndarray | None = None):
+        row = {"file": name, **per_image(pred, gt, mask=mask)}
         p, g = to_tensor(pred).to(self.device), to_tensor(gt).to(self.device)
         if self.lpips is not None:
             row["lpips"] = float(self.lpips(p * 2 - 1, g * 2 - 1).item())
@@ -108,13 +134,13 @@ class SetMetrics:
         self.rows.append(row)
 
     def summary(self, n_boot: int = 1000, seed: int = 2026) -> dict:
-        keys = [k for k in self.rows[0] if k != "file"]
+        keys = list(dict.fromkeys(k for r in self.rows for k in r if k != "file"))
         rng = np.random.default_rng(seed)
         n = len(self.rows)
         idx = rng.integers(0, n, (n_boot, n))
         out = {"n": n}
         for k in keys:
-            v = np.array([r[k] for r in self.rows], dtype=np.float64)
+            v = np.array([r.get(k, float("nan")) for r in self.rows], dtype=np.float64)
             ok = ~np.isnan(v)  # hue_acc/green_acc có thể NaN khi ảnh không có pixel phù hợp
             if not ok.any():
                 out[k] = {"mean": None, "n": 0}

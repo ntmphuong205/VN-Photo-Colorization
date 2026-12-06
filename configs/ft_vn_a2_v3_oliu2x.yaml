@@ -1,0 +1,50 @@
+# A2-VN v3 clean + lặp nhẹ ×2 bộ đội ô-liu sạch (178 ảnh `vn_train_bodoi_oliu.txt`).
+# Giống hệt ft_vn_a2_v3_clean, CHỈ thêm `splits/vn_train_bodoi_oliu.txt` 1 lần vào extra_train
+# (tổng mỗi ảnh bodoi_oliu sạch xuất hiện ×2/epoch kèm aug scale/rotate/L-jitter, tránh sụp GAN như ×6 ở 0012).
+name: ft_vn_a2_v3_oliu2x
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt, splits/vn_train_bodoi_oliu.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  val_keep_aspect: true
+  val_short: 286
+  aug:
+    scale: [0.9, 1.2]
+    rotate: 6.0
+    l_contrast: [0.94, 1.06]
+    l_shift: 0.05
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

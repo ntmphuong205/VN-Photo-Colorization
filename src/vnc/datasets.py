@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import cv2
 import numpy as np
 import torch
 from PIL import Image
@@ -35,6 +36,9 @@ class ColorizationDataset(Dataset):
         seed: int = 2026,
         load_size: int | None = None,
         hints: dict | None = None,
+        aug: dict | None = None,
+        keep_aspect: bool = False,
+        short: int | None = None,
     ):
         self.root = Path(root)
         self.files = read_list(files) if isinstance(files, (str, Path)) else list(files)
@@ -47,6 +51,12 @@ class ColorizationDataset(Dataset):
         self.load_size = load_size if (train and load_size) else size
         # Gợi ý màu (0014): {"p0": 0.5, "p": 0.125, "k_max": 32}; eval: 0 gợi ý (chế độ tự động)
         self.hints = hints
+        # Augmentation nhẹ chống học thuộc khi oversample (chỉ bật khi train=True):
+        # {"scale": [0.9, 1.25], "rotate": 8.0, "l_contrast": [0.92, 1.08], "l_shift": 0.06}
+        self.aug = aug if train else None
+        # Giữ tỉ lệ khung hình khi validate (bội số 32, khớp suy luận --resize keep --short 286)
+        self.keep_aspect = keep_aspect and not train
+        self.short = short or size
 
     def __len__(self):
         return len(self.files)
@@ -54,7 +64,16 @@ class ColorizationDataset(Dataset):
     def _load(self, idx, rng):
         img = Image.open(self.root / self.files[idx]).convert("RGB")
         w, h = img.size
+        if self.keep_aspect:
+            r = self.short / min(w, h)
+            ws, hs = (max(32, round(x * r / 32) * 32) for x in (w, h))
+            if (w, h) != (ws, hs):
+                img = img.resize((ws, hs), Image.BICUBIC)
+            return np.asarray(img)
         s, ls = self.size, self.load_size
+        if self.aug and "scale" in self.aug:
+            sc = float(rng.uniform(*self.aug["scale"]))
+            ls = max(s, round(ls * sc))
         if min(w, h) != ls:  # cạnh ngắn về `load_size`
             r = ls / min(w, h)
             img = img.resize((max(ls, round(w * r)), max(ls, round(h * r))), Image.BICUBIC)
@@ -67,6 +86,10 @@ class ColorizationDataset(Dataset):
         arr = np.asarray(img)
         if self.train and rng.random() < 0.5:
             arr = arr[:, ::-1].copy()
+        if self.aug and self.aug.get("rotate", 0) > 0:
+            deg = float(rng.uniform(-self.aug["rotate"], self.aug["rotate"]))
+            M = cv2.getRotationMatrix2D((s / 2.0, s / 2.0), deg, 1.0)
+            arr = cv2.warpAffine(arr, M, (s, s), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
         return arr
 
     def __getitem__(self, idx):
@@ -78,6 +101,11 @@ class ColorizationDataset(Dataset):
             rng = np.random.default_rng((self.seed, idx))
         rgb = self._load(idx, rng)
         L, ab = rgb_to_lab(rgb)
+        if self.aug and ("l_contrast" in self.aug or "l_shift" in self.aug):
+            c = float(rng.uniform(*self.aug["l_contrast"])) if "l_contrast" in self.aug else 1.0
+            sh = float(rng.uniform(-self.aug["l_shift"], self.aug["l_shift"])) if "l_shift" in self.aug else 0.0
+            m = float(L.mean())
+            L = np.clip((L - m) * c + m + sh, -1.0, 1.0).astype(np.float32)
         L_in = L
         if self.degrade_p > 0 and rng.random() < self.degrade_p:
             gray01 = (L[0] + 1.0) * L_SCALE / 100.0

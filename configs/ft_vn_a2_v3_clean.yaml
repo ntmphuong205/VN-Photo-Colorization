@@ -1,0 +1,54 @@
+# A2-VN v3 clean (Bước 1 cải tiến sau khi gán nhãn 100% quân phục bản 04/12):
+# Thay đổi so với A2-VN v2 (configs/ft_vn_a2_mix.yaml):
+#   1. Dùng vn_train_clean (2.045 ảnh: đã loại 120 ảnh nhiễu khong_phai/nuoc_ngoai/watermark/xoay)
+#      và vn_val_clean (147 ảnh sạch) từ vnc-prepare-vn v2 + quan_phuc_labels_v2.csv.
+#   2. Bật EMA cho G (decay 0.995) để ổn định màu ở cuối pha fine-tune ngắn.
+#   3. Sửa tiêu chí chọn G_best: hue_dcf trên val giữ tỉ lệ (short=286), tránh thiên vị ảnh nhạt (0013 A2).
+#   4. Augmentation nhẹ (scale/rotate/L-jitter) chống D học thuộc.
+name: ft_vn_a2_v3_clean
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  val_keep_aspect: true
+  val_short: 286
+  aug:
+    scale: [0.9, 1.2]
+    rotate: 6.0
+    l_contrast: [0.94, 1.06]
+    l_shift: 0.05
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.00002
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

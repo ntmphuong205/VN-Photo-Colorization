@@ -187,3 +187,81 @@ def test_deep_hints_zero_init_and_pooling():
     p = _pool_hint(hint, torch.zeros(1, 1, 2, 3))  # /32: màu không bị pha loãng
     m = p[0, 2] > 0
     assert m.sum() == 1 and torch.allclose(p[0, 0][m], torch.tensor(-0.2)) and torch.allclose(p[0, 1][m], torch.tensor(0.3))
+
+
+def test_clean_splits_filters_noise_and_bad_tags(tmp_path):
+    import csv
+    from vnc.labels import build_vn_clean_splits, has_bad_tag
+
+    assert has_bad_tag("trung") and not has_bad_tag("viet_trung") and not has_bad_tag("co_linh_trung_quoc")
+    assert has_bad_tag("cong_an_xanh_watermark") and has_bad_tag("cong_an_xoay_90_do")
+    assert not has_bad_tag("chu_the_qua_nho", include_tiny=False)
+    assert has_bad_tag("chu_the_qua_nho", include_tiny=True)
+
+    meta_p = tmp_path / "vn_meta.csv"
+    lab_p = tmp_path / "labels.csv"
+    meta_rows = [
+        {"path": "vn/ao/a1.jpg", "file": "a1.jpg", "category": "trang_phuc", "split": "train"},
+        {"path": "vn/quan_phuc/q1.jpg", "file": "q1.jpg", "category": "quan_phuc", "split": "train"},
+        {"path": "vn/quan_phuc/q2.jpg", "file": "q2.jpg", "category": "quan_phuc", "split": "train"},
+        {"path": "vn/quan_phuc/q3.jpg", "file": "q3.jpg", "category": "quan_phuc", "split": "train"},
+        {"path": "vn/quan_phuc/q4.jpg", "file": "q4.jpg", "category": "quan_phuc", "split": "train"},
+        {"path": "vn/quan_phuc/q5.jpg", "file": "q5.png", "category": "quan_phuc", "split": "test"},
+        {"path": "vn/quan_phuc/q6.jpg", "file": "q6.jpg", "category": "quan_phuc", "split": "test"},
+    ]
+    lab_rows = [
+        {"file": "q1.jpg", "nhan": "bodoi_oliu", "ghi_chu": "viet_trung"},
+        {"file": "q2.jpg", "nhan": "bodoi_oliu", "ghi_chu": "watermark_lon"},
+        {"file": "q3.jpg", "nhan": "khong_phai", "ghi_chu": ""},
+        {"file": "q4.jpg", "nhan": "bodoi_oliu", "ghi_chu": "chu_the_qua_nho"},
+        {"file": "q5.png", "nhan": "bodoi_oliu", "ghi_chu": ""},
+        {"file": "q6.jpg", "nhan": "nuoc_ngoai", "ghi_chu": ""},
+    ]
+    with open(meta_p, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["path", "file", "category", "split"])
+        w.writeheader(); w.writerows(meta_rows)
+    with open(lab_p, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["file", "nhan", "ghi_chu"])
+        w.writeheader(); w.writerows(lab_rows)
+
+    out = tmp_path / "splits"
+    counts = build_vn_clean_splits(meta_p, lab_p, out)
+    assert counts["vn_train_clean"] == 3  # a1, q1, q4 (q2 watermark & q3 khong_phai dropped)
+    assert counts["vn_train_bodoi_oliu"] == 1  # only q1 (q4 tiny dropped from oversample set)
+    assert counts["vn_test_bodoi_oliu"] == 1 and (out / "vn_test_bodoi_oliu.txt").read_text().strip() == "vn/quan_phuc/q5.jpg"
+    assert counts["vn_test_clean"] == 1
+
+
+def test_dataset_aug_and_keep_aspect(tmp_path):
+    from PIL import Image
+
+    Image.fromarray(_img(7, 300, 450)).save(tmp_path / "wide.jpg", quality=95)
+    ds = ColorizationDataset(
+        tmp_path, ["wide.jpg"], size=256, load_size=286, train=True,
+        aug={"scale": [0.9, 1.2], "rotate": 6.0, "l_contrast": [0.94, 1.06], "l_shift": 0.05},
+    )
+    s = ds[0]
+    assert s["L"].shape == (1, 256, 256) and s["L"].min() >= -1.0 and s["L"].max() <= 1.0
+    vds = ColorizationDataset(tmp_path, ["wide.jpg"], size=256, train=False, keep_aspect=True, short=286)
+    v = vds[0]
+    _, h, w = v["L"].shape
+    assert h % 32 == 0 and w % 32 == 0 and w > h
+
+
+def test_masked_color_metrics_and_set_summary():
+    from vnc.metrics import SetMetrics, per_image
+
+    gt = np.full((64, 64, 3), [70, 95, 55], dtype=np.uint8)  # olive green
+    gray = np.full((64, 64, 3), [80, 80, 80], dtype=np.uint8)
+    mask = np.zeros((32, 32), dtype=np.uint8)  # deliberately half-res to test resizing
+    mask[8:24, 8:24] = 1
+    m_perfect = per_image(gt, gt, mask=mask)
+    assert m_perfect["mask_green_acc"] == 1.0 and m_perfect["mask_hue_acc"] == 1.0 and m_perfect["mask_de_ab"] < 1e-6
+    m_gray = per_image(gray, gt, mask=mask)
+    assert m_gray["mask_green_acc"] == 0.0 and m_gray["mask_de_ab"] > 10.0
+
+    sm = SetMetrics(device="cpu", lpips_net=None, fid_kid=False)
+    sm.add("a.jpg", gt, gt, mask=mask)
+    sm.add("b.jpg", gray, gt, mask=None)  # mixed: one with mask, one without
+    s = sm.summary(n_boot=50)
+    assert s["mask_green_acc"]["mean"] == 1.0 and s["mask_green_acc"]["n"] == 1

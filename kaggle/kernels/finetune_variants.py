@@ -66,16 +66,18 @@ def ckpt(run_name, names):
 
 merge_into(DATA, find_root("coco_report.json"))
 merge_into(DATA, find_root("vn_report.json"))
-# Danh sách phụ sinh từ vn_meta.csv: ảnh train theo category (để lặp/oversample trong config)
-import csv  # noqa: E402
-from collections import defaultdict  # noqa: E402
-by_cat = defaultdict(list)
-for r in csv.DictReader(open(DATA / "splits/vn_meta.csv", encoding="utf-8")):
-    if r["split"] == "train":
-        by_cat[r["category"]].append(r["path"])
-for c, files in by_cat.items():
-    (DATA / "splits" / f"vn_train_{c}.txt").write_text("\n".join(sorted(files)) + "\n")
-print({c: len(v) for c, v in by_cat.items()}, flush=True)
+# Danh sách phụ sinh từ vn_meta.csv + nhãn quân phục v2 (nếu có trong bundle)
+from vnc.labels import build_vn_clean_splits  # noqa: E402
+labels_v2 = CODE / "data/labels/quan_phuc_labels_v2.csv"
+split_counts = build_vn_clean_splits(DATA / "splits/vn_meta.csv", labels_v2 if labels_v2.exists() else None,
+                                     DATA / "splits")
+print("VN splits:", split_counts, flush=True)
+EXTRA_SETS = [s for s in ("vn_test_clean", "vn_test_quan_phuc_clean", "vn_test_bodoi_oliu",
+                          "vn_test_ranri", "vn_test_haiquan_trang")
+              if (DATA / "splits" / f"{s}.txt").exists()]
+VN_SETS = VN_SETS + EXTRA_SETS
+MASKS_FILE = CODE / "data/labels/masks_bodoi_oliu.npz"
+MASK_ARGS = ["--masks", str(MASKS_FILE)] if MASKS_FILE.exists() else []
 init = ckpt(INIT_RUN, ["ckpt_last.pt", "G_final.pt"])
 assert init, f"không thấy checkpoint của {INIT_RUN}"
 folds = json.loads((DATA / "splits/vicow_folds.json").read_text())
@@ -96,7 +98,8 @@ for i, (v, k) in enumerate(jobs):
         print(f"!! {v['tag']} fold {k} lỗi (rc={rc}), chạy tiếp biến thể khác", flush=True)
 
 run([sys.executable, "-m", "pip", "install", "-q", "lpips", "torch-fidelity", "torchmetrics"])
-bench = [sys.executable, CODE / "scripts/run_benchmark.py", "--root", DATA, "--inputs", "clean", *BENCH_ARGS]
+bench = [sys.executable, CODE / "scripts/run_benchmark.py", "--root", DATA, "--inputs", "clean",
+         *BENCH_ARGS, *MASK_ARGS]
 base_models = []
 for b in BASELINES:
     p = ckpt(b["run"], [b["file"]])
@@ -108,19 +111,24 @@ for k in FOLDS:
     models = list(base_models)
     for v in VARIANTS:
         d = OUT / "runs" / f"{v['tag']}_f{k}"
-        for n in ("best", "final"):
+        for n in ("best", "ema", "final"):
             if (d / f"G_{n}.pt").exists():
                 models.append(f"{v['tag']}_f{k}_{n}=pix2pix:{d / f'G_{n}.pt'}")
     film = folds[k]["test_film"]
     run([*bench, "--models", *models, "--sets", f"vicow_{film}", *VN_SETS, "--no-fid",
          "--out", OUT / "bench" / f"fold{k}", "--n-samples", 8], check=False)
     for hb in HINT_BENCH:
-        hm = [x for x in models[len(base_models):] if "_final=" in x]
+        hm = [x for x in models[len(base_models):] if "_final=" in x or "_ema=" in x]
         run([*bench, "--models", *hm, "--sets", *hb["sets"], "--no-fid", "--hints", hb["hints"],
              "--hint-mode", hb["mode"], "--out", OUT / "bench" / f"fold{k}_h{hb['hints']}{hb['mode'][0]}",
              "--n-samples", 6], check=False)
-    # COCO (FID, chậm): baseline + bản final của biến thể (G_best của head phân loại là checkpoint sớm, gần xám)
-    coco = base_models + [x for x in models[len(base_models):] if "_final=" in x]
+    # COCO (FID, chậm): baseline + bản ema (nếu có) hoặc final của từng biến thể
+    coco = list(base_models)
+    for v in VARIANTS:
+        d = OUT / "runs" / f"{v['tag']}_f{k}"
+        pick = "ema" if (d / "G_ema.pt").exists() else "final"
+        if (d / f"G_{pick}.pt").exists():
+            coco.append(f"{v['tag']}_f{k}_{pick}=pix2pix:{d / f'G_{pick}.pt'}")
     run([*bench, "--models", *coco, "--sets", "coco_test", "--out", OUT / "bench" / f"coco{k}",
          "--n-samples", 4], check=False)
 

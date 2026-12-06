@@ -27,6 +27,7 @@ Gợi ý màu (decision 0014):
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import random
 import sys
@@ -41,8 +42,9 @@ from PIL import Image
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from vnc.color import lab_norm_to_rgb_torch  # noqa: E402
+from vnc.color import AB_SCALE, L_SCALE, lab_norm_to_rgb_torch  # noqa: E402
 from vnc.datasets import ColorizationDataset, MixSampler, read_list  # noqa: E402
+from vnc.metrics import colorfulness, hue_metrics  # noqa: E402
 from vnc.models.pix2pix import (build_discriminator, build_generator, gan_loss,  # noqa: E402
                                 linear_lambda, set_requires_grad)
 
@@ -62,23 +64,81 @@ def seed_all(s):
 
 
 @torch.no_grad()
-def validate(G, loader, dev, n_samples, path):
-    """L1 trên ab (đơn vị chuẩn hoá) + lưu lưới ảnh mẫu. Chế độ của G (train/eval) do caller đặt."""
+def update_ema(G_ema, G, decay: float):
+    for pe, p in zip(G_ema.parameters(), G.parameters()):
+        pe.mul_(decay).add_(p, alpha=1.0 - decay)
+    for be, b in zip(G_ema.buffers(), G.buffers()):
+        be.copy_(b)
+
+
+def _pad_rows(rows: list[torch.Tensor]) -> torch.Tensor:
+    max_w = max(r.shape[2] for r in rows)
+    out = []
+    for r in rows:
+        if r.shape[2] < max_w:
+            r = F.pad(r, (0, max_w - r.shape[2], 0, 0), value=0.15)
+        out.append(r)
+    return torch.cat(out, dim=1)
+
+
+@torch.no_grad()
+def validate(G, loader, dev, n_samples, path) -> dict[str, float]:
+    """Đo L1, hue_acc, green_acc, CF/ΔCF trên val + lưu lưới ảnh mẫu. Chế độ train/eval do caller đặt."""
     tot, n, rows = 0.0, 0, []
+    hues, greens, cf_p, cf_g, dcfs = [], [], [], [], []
     for b in loader:
-        L, ab = b["L_in"].to(dev), b["ab"].to(dev)
-        fake = G(L)
-        tot += (fake - ab).abs().mean().item() * L.shape[0]
-        n += L.shape[0]
+        L_in, ab = b["L_in"].to(dev), b["ab"].to(dev)
+        L_clean = b["L"].to(dev)
+        fake = G(L_in)
+        tot += (fake - ab).abs().mean().item() * L_in.shape[0]
+        n += L_in.shape[0]
+        real_rgb = lab_norm_to_rgb_torch(L_clean, ab)
+        pred_rgb = lab_norm_to_rgb_torch(L_clean, fake)
         if len(rows) < n_samples:
-            gray = lab_norm_to_rgb_torch(b["L"].to(dev), torch.zeros_like(ab))
-            real = lab_norm_to_rgb_torch(b["L"].to(dev), ab)
-            pred = lab_norm_to_rgb_torch(b["L"].to(dev), fake)
-            rows.append(torch.cat([gray, real, pred], dim=3)[0])
-    grid = torch.cat(rows, dim=1).clamp(0, 1).permute(1, 2, 0).cpu().numpy()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray((grid * 255 + 0.5).astype(np.uint8)).save(path, quality=88)
-    return tot / max(n, 1)
+            gray = lab_norm_to_rgb_torch(L_clean, torch.zeros_like(ab))
+            rows.append(torch.cat([gray, real_rgb, pred_rgb], dim=3)[0].cpu())
+        # Metric màu theo ảnh (khớp hoàn toàn run_benchmark.py)
+        L_np = ((L_clean[:, 0].cpu().numpy() + 1.0) * L_SCALE)
+        ab_gt_np = ab.cpu().numpy().transpose(0, 2, 3, 1) * AB_SCALE
+        ab_pr_np = fake.cpu().numpy().transpose(0, 2, 3, 1) * AB_SCALE
+        r_u8 = (real_rgb.clamp(0, 1).permute(0, 2, 3, 1).cpu().numpy() * 255 + 0.5).astype(np.uint8)
+        p_u8 = (pred_rgb.clamp(0, 1).permute(0, 2, 3, 1).cpu().numpy() * 255 + 0.5).astype(np.uint8)
+        for j in range(L_in.shape[0]):
+            lab_g = np.concatenate([L_np[j, ..., None], ab_gt_np[j]], axis=-1)
+            lab_p = np.concatenate([L_np[j, ..., None], ab_pr_np[j]], axis=-1)
+            hm = hue_metrics(lab_p, lab_g)
+            if not np.isnan(hm["hue_acc"]):
+                hues.append(hm["hue_acc"])
+            if not np.isnan(hm["green_acc"]):
+                greens.append(hm["green_acc"])
+            cg, cp = colorfulness(r_u8[j]), colorfulness(p_u8[j])
+            cf_g.append(cg); cf_p.append(cp); dcfs.append(abs(cp - cg))
+    if rows:
+        grid = _pad_rows(rows).clamp(0, 1).permute(1, 2, 0).numpy()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray((grid * 255 + 0.5).astype(np.uint8)).save(path, quality=88)
+    val_l1 = tot / max(n, 1)
+    val_hue = float(np.mean(hues)) if hues else float("nan")
+    val_green = float(np.mean(greens)) if greens else float("nan")
+    val_dcf = float(np.mean(dcfs)) if dcfs else 0.0
+    # Tiêu chí tổng hợp (0013 A2): ưu tiên đúng tông màu, phạt lệch độ rực (cả quá nhạt lẫn quá gắt)
+    val_score = (val_hue - 0.008 * val_dcf) if not np.isnan(val_hue) else -val_l1
+    return {
+        "val_l1_ab": round(val_l1, 5),
+        "val_hue_acc": round(val_hue, 4) if not np.isnan(val_hue) else None,
+        "val_green_acc": round(val_green, 4) if not np.isnan(val_green) else None,
+        "val_cf_pred": round(float(np.mean(cf_p)), 2) if cf_p else None,
+        "val_cf_gt": round(float(np.mean(cf_g)), 2) if cf_g else None,
+        "val_dcf": round(val_dcf, 2),
+        "val_score": round(val_score, 5),
+    }
+
+
+def _select_value(val_stats: dict, metric: str) -> float:
+    """Giá trị càng CAO càng tốt để chọn G_best."""
+    if metric == "hue_dcf":
+        return float(val_stats["val_score"])
+    return -float(val_stats["val_l1_ab"])
 
 
 def main():
@@ -131,9 +191,11 @@ def main():
     if a.limit_train:
         train_files = train_files[: a.limit_train]
     ds_kw = dict(size=d["size"], train=True, degrade_p=d.get("degrade_p", 0.0), load_size=d.get("load_size"),
-                 hints=d.get("hints"))  # gợi ý màu (0014)
+                 hints=d.get("hints"), aug=d.get("aug"))  # gợi ý màu (0014) + augmentation nhẹ
     ds = ColorizationDataset(root, train_files, **ds_kw)
-    vds = ColorizationDataset(root, val_files, size=d["size"], train=False)
+    vds = ColorizationDataset(root, val_files, size=d["size"], train=False,
+                              keep_aspect=d.get("val_keep_aspect", False),
+                              short=d.get("val_short", 286))
     g = torch.Generator().manual_seed(cfg["seed"])
     n_mix = 0
     if d.get("mix_list"):
@@ -201,11 +263,20 @@ def main():
     schD = torch.optim.lr_scheduler.LambdaLR(optD, lam)
     total_epochs = t["epochs"] + t["epochs_decay"]
 
+    ema_decay = float(t.get("ema_decay", 0.0))
+    G_ema = None
+    if ema_decay > 0:
+        G_ema = copy.deepcopy(G).eval()
+        set_requires_grad(G_ema, False)
+    best_metric = t.get("best_metric", "l1")  # "l1" (cũ) | "hue_dcf" (mới, chống chọn ảnh nhạt)
+
     start_epoch, step = 0, 0
     ck_path = a.out / "ckpt_last.pt"
     if ck_path.exists():
         ck = torch.load(ck_path, map_location="cpu", weights_only=False)
         G.load_state_dict(ck["G"]); D.load_state_dict(ck["D"])
+        if G_ema is not None and "G_ema" in ck:
+            G_ema.load_state_dict(ck["G_ema"])
         optG.load_state_dict(ck["optG"]); optD.load_state_dict(ck["optD"])
         schG.load_state_dict(ck["schG"]); schD.load_state_dict(ck["schD"])
         start_epoch, step = ck["epoch"] + 1, ck["step"]
@@ -215,20 +286,26 @@ def main():
     n_params = {"G": sum(p.numel() for p in G.parameters()), "D": sum(p.numel() for p in D.parameters())}
     emit({"event": "start", "device": str(dev), "n_train": len(ds) - n_mix, "n_mix_pool": n_mix,
           "n_per_epoch": len(loader.sampler) if n_mix else len(ds), "n_val": len(vds),
-          "epochs": total_epochs, "seed": cfg["seed"], "params": n_params})
+          "epochs": total_epochs, "seed": cfg["seed"], "params": n_params,
+          "ema_decay": ema_decay, "best_metric": best_metric})
     t_start, stop, epoch = time.time(), False, start_epoch - 1
     best_path = a.out / "G_best.pt"
-    best = torch.load(best_path, map_location="cpu", weights_only=False)["val_l1_ab"] \
-        if best_path.exists() else float("inf")
+    if best_path.exists():
+        ckb = torch.load(best_path, map_location="cpu", weights_only=False)
+        best = ckb.get("best_val", -ckb["val_l1_ab"])
+    else:
+        best = float("-inf")
     if cfg.get("init") and start_epoch == 0 and not best_path.exists():
         # mốc "chưa fine-tune" trên val của fold; G_best khởi đầu là model gốc
+        G_eval = G_ema if G_ema is not None else G
         if infer_mode == "eval":
-            G.eval()
-        v0 = validate(G, vloader, dev, t["n_val_samples"], a.out / "samples" / "init.jpg")
-        emit({"event": "init_val", "val_l1_ab": round(v0, 5)})
+            G_eval.eval()
+        v0 = validate(G_eval, vloader, dev, t["n_val_samples"], a.out / "samples" / "init.jpg")
+        emit({"event": "init_val", **v0})
         if m.get("head") != "cls":  # head mới chưa train -> ra gần xám, không dùng làm mốc G_best
-            best = v0
-            torch.save({"G": G.state_dict(), "config": cfg, "epoch": -1, "step": 0, "val_l1_ab": best}, best_path)
+            best = _select_value(v0, best_metric)
+            torch.save({"G": G_eval.state_dict(), "config": cfg, "epoch": -1, "step": 0,
+                        "best_metric": best_metric, "best_val": best, **v0}, best_path)
 
     for epoch in range(start_epoch, total_epochs):
         G.train(); D.train()
@@ -279,6 +356,8 @@ def main():
                     loss_cf = colorfulness_loss(fake_rgb) * lam_cf
             (loss_G_GAN + loss_G_L1 + loss_perc + loss_cf + loss_cls).backward()
             optG.step()
+            if G_ema is not None:
+                update_ema(G_ema, G, ema_decay)
 
             step += 1
             cnt += 1
@@ -296,27 +375,37 @@ def main():
                 stop = True
                 break
 
+        G_eval = G_ema if G_ema is not None else G
         if infer_mode == "eval":
-            G.eval()
-        val_l1 = validate(G, vloader, dev, t["n_val_samples"], a.out / "samples" / f"ep{epoch:02d}.jpg")
+            G_eval.eval()
+        else:
+            G_eval.train()
+        val_stats = validate(G_eval, vloader, dev, t["n_val_samples"], a.out / "samples" / f"ep{epoch:02d}.jpg")
         schG.step(); schD.step()
-        if val_l1 < best:
-            best = val_l1
-            torch.save({"G": G.state_dict(), "config": cfg, "epoch": epoch, "step": step,
-                        "val_l1_ab": val_l1}, best_path)
-        emit({"event": "epoch_end", "epoch": epoch, "step": step, "val_l1_ab": round(val_l1, 5),
+        cur_val = _select_value(val_stats, best_metric)
+        if cur_val > best:
+            best = cur_val
+            torch.save({"G": G_eval.state_dict(), "config": cfg, "epoch": epoch, "step": step,
+                        "best_metric": best_metric, "best_val": best, **val_stats}, best_path)
+        emit({"event": "epoch_end", "epoch": epoch, "step": step, **val_stats,
               "epoch_min": round((time.time() - t_ep) / 60, 2), "iters": cnt,
               **{k: round(v / max(cnt, 1), 4) for k, v in acc.items()}})
         if not stop:  # chỉ lưu ckpt khi epoch trọn vẹn -> resume sạch theo epoch
-            torch.save({"G": G.state_dict(), "D": D.state_dict(), "optG": optG.state_dict(),
-                        "optD": optD.state_dict(), "schG": schG.state_dict(), "schD": schD.state_dict(),
-                        "epoch": epoch, "step": step, "torch_rng": torch.get_rng_state(),
-                        "loader_rng": g.get_state(), "config": cfg}, ck_path)
+            ck_obj = {"G": G.state_dict(), "D": D.state_dict(), "optG": optG.state_dict(),
+                      "optD": optD.state_dict(), "schG": schG.state_dict(), "schD": schD.state_dict(),
+                      "epoch": epoch, "step": step, "torch_rng": torch.get_rng_state(),
+                      "loader_rng": g.get_state(), "config": cfg}
+            if G_ema is not None:
+                ck_obj["G_ema"] = G_ema.state_dict()
+            torch.save(ck_obj, ck_path)
         if stop:
             break
 
     torch.save({"G": G.state_dict(), "config": cfg, "epoch": epoch, "step": step,
                 "finished": not stop}, a.out / "G_final.pt")
+    if G_ema is not None:
+        torch.save({"G": G_ema.state_dict(), "config": cfg, "epoch": epoch, "step": step,
+                    "finished": not stop, "ema_decay": ema_decay}, a.out / "G_ema.pt")
     emit({"event": "done", "finished": not stop, "hours": round((time.time() - t_start) / 3600, 3)})
 
 

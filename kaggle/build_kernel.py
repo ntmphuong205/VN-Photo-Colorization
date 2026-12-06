@@ -242,6 +242,24 @@ KERNELS = {
                      {"hints": k, "mode": "green", "sets": ["vn_test_quan_phuc", "vn_test_trang_phuc"]}
                      for k in (1, 3)]},
     },
+    # Bước 1 cải tiến (05/12): dữ liệu VN sạch v2 + EMA + G_best hue_dcf + aug nhẹ + benchmark mask bodoi_oliu
+    "v3_clean": {
+        "title": "vnc-v3-clean",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-ftvn-a2-mix", "{user}/vnc-hint-r1"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "a2_perceptual_s1",
+                 "__VARIANTS__": [{"tag": "v3clean", "config": "configs/ft_vn_a2_v3_clean.yaml"},
+                                  {"tag": "v3oliu2x", "config": "configs/ft_vn_a2_v3_oliu2x.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "a2", "run": "a2_perceptual_s1", "file": "G_final.pt"},
+                                   {"label": "v2_f1_best", "run": "ftvn_a2mix_f1", "file": "G_best.pt"},
+                                   {"label": "h1_f1_final", "run": "h1hint_f1", "file": "G_final.pt"}],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": []},
+    },
     # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
     "a0": {
         "title": "vnc-a0-pix2pix",
@@ -261,9 +279,14 @@ KERNELS = {
 def bundle() -> str:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for d in ("src", "scripts", "configs"):
-            for p in sorted((ROOT / d).rglob("*")):
+        for d in ("src", "scripts", "configs", "data/labels"):
+            base = ROOT / d
+            if not base.exists():
+                continue
+            for p in sorted(base.rglob("*")):
                 if p.is_file() and "__pycache__" not in p.parts:
+                    if d == "data/labels" and p.suffix not in (".csv", ".npz"):
+                        continue
                     z.write(p, p.relative_to(ROOT))
     return base64.b64encode(buf.getvalue()).decode()
 
@@ -272,6 +295,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("kernel", choices=sorted(KERNELS))
     ap.add_argument("--user", required=True, help="Kaggle username sở hữu kernel")
+    ap.add_argument("--machine-shape", default=None,
+                    help="Ép loại GPU (vd NvidiaTeslaT4); mặc định bỏ trống để Kaggle cấp GPU nhanh hơn")
     a = ap.parse_args()
     k = KERNELS[a.kernel]
 
@@ -296,7 +321,7 @@ def main():
         "kernel_type": "script",
         "is_private": True,
         "enable_gpu": k["gpu"],
-        **({"machine_shape": "NvidiaTeslaT4"} if k["gpu"] else {}),
+        **({"machine_shape": a.machine_shape} if (k["gpu"] and a.machine_shape) else {}),
         "enable_internet": k.get("internet", False),
         "dataset_sources": k.get("datasets", []),
         "competition_sources": [],
