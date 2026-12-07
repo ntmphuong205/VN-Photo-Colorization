@@ -41,6 +41,7 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | Làm sạch & gán nhãn quân phục v2 | Cập nhật `vnc-prepare-vn` v2 (04/12), sửa `press` cho `unknown-web`, soi mắt gán nhãn 100% ảnh `quan_phuc` | Xong 533 ảnh cũ (`quan_phuc_labels.csv`) + 950 ảnh v2 (`quan_phuc_labels_v2.csv`); lọc ra **235 `bodoi_oliu`** (187 train / 13 val / 35 test; 226 sạch) và tách sạch 118 ảnh `khong_phai`. | 0015 |
 | **A2-VN v3 (`v3oliu2x`)** | Dữ liệu sạch + lặp ×2 `bodoi_oliu` sạch + EMA + aug nhẹ + mặt nạ đo 35 ảnh quân phục | **`mask_green_acc` quân phục 0,115 → 0,419 (EMA) / 0,471 (final)** (~4× v2, CI 95% không chồng lấp), **COCO FID 10,75**, hết sụp GAN. | 0015 |
 | **Stage R + Bảng 2×2** | NAFNet 7,75M phục hồi L (không GAN, 10% ảnh sạch) + `C_deg` (`degrade_p=0.5`) | **COCO degraded FID 50,49 → 39,32**, LPIPS `0,468 → 0,367`, ViCoW `0,495 → 0,316`; ảnh sạch hầu như không tụt (`R+C_clean` FID `11,02`, `mask_green` `0,419`). | 0016 |
+| **Hint H3 (`h3attn`)** | Zero-interference Cross-Attention + Null token + FiLM trên `v3oliu2x_ema` (1,58M tham số train) | **0 gợi ý giữ nguyên 100% (`FID 10,75`)**; **3 chấm xanh → `bodoi_oliu` `mask_green` `0,419 → 0,740`** (`mask_de_ab` `17,6 → 8,55`); phim 10 chấm LPIPS `0,078`. | 0017 |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -154,6 +155,6 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 
 0. ~~Gán nhãn ảnh quân phục & lọc dữ liệu sạch + `v3oliu2x`~~ **đã xong (06/12, decision 0015)**: `mask_green_acc` quân phục đạt `0,42–0,47`, COCO FID `10,75`.
 1. ~~**Stage R** (phục hồi kênh L) và **bảng 2×2**~~ **đã xong (07/12, decision 0016)**: COCO degraded FID `50,49 → 39,32`, ViCoW LPIPS `0,495 → 0,316`, xóa sạch xước/bụi/nhiễu.
-2. **Hint H3** (Zero-interference + Semantic Cross-Attention trên nền `v3oliu2x`, `vnc-hint-r3`): **đang chạy trên Kaggle**.
-3. **DDColor-VN**: fine-tune DDColor trên cùng tập sạch để so công bằng (`kaggle/build/ddcolor_vn` đã đóng gói sẵn, chạy ngay sau `vnc-hint-r3`).
-4. Xác nhận 4 fold, user study, đánh giá bằng VLM, demo Gradio, Docker.
+2. ~~**Hint H3** (Zero-interference + Semantic Cross-Attention trên nền `v3oliu2x`)~~ **đã xong (07/12, decision 0017)**: 0 gợi ý giữ 100% (`FID 10,75`), 3 chấm xanh đưa `mask_green_acc` lên `0,740`, phim 10 chấm LPIPS `0,078`.
+3. **DDColor-VN** (`nguynthkimchi/vnc-ddcolor-vn`): **đang chạy trên Kaggle** (so công bằng với `v3oliu2x`).
+4. Tuỳ chọn **H3b spatial gate** (giữ rực vùng chưa chấm) + xác nhận 4 fold, user study, VLM-judge, demo Gradio, Docker.
