@@ -330,10 +330,13 @@ def bundle() -> str:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("kernel", choices=sorted(KERNELS))
-    ap.add_argument("--user", required=True, help="Kaggle username sở hữu kernel")
+    ap.add_argument("--user", required=True, help="Kaggle username sở hữu kernel sẽ đẩy lên")
+    ap.add_argument("--source-user", default=None,
+                    help="Kaggle username sở hữu các kernel input (mặc định = --user; dùng khi chạy trên acc khác đã được share)")
     ap.add_argument("--machine-shape", default=None,
                     help="Ép loại GPU (vd NvidiaTeslaT4); mặc định bỏ trống để Kaggle cấp GPU nhanh hơn")
     a = ap.parse_args()
+    src_user = a.source_user or a.user
     k = KERNELS[a.kernel]
 
     out = ROOT / "kaggle" / "build" / a.kernel
@@ -364,7 +367,7 @@ def main():
         "enable_internet": k.get("internet", False),
         "dataset_sources": k.get("datasets", []),
         "competition_sources": [],
-        "kernel_sources": [s.format(user=a.user) for s in k.get("kernels", [])],
+        "kernel_sources": [s.format(user=src_user) for s in k.get("kernels", [])],
     }
     (out / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
     print(f"Đã tạo {out}. Đẩy lên bằng: kaggle kernels push -p {out.relative_to(ROOT)}")
