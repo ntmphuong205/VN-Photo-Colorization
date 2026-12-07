@@ -42,6 +42,7 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | **A2-VN v3 (`v3oliu2x`)** | Dữ liệu sạch + lặp ×2 `bodoi_oliu` sạch + EMA + aug nhẹ + mặt nạ đo 35 ảnh quân phục | **`mask_green_acc` quân phục 0,115 → 0,419 (EMA) / 0,471 (final)** (~4× v2, CI 95% không chồng lấp), **COCO FID 10,75**, hết sụp GAN. | 0015 |
 | **Stage R + Bảng 2×2** | NAFNet 7,75M phục hồi L (không GAN, 10% ảnh sạch) + `C_deg` (`degrade_p=0.5`) | **COCO degraded FID 50,49 → 39,32**, LPIPS `0,468 → 0,367`, ViCoW `0,495 → 0,316`; ảnh sạch hầu như không tụt (`R+C_clean` FID `11,02`, `mask_green` `0,419`). | 0016 |
 | **Hint H3 (`h3attn`)** | Zero-interference Cross-Attention + Null token + FiLM trên `v3oliu2x_ema` (1,58M tham số train) | **0 gợi ý giữ nguyên 100% (`FID 10,75`)**; **3 chấm xanh → `bodoi_oliu` `mask_green` `0,419 → 0,740`** (`mask_de_ab` `17,6 → 8,55`); phim 10 chấm LPIPS `0,078`. | 0017 |
+| **DDColor-VN** | Fine-tune `ddcolor_paper_tiny` (55M) trên cùng tập sạch `v3oliu2x` (2 pha, 4 epoch) | Khử ảo giác xanh/hồng (COCO FID `9,87`, ViCoW LPIPS `0,148`), nhưng tụt độ rực (`CF 26–29`, `mask_green 0,074–0,091`) do L1 lấn GAN. `v3oliu2x` (24,5M) nhanh hơn 6× (`23,3 ms`), đúng quân phục gấp 4,6× và có Stage R + Hint H3. | 0018 |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -156,5 +157,6 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 0. ~~Gán nhãn ảnh quân phục & lọc dữ liệu sạch + `v3oliu2x`~~ **đã xong (06/12, decision 0015)**: `mask_green_acc` quân phục đạt `0,42–0,47`, COCO FID `10,75`.
 1. ~~**Stage R** (phục hồi kênh L) và **bảng 2×2**~~ **đã xong (07/12, decision 0016)**: COCO degraded FID `50,49 → 39,32`, ViCoW LPIPS `0,495 → 0,316`, xóa sạch xước/bụi/nhiễu.
 2. ~~**Hint H3** (Zero-interference + Semantic Cross-Attention trên nền `v3oliu2x`)~~ **đã xong (07/12, decision 0017)**: 0 gợi ý giữ 100% (`FID 10,75`), 3 chấm xanh đưa `mask_green_acc` lên `0,740`, phim 10 chấm LPIPS `0,078`.
-3. **DDColor-VN** (`nguynthkimchi/vnc-ddcolor-vn`): **đang chạy trên Kaggle** (so công bằng với `v3oliu2x`).
-4. Tuỳ chọn **H3b spatial gate** (giữ rực vùng chưa chấm) + xác nhận 4 fold, user study, VLM-judge, demo Gradio, Docker.
+3. ~~**DDColor-VN**~~ **đã xong (07/12, decision 0018)**: đối chiếu công bằng cùng tập sạch (`vnc-ddcolor-vn`, 2,15 giờ GPU).
+4. **Demo Gradio & Docker** (`app.py`, `src/vnc/pipeline.py`, `scripts/fetch_demo_checkpoints.py`, `Dockerfile`): đã hoàn thiện và chạy thử cục bộ (Stage R + Stage C + click chấm gợi ý màu).
+5. Đẩy **H3b spatial gate** (`vnc-hint-r3b`, giữ rực vùng chưa chấm) + tuỳ chọn 4 fold LOFO, user study & VLM-judge.

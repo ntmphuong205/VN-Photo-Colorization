@@ -348,3 +348,55 @@ def test_h3_attn_hints_zero_interference_after_training():
     ab[0, :20, :30] = -0.3; ab[1, :20, :30] = 0.3
     pts = sample_points(ab, 10, np.random.default_rng(1), mode="chroma")
     assert len(pts) == 10
+
+
+def test_h3b_spatial_gate_and_sparse_sampling():
+    from vnc.hints import sample_k_train
+    from vnc.models.pix2pix import build_generator
+
+    rng = np.random.default_rng(42)
+    ks = [sample_k_train(rng, p0=0.0, p=0.2, k_max=16, sparse_p=1.0) for _ in range(30)]
+    assert all(1 <= k <= 3 for k in ks)
+
+    torch.manual_seed(1)
+    G0 = build_generator({"netG": "resnet34_unet"}, pretrained=False).eval()
+    G3b = build_generator({"netG": "resnet34_unet", "hints": "attn_spatial"}, pretrained=False)
+    missing, unexpected = G3b.load_state_dict(G0.state_dict(), strict=False)
+    assert not unexpected and all(k.startswith("hint_") for k in missing)
+    assert G3b.hint_s3.spatial_gate and G3b.hint_ad0.spatial_gate
+
+    L = torch.rand(1, 1, 64, 96) * 2 - 1
+    hint = torch.zeros(1, 3, 64, 96)
+    hint[0, 0, 10:15, 20:25], hint[0, 1, 10:15, 20:25], hint[0, 2, 10:15, 20:25] = -0.25, 0.35, 1.0
+    G3b.eval()
+    with torch.no_grad():
+        assert torch.allclose(G3b(L, None), G0(L), atol=1e-6)
+        assert torch.allclose(G3b(L, hint), G0(L), atol=1e-5)  # zero-init ban đầu
+
+
+def test_historical_photo_pipeline_and_presets(tmp_path):
+    from vnc.models.pix2pix import build_generator
+    from vnc.models.restorer import NAFNetRestorer
+    from vnc.pipeline import HistoricalPhotoPipeline, VN_COLOR_PRESETS, hex_to_ab_norm
+
+    a, b = hex_to_ab_norm(VN_COLOR_PRESETS["Quân phục bộ đội (ô-liu)"])
+    assert a < 0 and b > 0  # xanh ô-liu trong Lab
+
+    r_cfg = {"name": "r_demo", "model": {"width": 16, "enc_blks": [1, 1, 1, 1], "mid_blks": 1, "dec_blks": [1, 1, 1, 1]}}
+    R = NAFNetRestorer(width=16, enc_blks=(1, 1, 1, 1), mid_blks=1, dec_blks=(1, 1, 1, 1)).eval()
+    r_ckpt = tmp_path / "R_best.pt"
+    torch.save({"R": R.state_dict(), "config": r_cfg}, r_ckpt)
+
+    g_cfg = {"name": "g_demo", "data": {"size": 64}, "model": {"netG": "resnet34_unet", "infer_mode": "eval", "hints": "attn_spatial"}}
+    G = build_generator(g_cfg["model"], pretrained=False).eval()
+    g_ckpt = tmp_path / "G_h3b_ema.pt"
+    torch.save({"G": G.state_dict(), "config": g_cfg}, g_ckpt)
+
+    pipe = HistoricalPhotoPipeline(g_ckpt, r_ckpt, device="cpu", short=64)
+    assert pipe.has_restorer and pipe.supports_hints
+    img = _img(9, 80, 120)
+    res0 = pipe.run(img, use_restore=True, hints=[])
+    res1 = pipe.run(img, use_restore=False, hints=[{"x": 40, "y": 30, "hex": "#4D5F3C", "size": 7}])
+    assert res0["colorized"].shape == (80, 120, 3) and res0["used_restore"] and res0["n_hints"] == 0
+    assert res1["colorized"].shape == (80, 120, 3) and not res1["used_restore"] and res1["n_hints"] == 1
+    assert res1["hint_overlay"].shape == (80, 120, 3)

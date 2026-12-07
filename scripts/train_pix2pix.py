@@ -63,12 +63,10 @@ def seed_all(s):
     torch.manual_seed(s)
 
 
-def _hint_region_weights(real_B: torch.Tensor, hint: torch.Tensor, boost: float, thresh: float = 0.14) -> torch.Tensor:
-    """Tăng trọng số L1 ở các pixel cùng tông màu với điểm gợi ý trong ảnh → khuyến khích lan màu toàn vật thể."""
+def _hint_near_mask(real_B: torch.Tensor, hint: torch.Tensor, thresh: float = 0.14) -> torch.Tensor:
+    """Trả về mask [B, 1, H, W] ∈ {0, 1}: 1 tại các pixel có màu GT gần với ít nhất 1 điểm gợi ý trong ảnh."""
     b, _, h, w = real_B.shape
-    weights = real_B.new_ones(b, 1, h, w)
-    if boost <= 1.0:
-        return weights
+    near = real_B.new_zeros(b, 1, h, w)
     for bi in range(b):
         m = hint[bi, 2] > 0.5
         if not m.any():
@@ -79,8 +77,16 @@ def _hint_region_weights(real_B: torch.Tensor, hint: torch.Tensor, boost: float,
             hab = hab[:, ::step][:, :64]
         diff = real_B[bi, :, None] - hab[:, :, None, None]  # 2×K×H×W
         dist = diff.pow(2).sum(0).sqrt().amin(0)            # H×W
-        weights[bi, 0] = 1.0 + (boost - 1.0) * (dist < thresh).to(real_B.dtype)
-    return weights
+        near[bi, 0] = (dist < thresh).to(real_B.dtype)
+    return near
+
+
+def _hint_region_weights(real_B: torch.Tensor, hint: torch.Tensor, boost: float, thresh: float = 0.14) -> torch.Tensor:
+    """Tăng trọng số L1 ở các pixel cùng tông màu với điểm gợi ý trong ảnh → khuyến khích lan màu toàn vật thể."""
+    if boost <= 1.0:
+        return real_B.new_ones(real_B.shape[0], 1, *real_B.shape[-2:])
+    near = _hint_near_mask(real_B, hint, thresh=thresh)
+    return 1.0 + (boost - 1.0) * near
 
 
 def _set_frozen_base_eval(G):
@@ -295,6 +301,7 @@ def main():
         if head_params:
             groups.append({"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)})
     hint_region_w = float(lo.get("hint_region_w", 1.0))
+    anchor_unhinted_w = float(lo.get("anchor_unhinted_w", 0.0))
     optG = torch.optim.Adam(groups, lr=t["lr"], betas=(t["beta1"], 0.999))
     optD = torch.optim.Adam(D.parameters(), lr=t["lr"], betas=(t["beta1"], 0.999))
     lam = linear_lambda(t["epochs"], t["epochs_decay"])
@@ -351,7 +358,7 @@ def main():
         if freeze_base:
             _set_frozen_base_eval(G)
         use_gan = epoch >= warmup_epochs and lam_gan > 0  # lambda_gan = 0: bỏ hẳn D (0012 vòng 3)
-        acc = {"D": 0.0, "G_GAN": 0.0, "G_L1": 0.0, "G_perc": 0.0, "G_cf": 0.0, "G_cls": 0.0}
+        acc = {"D": 0.0, "G_GAN": 0.0, "G_L1": 0.0, "G_perc": 0.0, "G_cf": 0.0, "G_cls": 0.0, "G_anc": 0.0}
         cnt, t_ep, t_win = 0, time.time(), time.time()
         for b in loader:
             real_A, real_B = b["L_in"].to(dev, non_blocking=True), b["ab"].to(dev, non_blocking=True)
@@ -376,14 +383,29 @@ def main():
             set_requires_grad(D, False)
             optG.zero_grad(set_to_none=True)
             loss_G_GAN = crit_gan(D(torch.cat([real_A, fake_B], 1)), True) * lam_gan if use_gan else zero
+            near_mask = None
             if l1_rebal:
                 w_pix = w_bins[abbins.nearest_bin(real_B)].unsqueeze(1)
                 loss_G_L1 = (w_pix * (fake_B - real_B).abs()).mean() * lo["lambda_l1"]
-            elif hint is not None and hint_region_w > 1.0:
-                w_pix = _hint_region_weights(real_B, hint, hint_region_w)
-                loss_G_L1 = (w_pix * (fake_B - real_B).abs()).mean() * lo["lambda_l1"]
+            elif hint is not None and (hint_region_w > 1.0 or anchor_unhinted_w > 0.0):
+                near_mask = _hint_near_mask(real_B, hint)
+                w_pix = 1.0 + (max(hint_region_w, 1.0) - 1.0) * near_mask
+                # Khi có anchor_unhinted_w (H3b): vùng KHÔNG chấm học bám màu tự động base_ab,
+                # còn L1 với GT tập trung vào vùng cùng vật thể được chấm → hết nhạt da mặt/cờ đỏ!
+                if anchor_unhinted_w > 0.0:
+                    loss_G_L1 = (near_mask * (fake_B - real_B).abs()).mean() * (lo["lambda_l1"] * max(hint_region_w, 1.0))
+                else:
+                    loss_G_L1 = (w_pix * (fake_B - real_B).abs()).mean() * lo["lambda_l1"]
             else:
                 loss_G_L1 = crit_l1(fake_B, real_B) * lo["lambda_l1"]
+            loss_anc = zero
+            if hint is not None and anchor_unhinted_w > 0.0:
+                if near_mask is None:
+                    near_mask = _hint_near_mask(real_B, hint)
+                far_mask = 1.0 - near_mask
+                with torch.no_grad():
+                    base_ab = G(real_A, None)
+                loss_anc = (far_mask * (fake_B - base_ab).abs()).mean() * anchor_unhinted_w
             loss_cls = zero
             if lam_cls > 0:
                 ab_s = F.avg_pool2d(real_B, real_B.shape[-1] // logits.shape[-1])
@@ -398,7 +420,7 @@ def main():
                     loss_perc = perc(fake_rgb, lab_norm_to_rgb_torch(L_clean, real_B)) * lam_perc
                 if lam_cf > 0:
                     loss_cf = colorfulness_loss(fake_rgb) * lam_cf
-            (loss_G_GAN + loss_G_L1 + loss_perc + loss_cf + loss_cls).backward()
+            (loss_G_GAN + loss_G_L1 + loss_perc + loss_cf + loss_cls + loss_anc).backward()
             optG.step()
             if G_ema is not None:
                 update_ema(G_ema, G, ema_decay)
@@ -407,6 +429,7 @@ def main():
             cnt += 1
             acc["D"] += loss_D.item(); acc["G_GAN"] += loss_G_GAN.item(); acc["G_L1"] += loss_G_L1.item()
             acc["G_perc"] += loss_perc.item(); acc["G_cf"] += loss_cf.item(); acc["G_cls"] += loss_cls.item()
+            acc["G_anc"] += loss_anc.item()
             if step % t["log_every"] == 0:
                 dt = time.time() - t_win
                 emit({"epoch": epoch, "step": step, **{k: round(v / cnt, 4) for k, v in acc.items()},

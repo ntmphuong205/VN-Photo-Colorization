@@ -16,9 +16,13 @@ import numpy as np
 from .color import AB_SCALE
 
 
-def sample_k_train(rng: np.random.Generator, p0: float = 0.5, p: float = 0.125, k_max: int = 32) -> int:
+def sample_k_train(rng: np.random.Generator, p0: float = 0.5, p: float = 0.125, k_max: int = 32,
+                   sparse_p: float = 0.0) -> int:
     if rng.random() < p0:
         return 0
+    # sparse_p > 0 (H3b): tăng tỉ lệ batch chỉ có 1–3 gợi ý (sát hành vi người dùng thật chấm 1–3 điểm)
+    if sparse_p > 0 and rng.random() < sparse_p:
+        return int(rng.integers(1, 4))
     return int(min(rng.geometric(p), k_max))
 
 

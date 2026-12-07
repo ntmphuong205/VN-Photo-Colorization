@@ -43,15 +43,21 @@ class HintCrossAttnFiLM(nn.Module):
     - Chỉ tính attention O(N × K) từ mọi pixel sang các ô có gợi ý (K thường 1..32), rất nhẹ ở mọi độ phân giải.
     - Có `null_logit` học được: pixel khác vật thể (da mặt, nền trời) dồn trọng số vào null → không bị loang màu.
     - Khi ảnh không có gợi ý (`mask.sum() == 0`): cổng `has_any = 0` → trả về `feat` NGUYÊN BẢN (0 sai khác tuyệt đối).
+    - `spatial_gate=True` (H3b): cổng hoá theo bản đồ tin cậy không gian `gate = has_any * prop_conf` → vùng chưa
+      được chấm (`conf ≈ 0` như da mặt, cờ đỏ) giữ nguyên 100% đặc trưng tự động, không bị kéo về xám nhạt.
     """
 
-    def __init__(self, ch: int, dim: int = 64):
+    def __init__(self, ch: int, dim: int = 64, spatial_gate: bool = False):
         super().__init__()
+        self.spatial_gate = spatial_gate
         self.q_proj = nn.Conv2d(ch, dim, 1, bias=False)
         self.k_proj = nn.Conv2d(ch, dim, 1, bias=False)
+        # Khởi tạo k_proj = q_proj để ngay từ bước 0, hai pixel cùng đặc trưng ResNet34 có cos(q, k) ≈ +1 (> null_logit)
+        with torch.no_grad():
+            self.k_proj.weight.copy_(self.q_proj.weight)
         self.scale = nn.Parameter(torch.tensor(8.0))
-        self.dist_decay = nn.Parameter(torch.tensor(0.5))
-        self.null_logit = nn.Parameter(torch.tensor(2.0))
+        self.dist_decay = nn.Parameter(torch.tensor(1.0 if spatial_gate else 0.5))
+        self.null_logit = nn.Parameter(torch.tensor(3.5 if spatial_gate else 2.0))
         self.film = nn.Sequential(
             nn.Conv2d(3, ch, 3, padding=1, bias=False),
             nn.SiLU(inplace=True),
@@ -99,15 +105,17 @@ class HintCrossAttnFiLM(nn.Module):
 
         prop = torch.cat([prop_ab, prop_conf], dim=1)     # B×3×H×W
         gamma, beta = self.film(prop).chunk(2, dim=1)
-        out = feat * (1.0 + has_any * gamma) + has_any * beta
+        gate = (has_any * prop_conf) if self.spatial_gate else has_any
+        out = feat * (1.0 + gate * gamma) + gate * beta
         return out, prop, has_any
 
 
 class GatedHintAdapter(nn.Module):
     """Adapter residual cho tầng decoder: căn màu đã lan ngữ nghĩa theo biên độ sáng L; trả 0 tuyệt đối khi k=0."""
 
-    def __init__(self, ch: int):
+    def __init__(self, ch: int, spatial_gate: bool = False):
         super().__init__()
+        self.spatial_gate = spatial_gate
         mid = max(16, ch // 2)
         self.net = nn.Sequential(
             nn.Conv2d(ch + 3, mid, 3, padding=1, bias=False),
@@ -118,7 +126,8 @@ class GatedHintAdapter(nn.Module):
 
     def forward(self, feat: torch.Tensor, prop: torch.Tensor, has_any: torch.Tensor) -> torch.Tensor:
         p = F.interpolate(prop, size=feat.shape[-2:], mode="bilinear", align_corners=False)
-        return feat + has_any * self.net(torch.cat([feat, p], dim=1))
+        gate = (has_any * p[:, 2:3]) if self.spatial_gate else has_any
+        return feat + gate * self.net(torch.cat([feat, p], dim=1))
 
 
 # ------------------------------------------------------------------ A1 ---
@@ -166,21 +175,22 @@ class ResNet34UNet(nn.Module):
         # hints="deep" (H2): chỉ cộng vào encoder sâu /8, /16, /32; gợi ý được thu nhỏ có chuẩn hoá theo mask
         # (không bị pha loãng) → buộc G lan màu qua đặc trưng ngữ nghĩa thay vì chép pixel.
         # hints="attn" (H3): Cross-Attention + Null token + FiLM ở /8 và /16 + adapter decoder có cổng `has_any`
-        # → khi k=0 đầu ra BẰNG TUYỆT ĐỐI model tự động gốc (0 tụt chất lượng); khi k>=1 màu lan tức thì toàn vật thể.
+        # hints="attn_spatial" (H3b): như H3 nhưng cổng không gian `has_any * prop_conf` (vùng chưa chấm giữ 100% màu tự động).
         self.use_hints = bool(hints)
-        self.hint_mode = hints if hints in ("deep", "attn") else "h1"
+        self.hint_mode = hints if hints in ("deep", "attn", "attn_spatial") else "h1"
         if hints:
             def proj(c):
                 m = nn.Conv2d(3, c, 3, padding=1)
                 nn.init.zeros_(m.weight)
                 nn.init.zeros_(m.bias)
                 return m
-            if self.hint_mode == "attn":
-                self.hint_s3 = HintCrossAttnFiLM(128, dim=64)
-                self.hint_s4 = HintCrossAttnFiLM(256, dim=64)
-                self.hint_ad2 = GatedHintAdapter(64)
-                self.hint_ad1 = GatedHintAdapter(64)
-                self.hint_ad0 = GatedHintAdapter(32)
+            if self.hint_mode in ("attn", "attn_spatial"):
+                sg = self.hint_mode == "attn_spatial"
+                self.hint_s3 = HintCrossAttnFiLM(128, dim=64, spatial_gate=sg)
+                self.hint_s4 = HintCrossAttnFiLM(256, dim=64, spatial_gate=sg)
+                self.hint_ad2 = GatedHintAdapter(64, spatial_gate=sg)
+                self.hint_ad1 = GatedHintAdapter(64, spatial_gate=sg)
+                self.hint_ad0 = GatedHintAdapter(32, spatial_gate=sg)
             elif self.hint_mode == "deep":
                 self.hint_s3, self.hint_s4, self.hint_b = proj(128), proj(256), proj(512)
             else:
@@ -214,7 +224,7 @@ class ResNet34UNet(nn.Module):
         x = ((L + 1) / 2).repeat(1, 3, 1, 1)
         x = (x - self.mean) / self.std
         s1 = self.stem(x)
-        if self.use_hints and self.hint_mode == "attn":
+        if self.use_hints and self.hint_mode in ("attn", "attn_spatial"):
             s2 = self.l1(self.pool(s1))
             s3_raw = self.l2(s2)
             s3, prop3, has_any = self.hint_s3(s3_raw, hint)

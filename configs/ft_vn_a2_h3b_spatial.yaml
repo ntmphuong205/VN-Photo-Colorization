@@ -1,0 +1,60 @@
+# Hint H3b – Spatially-Gated Cross-Attention + Unhinted Auto-Color Anchor (nâng cấp H3 từ 0017).
+# Khắc phục đúng 1 nhược điểm soi thấy ở H3 (vùng chưa chấm như da mặt / cờ đỏ bị hơi nhạt khi chỉ chấm 1–3 điểm xanh):
+#   1. hints: "attn_spatial" -> cổng không gian `gate = has_any * prop_conf` ở cả FiLM (/8, /16) lẫn decoder adapters (/4, /2, /1).
+#   2. anchor_unhinted_w: 120.0 -> vùng KHÔNG chấm (`far_mask`) bám chặt màu tự động rực của `v3oliu2x_ema` (base_ab),
+#      còn vùng ĐƯỢC chấm (`near_mask`) học bám sát màu GT gợi ý → sắc biên vật thể, không nhạt mặt/cờ!
+#   3. sparse_p: 0.5 -> 50% batch chỉ có 1–3 điểm gợi ý (khớp sát hành vi người dùng thật).
+name: ft_vn_a2_h3b_spatial
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt, splits/vn_train_bodoi_oliu.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  val_keep_aspect: true
+  val_short: 286
+  hints:
+    p0: 0.0
+    p: 0.2
+    k_max: 16
+    mode: chroma
+    sparse_p: 0.5
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  hints: attn_spatial
+loss:
+  gan_mode: vanilla
+  lambda_gan: 0.0
+  lambda_l1: 100.0
+  hint_region_w: 3.0
+  anchor_unhinted_w: 120.0
+  lambda_perc: 30.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.0003
+  head_lr_mult: 1.0
+  freeze_base: true
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

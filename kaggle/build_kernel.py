@@ -288,6 +288,25 @@ KERNELS = {
                      {"hints": k, "mode": "green", "sets": ["vn_test_bodoi_oliu", "vn_test_quan_phuc_clean", "vn_test_trang_phuc"]}
                      for k in (1, 3)]},
     },
+    # Bước 3b cải tiến (07/12): Hint H3b – Spatially-gated Cross-Attention + unhinted anchor (sửa nhạt da mặt/cờ đỏ ở H3)
+    "hint_r3b": {
+        "title": "vnc-hint-r3b",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-v3-clean"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "v3oliu2x_f1",
+                 "__INIT_FILES__": ["G_ema.pt", "G_final.pt"],
+                 "__VARIANTS__": [{"tag": "h3b", "config": "configs/ft_vn_a2_h3b_spatial.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v3oliu2x_ema", "run": "v3oliu2x_f1", "file": "G_ema.pt"}],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": [
+                     {"hints": k, "mode": "uniform", "sets": ["vn_test_clean", "vn_test_bodoi_oliu", "vicow_video2"]}
+                     for k in (1, 3, 10)] + [
+                     {"hints": k, "mode": "green", "sets": ["vn_test_bodoi_oliu", "vn_test_quan_phuc_clean", "vn_test_trang_phuc"]}
+                     for k in (1, 3)]},
+    },
     # Bước 4 cải tiến (06/12): DDColor-VN (fine-tune ddcolor_paper_tiny trên cùng tập sạch để so công bằng)
     "ddcolor_vn": {
         "title": "vnc-ddcolor-vn",
