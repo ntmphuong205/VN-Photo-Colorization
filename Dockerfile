@@ -18,8 +18,8 @@ COPY requirements-demo.txt .
 RUN pip install --no-cache-dir -r requirements-demo.txt
 
 COPY src/ ./src/
-COPY app.py ./app.py
+COPY app.py app_slider.py ./
 COPY checkpoints/ ./checkpoints/
 
 EXPOSE 7860
-CMD ["python", "app.py", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["python", "app_slider.py", "--host", "0.0.0.0", "--port", "7860"]

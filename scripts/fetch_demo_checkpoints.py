@@ -1,12 +1,13 @@
-"""Tải đúng 2 checkpoint nhẹ (~135 MB) từ Kaggle output vào `checkpoints/` để chạy Demo Gradio / Docker.
+"""Tải đúng 2 checkpoint triển khai (~140 MB) từ Kaggle output vào `checkpoints/` để chạy Demo Gradio / Docker.
 
     KAGGLE_CONFIG_DIR=~/.kaggle-team KAGGLE_API_TOKEN="$(cat ~/.kaggle-team/access_token)" \
-        python scripts/fetch_demo_checkpoints.py [--hint-kernel nguynthkimchi/vnc-hint-r3]
+        python scripts/fetch_demo_checkpoints.py [--hint-kernel nguynthkimchi/vnc-v4-h3b]
 """
 from __future__ import annotations
 
 import argparse
 import os
+import socket
 import sys
 import urllib.request
 from pathlib import Path
@@ -43,12 +44,25 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("checkpoints"))
     ap.add_argument("--restorer-kernel", default="nguynthkimchi/vnc-stage-r-2x2")
     ap.add_argument("--restorer-file", default="runs/stage_r_nafnet/R_best.pt")
-    ap.add_argument("--hint-kernel", default="nguynthkimchi/vnc-hint-r3")
-    ap.add_argument("--hint-file", default="runs/h3attn_f1/G_ema.pt")
+    ap.add_argument("--hint-kernel", default="nguynthkimchi/vnc-v4-h3b")
+    ap.add_argument("--hint-file", default="runs/v4h3b_f1/G_ema.pt")
     a = ap.parse_args()
+
+    # Ưu tiên IPv4 để tránh lỗi treo SSL handshake trên một số mạng VN
+    _orig_gai = socket.getaddrinfo
+    def _ipv4_gai(*args, **kwargs):
+        res = _orig_gai(*args, **kwargs)
+        v4 = [r for r in res if r[0] == socket.AF_INET]
+        return v4 or res
+    socket.getaddrinfo = _ipv4_gai
 
     # Tránh thư mục ./kaggle trong repo che gói pip `kaggle`
     sys.path = [p for p in sys.path if p not in ("", str(Path.cwd()))]
+    try:
+        import urllib3.util.connection as uconn
+        uconn.allowed_gai_family = lambda: socket.AF_INET
+    except Exception:
+        pass
     from kaggle.api.kaggle_api_extended import KaggleApi
 
     if not os.environ.get("KAGGLE_API_TOKEN"):
@@ -70,7 +84,7 @@ def main():
         else:
             h_name = "G_h3_ema.pt"
         download_from_kernel(kc, h_user, h_slug, a.hint_file, a.out / h_name)
-    print("Hoàn tất! Chạy demo bằng: python app.py")
+    print("Hoàn tất! Chạy demo bằng: .venv/bin/python app_slider.py (hoặc app.py)")
 
 
 if __name__ == "__main__":

@@ -61,14 +61,19 @@ src/vnc/            thư viện chính
   prep.py             tiền xử lý ảnh, chia tập theo group
   abbins.py           lượng tử hoá màu ab (head phân loại màu)
   metrics.py          PSNR/SSIM, LPIPS, FID/KID, colorfulness, hue_acc, green_acc
-  predictors.py       bọc model để chấm điểm: ảnh xám, DDColor, pix2pix
-  models/             pix2pix gốc (vendored, giữ LICENSE) + bản cải tiến (improved.py)
+  predictors.py       bọc model để chấm điểm: ảnh xám, DDColor, pix2pix, restorer, two_stage
+  pipeline.py         pipeline suy luận 2 stage + gợi ý màu + archival tone align + Flip-TTA cho demo
+  models/             pix2pix gốc (vendored, giữ LICENSE) + improved.py (v4 CLIP, H3b) + restorer.py (NAFNet)
 scripts/            chạy được độc lập (local hoặc trong Kaggle)
   prepare_coco.py / prepare_vicow.py / prepare_vn.py   tiền xử lý từng nguồn dữ liệu
   make_degraded_testset.py                             tạo tập test xuống cấp cố định
-  train_pix2pix.py                                     train / fine-tune (đọc config YAML)
+  train_pix2pix.py / train_restorer.py / train_ddcolor_vn.py   train các stage
   run_benchmark.py                                     chấm điểm model × tập test → results.json
-configs/            1 file YAML = 1 thí nghiệm (a0…a4, ft_vn_*)
+  fetch_demo_checkpoints.py                            tải 2 checkpoint triển khai (~140 MB) từ Kaggle
+app_slider.py       Demo web Gradio (tiếng Anh, có thanh kéo so sánh trước/sau — khuyến nghị)
+app.py              Demo web Gradio (bản tiếng Việt, hiển thị song song)
+Dockerfile          đóng gói demo Gradio chạy bằng Docker
+configs/            1 file YAML = 1 thí nghiệm (a0…a4, ft_vn_*, stage_r_*)
 kaggle/             đóng gói code thành Kaggle notebook
   build_kernel.py     danh sách notebook + cách đóng gói
   kernels/            thân từng notebook
@@ -112,6 +117,42 @@ uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python torch torchvision kornia numpy pillow opencv-python-headless \
     scikit-image lpips torchmetrics torch-fidelity pyyaml tqdm pytest kaggle
 .venv/bin/python -m pytest -q          # phải pass hết
+```
+
+### Chạy Demo web tương tác (Gradio / Docker)
+
+Demo hỗ trợ đầy đủ **Stage R** (phục hồi xước/bụi/phai) → **Stage C** (`A2-VN v4 CLIP + Hint H3b`), chống nổ màu cho ảnh phim tương phản gắt (`archival_tone_align`), lọc đều màu (`Flip-TTA`), và click trực tiếp lên ảnh để chấm gợi ý màu.
+
+Có 2 giao diện dùng chung backend:
+- **`app_slider.py`** *(khuyến nghị)*: giao diện tiếng Anh **VietColor** có **thanh kéo so sánh Trước/Sau** chồng trực tiếp lên nhau (kéo bằng chuột, cảm ứng hoặc phím mũi tên).
+- **`app.py`**: giao diện tiếng Việt hiển thị ảnh song song.
+
+**Bước 1 – Cài thêm gói demo** *(chỉ làm 1 lần)*:
+```bash
+uv pip install --python .venv/bin/python -r requirements-demo.txt
+```
+
+**Bước 2 – Tải 2 checkpoint triển khai (~140 MB)** vào thư mục `checkpoints/` (`R_best.pt` và `G_v4_h3b_ema.pt`, cần token team ở `~/.kaggle-team/access_token`):
+```bash
+.venv/bin/python scripts/fetch_demo_checkpoints.py
+# (Nếu cài `kaggle` bằng `uv tool install kaggle` thay vì trong `.venv`, thay bằng:
+#  ~/.local/share/uv/tools/kaggle/bin/python scripts/fetch_demo_checkpoints.py)
+```
+
+**Bước 3 – Khởi chạy giao diện web**:
+```bash
+.venv/bin/python app_slider.py          # mở http://127.0.0.1:7860 (giao diện thanh kéo Trước/Sau)
+# hoặc bản tiếng Việt:
+.venv/bin/python app.py
+```
+- Lần chạy đầu tiên với `G_v4_h3b_ema.pt` sẽ tự tải và cache encoder CLIP ViT-B/16 (~343 MB) từ HuggingFace; các lần sau chạy tức thì (~0,3–0,5 giây/ảnh trên Apple MPS / GPU).
+- Tuỳ chọn dòng lệnh: `--share` (tạo link công khai tạm cho nhóm xem), `--port 7860`, `--device cpu|mps|cuda`, `--colorizer checkpoints/<file>.pt`, `--restorer checkpoints/R_best.pt`.
+
+**Hoặc chạy bằng Docker** (sau bước 2, khi đã có 2 file `.pt` trong `checkpoints/`):
+```bash
+docker build -t vnc-demo .
+docker run --rm -p 7860:7860 vnc-demo
+# Muốn chạy bản tiếng Việt: docker run --rm -p 7860:7860 vnc-demo python app.py --host 0.0.0.0 --port 7860
 ```
 
 Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
