@@ -73,26 +73,34 @@ c_deg_v1 = ckpt("v3oliu2x_deg_f1", ["G_ema.pt", "G_final.pt"])
 assert init_a2 and c_clean and r_v1 and c_deg_v1, \
     f"Thiếu checkpoint: a2={init_a2} c_clean={c_clean} r_v1={r_v1} c_deg_v1={c_deg_v1}"
 
-# 1. Train Stage R v2
+# 1. Tập test print_v2 TRƯỚC khi train (rẻ, phát hiện lỗi sớm). Root riêng,
+#    KHÔNG kế thừa degraded/ v1 và manifest *_degraded.json — chúng là symlink
+#    vào /kaggle/input (chỉ-đọc) nên ghi đè sẽ nổ "Read-only file system".
+DATA_P.mkdir(parents=True, exist_ok=True)
+for p in DATA.iterdir():
+    if p.name not in ("degraded", "splits"):
+        os.symlink(p, DATA_P / p.name)
+(DATA_P / "splits").mkdir()
+for f in (DATA / "splits").iterdir():
+    if not f.name.endswith("_degraded.json"):
+        os.symlink(f, DATA_P / "splits" / f.name)
+run([sys.executable, CODE / "scripts/make_degraded_testset.py", "--kinds", "print_v2",
+     "--root", DATA, "--list", DATA / "splits/coco_test.txt", DATA / "splits/vn_test_clean.txt",
+     "--out", DATA_P])
+
+# 2. Train Stage R v2
 r_out = OUT / "runs" / "stage_r_nafnet_v2"
 run([sys.executable, CODE / "scripts/train_restorer.py",
      "--config", CODE / "configs/stage_r_nafnet_v2.yaml",
      "--out", r_out, "--data-root", DATA, "--fold", FOLD, "--time-budget-h", "3.0"])
 r_v2 = str(r_out / ("R_best.pt" if (r_out / "R_best.pt").exists() else "R_ema.pt"))
 
-# 2. Train Stage C deg-aware v2
+# 3. Train Stage C deg-aware v2
 c_out = OUT / "runs" / "v3oliu2x_deg_v2_f1"
 run([sys.executable, CODE / "scripts/train_pix2pix.py",
      "--config", CODE / "configs/ft_vn_a2_v3_oliu2x_deg_v2.yaml",
      "--out", c_out, "--data-root", DATA, "--fold", FOLD, "--init", init_a2, "--time-budget-h", "1.5"])
 c_deg_v2 = str(c_out / ("G_ema.pt" if (c_out / "G_ema.pt").exists() else "G_final.pt"))
-
-# 3. Tập test print_v2 (root riêng: symlink dữ liệu sạch + degraded mới)
-merge_into(DATA_P, DATA)
-(DATA_P / "splits").mkdir(parents=True, exist_ok=True)
-run([sys.executable, CODE / "scripts/make_degraded_testset.py", "--kinds", "print_v2",
-     "--root", DATA, "--list", DATA / "splits/coco_test.txt", DATA / "splits/vn_test_clean.txt",
-     "--out", DATA_P])
 
 # 4. Benchmark
 run([sys.executable, "-m", "pip", "install", "-q", "lpips", "torch-fidelity", "torchmetrics"])

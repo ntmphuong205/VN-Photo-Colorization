@@ -369,7 +369,7 @@ def main():
 
     r_ckpt = a.restorer or (Path(os.environ["VNC_RESTORER"]) if os.environ.get("VNC_RESTORER") else None)
     if r_ckpt is None:
-        r_ckpt = find_default_checkpoint(["checkpoints/R_best.pt", "checkpoints/R_ema.pt"])
+        r_ckpt = find_default_checkpoint(["checkpoints/stage_r_nafnet_v2.pt", "checkpoints/R_best.pt", "checkpoints/R_ema.pt"])
 
     pipe = HistoricalPhotoPipeline(c_ckpt, r_ckpt, device=a.device, short=a.short)
     print(f"Loaded colorizer={c_ckpt} (hints={pipe.supports_hints}), restorer={r_ckpt}, device={pipe.device}")
