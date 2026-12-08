@@ -269,6 +269,15 @@ KERNELS = {
         "internet": True,
         "body": "kaggle/kernels/stage_r_2x2.py",
     },
+    # Cải tiến (07/12): degradation v2 – vân giấy + halftone + watermark (từ quan sát demo ảnh thật)
+    "stage_r_v2": {
+        "title": "vnc-stage-r-v2",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-a12-pix2pix",
+                    "{user}/vnc-v3-clean", "{user}/vnc-stage-r-2x2"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/stage_r_v2.py",
+    },
     # Bước 3 cải tiến (06/12): Hint H3 – Zero-interference Semantic Cross-Attention + Null token + FiLM trên nền v3oliu2x_f1_ema
     "hint_r3": {
         "title": "vnc-hint-r3",

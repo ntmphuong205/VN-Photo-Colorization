@@ -31,7 +31,7 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from vnc.datasets import ColorizationDataset, read_list  # noqa: E402
-from vnc.degrade import Degrader, make_test_degrader, seed_for  # noqa: E402
+from vnc.degrade import KINDS, Degrader, make_test_degrader, seed_for  # noqa: E402
 from vnc.models.improved import PerceptualLoss  # noqa: E402
 from vnc.models.restorer import MultiScaleSobelLoss, build_restorer, charbonnier_loss  # noqa: E402
 
@@ -175,7 +175,8 @@ def main():
 
     ds = ColorizationDataset(
         root, train_files, size=d["size"], load_size=d.get("load_size", d["size"]),
-        train=True, degrade_p=d.get("degrade_p", 0.9), degrader=Degrader(),
+        train=True, degrade_p=d.get("degrade_p", 0.9),
+        degrader=Degrader(kinds=KINDS[d.get("degrade_kinds", "v1")]),
         seed=cfg["seed"], aug=d.get("aug"),
     )
     g = torch.Generator().manual_seed(cfg["seed"])

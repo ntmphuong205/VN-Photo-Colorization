@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from vnc import SEED  # noqa: E402
 from vnc.color import rgb_to_gray_L  # noqa: E402
 from vnc.datasets import read_list  # noqa: E402
-from vnc.degrade import seed_for, make_test_degrader  # noqa: E402
+from vnc.degrade import seed_for, make_print_degrader, make_test_degrader  # noqa: E402
 
 
 def main():
@@ -32,9 +32,11 @@ def main():
     ap.add_argument("--list", required=True, type=Path, nargs="+")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--kinds", choices=["test", "print_v2"], default="test",
+                    help="test: kiểu train v1 + holdout; print_v2: ảnh chụp lại bản in (vân giấy/halftone/watermark)")
     a = ap.parse_args()
 
-    deg = make_test_degrader()
+    deg = make_test_degrader() if a.kinds == "test" else make_print_degrader()
     for lst in a.list:
         manifest = {}
         files = read_list(lst)

@@ -44,6 +44,7 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from vnc.color import AB_SCALE, L_SCALE, lab_norm_to_rgb_torch  # noqa: E402
 from vnc.datasets import ColorizationDataset, MixSampler, read_list  # noqa: E402
+from vnc.degrade import KINDS, Degrader  # noqa: E402
 from vnc.metrics import colorfulness, hue_metrics  # noqa: E402
 from vnc.models.pix2pix import (build_discriminator, build_generator, gan_loss,  # noqa: E402
                                 linear_lambda, set_requires_grad)
@@ -229,6 +230,7 @@ def main():
     if a.limit_train:
         train_files = train_files[: a.limit_train]
     ds_kw = dict(size=d["size"], train=True, degrade_p=d.get("degrade_p", 0.0), load_size=d.get("load_size"),
+                 degrader=Degrader(kinds=KINDS[d.get("degrade_kinds", "v1")]),
                  hints=d.get("hints"), aug=d.get("aug"))  # gợi ý màu (0014) + augmentation nhẹ
     ds = ColorizationDataset(root, train_files, **ds_kw)
     vds = ColorizationDataset(root, val_files, size=d["size"], train=False,
