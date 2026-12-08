@@ -55,7 +55,29 @@ Quá trình train ổn định mẫu mực: loss D giữ đều `0,467–0,533` 
 - **Độ trễ rất nhẹ**: chỉ tăng `+3,9 ms/ảnh` trên COCO T4 (`27,1 → 31,0 ms/ảnh`), vẫn **nhanh hơn 4,5×** so với DDColor @ 512 (`139,7 ms/ảnh`).
 - **Điểm nhỏ còn lại ở `k = 0`**: `tv1_3203` (hầm địa đạo không quân hiệu) mới chuyển từ xanh jean sang xám-ô-liu trung tính và `tv1_2970` còn chút đốm xanh nhỏ ở đám đông — cả hai sẽ được xử lý triệt để ngay khi gắn **Hint H3b** lên trên `v4_clip`.
 
-## 4. Quyết định & bước chốt cuối
+## 4. Bản chốt hợp nhất `v4 + Hint H3b` (`nguynthkimchi/vnc-v4-h3b` v1, 1,74 giờ GPU)
 
-- **Chốt `v4clip_f1_ema` làm mô hình Stage C tự động tốt nhất của đồ án** — lần đầu tiên vượt mục tiêu **`mask_green_acc ≥ 0,60`** (`0,602` EMA / `0,618` final, gấp **6,8×–7,6×** DDColor/DDColor-VN) hoàn toàn tự động mà vẫn giữ COCO FID (`11,14`, tốt hơn DDColor-VN 512 `11,26`), cải thiện đồng thời cả COCO LPIPS, ViCoW LPIPS và toàn bộ 7/7 nhóm ảnh VN!
-- **Bước chốt ngay lập tức**: đẩy kernel đơn lẻ **`nguynthkimchi/vnc-v4-h3b`** (~1,5 giờ GPU) gắn **Hint H3b (`attn_spatial` + `anchor_unhinted_w: 120.0`)** lên trên `v4clip_f1_ema` để cho ra checkpoint cuối cùng duy nhất `G_v4_h3b_ema.pt` triển khai vào Demo Gradio & Docker.
+Gắn trực tiếp lớp gợi ý cổng không gian **H3b (`attn_spatial` + `anchor_unhinted_w = 120,0`, `1,58M` tham số)** lên trên nền `v4clip_f1_ema` đóng băng 100% (`configs/ft_vn_a2_v4_h3b.yaml`, train 0,66 giờ GPU, checkpoint triển khai `checkpoints/G_v4_h3b_ema.pt` chỉ **109,0 MB**).
+
+### Đối chiếu toàn hệ thống (`v3+H3b` vs **`v4+H3b`**, `outputs/v4_h3b/bench/results.json`)
+
+| Chế độ & tập test | Metric | `v3+H3b` (0017) | `v4_clip` (`k=0`) | **`v4+H3b_ema` (CHỐT)** | Ghi chú |
+|---|---|---:|---:|---:|---|
+| **`k = 0` (tự động)** COCO `LPIPS` / `FID` | LPIPS / FID | 0,169 / 10,75 | 0,163 / 11,14 | **0,163 / 11,14** | Giữ **100%** `v4_clip` (`0,000` sai lệch) |
+| **`k = 0`** `bodoi_oliu` `mask_green` / `m_de` | m_grn / m_de | 0,419 / 17,61 | 0,602 / 13,68 | **0,602 / 13,68** | Vượt `≥ 0,60` hoàn toàn tự động |
+| **`1g` `bodoi_oliu`** *(1 chấm xanh)* | `mask_green` *(CI 95%)* | 0,528 `[0,449–0,613]` | 0,602 | **0,681** `[0,610–0,755]` | **+0,153** so với `v3+H3b` nhờ đặc trưng CLIP! |
+| **`1g` `bodoi_oliu`** | `LPIPS` ↓ / `CF` / `hue` ↑ | 0,177 / 30,3 / 0,455 | 0,180 / 48,6 / 0,510 | **0,173 / 34,8 / 0,486** | Thắng cả `k=0` lẫn `v3+H3b`, `m_de 10,58` |
+| **`3g` `bodoi_oliu`** *(3 chấm xanh)* | `mask_green` *(CI 95%)* | 0,706 `[0,622–0,785]` | 0,602 | **0,790** `[0,730–0,848]` | **Gần 80%!** Vượt cả H3 không anchor (`0,740`) |
+| **`3g` `bodoi_oliu`** | `LPIPS` ↓ / `CF` / `m_de` ↓ | 0,191 / 22,6 / 8,92 | 0,180 / 48,6 / 13,68 | **0,183 / 26,3 / 8,74** | `mask_hue 0,570`, da mặt/nền ấm tự nhiên |
+| **`1g` `qp_clean`** | `LPIPS` ↓ / `hue` ↑ / `grn` ↑ | 0,178 / 0,457 / 0,542 | 0,185 / 0,470 / 0,433 | **0,175 / 0,472 / 0,590** | Thắng mọi đối thủ ở 1 chấm |
+| **`1u` `vn_test_clean`** *(1 chấm bất kỳ)* | `LPIPS` ↓ / `CF` / `m_grn` | 0,167 / 31,7 / 0,460 | 0,179 / 46,1 / 0,602 | **0,163 / 34,6 / 0,607** | Không phá quân phục chưa chấm! |
+| **`10u` `vn_test_clean`** | `LPIPS` ↓ / `hue` ↑ | 0,159 / 0,615 | 0,179 / 0,573 | **0,155 / 0,625** | Kỷ lục mới trên tập VN sạch |
+| **`10u` `vicow_video2`** | `LPIPS` ↓ / `hue` ↑ / `grn` ↑ | 0,077 / 0,790 / 0,841 | 0,163 / 0,281 / 0,352 | **0,077 / 0,784 / 0,827** | Giữ nguyên đỉnh chất lượng trên phim |
+
+- **Soi ảnh (`outputs/v4_h3b/compare_v4_h3b_bodoi_oliu.jpg`)**: đặc trưng giàu ngữ nghĩa CLIP ở tầng `/16` giúp Cross-Attention của H3b nhận biên vật thể sắc hơn hẳn `v3+H3b` — chỉ **1 chấm xanh** xóa sạch đốm cầu vồng `tv1_2970`, giữ nguyên bục gỗ/cờ đỏ/màn hình xanh ở `tv1_3174`, giữ cúc vàng và da mặt ấm rực ở `tv1_3196`, và 3 chấm đưa `tv1_3203` (địa đạo) lên đúng xanh bộ đội tự nhiên.
+
+## 5. Kết luận chốt cho toàn bộ đồ án
+
+Hệ thống triển khai cuối cùng gồm đúng **2 checkpoint gọn (~140 MB tổng)**:
+1. **Stage R**: `checkpoints/R_best.pt` (`NAFNetRestorer`, 7,75M, `31,1 MB` — phục hồi xước/bụi/nhiễu/phai, COCO degraded FID `39,32`, [0016](0016-stage-r-va-bang-2x2-truc-b.md)).
+2. **Stage C + Interactive Hint**: `checkpoints/G_v4_h3b_ema.pt` (`A2-VN v4 CLIP + SelfAttn + Hint H3b`, 27,2M tham số train, `109,0 MB` — tự động đạt `mask_green 0,602`, 1 chấm đạt `0,681`, 3 chấm đạt **`0,790`**, kèm `archival_tone_align` + `Flip-TTA` cho ảnh phim lịch sử tương phản gắt trong Demo Gradio `app.py` & `Dockerfile`).
