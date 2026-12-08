@@ -22,6 +22,7 @@ from .predictors import Pix2PixPredictor, RestorerPredictor, compose
 VN_COLOR_PRESETS: dict[str, str] = {
     "Quân phục bộ đội (ô-liu)": "#4D5F3C",
     "Quân phục K08 (rêu đậm)": "#34473A",
+    "Áo kaki / Nâu đất xưa": "#7A6A52",
     "Cờ đỏ / Tiết quân hàm": "#C8232C",
     "Sao vàng / Phù hiệu": "#E2B93B",
     "Da người tự nhiên": "#D6A184",
@@ -29,6 +30,22 @@ VN_COLOR_PRESETS: dict[str, str] = {
     "Cây cỏ / Rừng núi": "#4E7438",
     "Bầu trời": "#78A7D4",
 }
+
+
+def archival_tone_align(L01: np.ndarray, trigger_std: float = 0.25, target_std: float = 0.215) -> np.ndarray:
+    """Đưa phân bố kênh sáng L của ảnh phim đen trắng tương phản gắt (std > 0,25, cháy sáng/bết đen)
+    về đúng miền tương phản lúc train Stage C (~0,215) để chống nổ màu neon (xanh cyan/vàng chói).
+
+    - Ảnh hiện đại bình thường (std <= 0,25): giữ nguyên 100% (no-op).
+    - CHỈ dùng làm đầu vào cho Stage C đoán màu `ab`; ảnh đầu ra vẫn ghép với `L` gốc sắc nét!
+    """
+    sd = float(L01.std())
+    if sd <= trigger_std:
+        return L01
+    mu = float(L01.mean())
+    alpha = target_std / sd
+    target_mu = float(np.clip(mu, 0.42, 0.56))
+    return np.clip((L01 - mu) * alpha + target_mu, 0.05, 0.95).astype(np.float32)
 
 
 def pick_device(name: str = "auto") -> torch.device:
@@ -111,6 +128,8 @@ class HistoricalPhotoPipeline:
         use_restore: bool = True,
         hints: list[dict] | None = None,
         short: int | None = None,
+        archival_align: bool = True,
+        use_tta: bool = True,
     ) -> dict:
         """Nhận ảnh RGB/xám uint8 (H×W×3 hoặc H×W) → phục hồi kênh L (nếu bật) + tô màu (có/không gợi ý)."""
         t0 = time.perf_counter()
@@ -150,7 +169,24 @@ class HistoricalPhotoPipeline:
                 s_px = float(pt.get("size", 7))
                 pts.append((float(pt["y"]) / h, float(pt["x"]) / w, s_px / ref_short, a, b))
 
-        colorized = self.colorizer.predict(L_work, hints=pts if pts else None)
+        L_color_in = archival_tone_align(L_work) if archival_align else L_work
+        used_archival_align = L_color_in is not L_work
+
+        def _pred_ab(L_in: np.ndarray, h_pts) -> np.ndarray:
+            out_rgb = self.colorizer.predict(L_in, hints=h_pts if h_pts else None)
+            return skcolor.rgb2lab(out_rgb)[..., 1:3].astype(np.float32)
+
+        if use_tta:
+            ab1 = _pred_ab(L_color_in, pts)
+            pts_flip = [(y, 1.0 - x, s, a, b) for (y, x, s, a, b) in pts] if pts else None
+            ab2 = _pred_ab(np.ascontiguousarray(L_color_in[:, ::-1]), pts_flip)[:, ::-1, :]
+            ab_final = 0.5 * (ab1 + ab2)
+            colorized = compose(L_work, ab_final)
+        elif used_archival_align:
+            colorized = compose(L_work, _pred_ab(L_color_in, pts))
+        else:
+            colorized = self.colorizer.predict(L_work, hints=pts if pts else None)
+
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "gray_in": gray_in,
@@ -159,5 +195,6 @@ class HistoricalPhotoPipeline:
             "hint_overlay": draw_hint_markers(restored_gray if used_restore else gray_in, hints or []),
             "elapsed_ms": round(elapsed_ms, 1),
             "used_restore": used_restore,
+            "used_archival_align": used_archival_align,
             "n_hints": len(pts),
         }

@@ -21,7 +21,7 @@ README này là **hướng dẫn cho thành viên mới**. Đọc theo thứ t�
   - **Ảnh màu VN nhóm thu thập** – 2.775 ảnh hợp lệ (cập nhật 04/12), 7 nhóm nội dung (950 ảnh quân phục đã gán nhãn đầy đủ 8 loại, áo dài, đồ vật xưa…).
 - Cuối dự án có **user study** trên ảnh lịch sử thật.
 
-## 2. Đã làm được gì (cập nhật 07/12)
+## 2. Đã làm được gì (cập nhật 08/12)
 
 Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng nhiễu giữa các seed. Chi tiết số liệu trong `specs/decisions/`.
 
@@ -41,8 +41,9 @@ Nguyên tắc: **mỗi bước chỉ đổi một thứ** và so với ngưỡng
 | Làm sạch & gán nhãn quân phục v2 | Cập nhật `vnc-prepare-vn` v2 (04/12), sửa `press` cho `unknown-web`, soi mắt gán nhãn 100% ảnh `quan_phuc` | Xong 533 ảnh cũ (`quan_phuc_labels.csv`) + 950 ảnh v2 (`quan_phuc_labels_v2.csv`); lọc ra **235 `bodoi_oliu`** (187 train / 13 val / 35 test; 226 sạch) và tách sạch 118 ảnh `khong_phai`. | 0015 |
 | **A2-VN v3 (`v3oliu2x`)** | Dữ liệu sạch + lặp ×2 `bodoi_oliu` sạch + EMA + aug nhẹ + mặt nạ đo 35 ảnh quân phục | **`mask_green_acc` quân phục 0,115 → 0,419 (EMA) / 0,471 (final)** (~4× v2, CI 95% không chồng lấp), **COCO FID 10,75**, hết sụp GAN. | 0015 |
 | **Stage R + Bảng 2×2** | NAFNet 7,75M phục hồi L (không GAN, 10% ảnh sạch) + `C_deg` (`degrade_p=0.5`) | **COCO degraded FID 50,49 → 39,32**, LPIPS `0,468 → 0,367`, ViCoW `0,495 → 0,316`; ảnh sạch hầu như không tụt (`R+C_clean` FID `11,02`, `mask_green` `0,419`). | 0016 |
-| **Hint H3 (`h3attn`)** | Zero-interference Cross-Attention + Null token + FiLM trên `v3oliu2x_ema` (1,58M tham số train) | **0 gợi ý giữ nguyên 100% (`FID 10,75`)**; **3 chấm xanh → `bodoi_oliu` `mask_green` `0,419 → 0,740`** (`mask_de_ab` `17,6 → 8,55`); phim 10 chấm LPIPS `0,078`. | 0017 |
+| **Hint H3 / H3b (`attn_spatial`)** | Zero-interference Cross-Attention + Null token + FiLM + cổng không gian & anchor vùng chưa chấm (1,58M tham số train) | **0 gợi ý giữ 100% (`FID 10,75`)**; **H3b** sửa dứt điểm lỗi nhợt da mặt/nền của H3 (`1g` CF `20,2 → 30,3`, `LPIPS 0,177`), giữ `3g` `mask_green 0,706`, phim `10u` LPIPS `0,077` / `hue 0,790`. | 0017 |
 | **DDColor-VN** | Fine-tune `ddcolor_paper_tiny` (55M) trên cùng tập sạch `v3oliu2x` (2 pha, 4 epoch) | Khử ảo giác xanh/hồng (COCO FID `9,87`, ViCoW LPIPS `0,148`), nhưng tụt độ rực (`CF 26–29`, `mask_green 0,074–0,091`) do L1 lấn GAN. `v3oliu2x` (24,5M) nhanh hơn 6× (`23,3 ms`), đúng quân phục gấp 4,6× và có Stage R + Hint H3. | 0018 |
+| **A2-VN v4 (`v4_clip`)** | + **Frozen VLM CLIP ViT-B/16** (`CLS` + `14×14` zero-init FiLM `/16, /32`) + **Self-Attention `/8`** + aug tương phản phim cũ (`25,6M` train, `31 ms/ảnh`) | **Đột phá chế độ tự động (`k=0`)**: **`bodoi_oliu mask_green` 0,419 → 0,602 (EMA) / 0,618 (final)** (vượt ngưỡng `≥ 0,60` không cần gợi ý, gấp ~7× DDColor-VN), thắng 7/7 nhóm VN (`vn_test_clean hue 0,581`), ViCoW LPIPS `0,162` (`ΔCF 8,9`), xóa sạch lem vai xanh/tím → **chốt làm Stage C chính**. | 0019 |
 
 **Bài học về metric** (quan trọng khi đọc kết quả):
 - LPIPS và L1 **ưu tiên màu nhạt, "an toàn"**: ảnh xám vẫn được điểm khá → không chọn model chỉ bằng LPIPS.
@@ -158,5 +159,6 @@ Dữ liệu mẫu nhỏ để viết/debug code (không cần GPU):
 1. ~~**Stage R** (phục hồi kênh L) và **bảng 2×2**~~ **đã xong (07/12, decision 0016)**: COCO degraded FID `50,49 → 39,32`, ViCoW LPIPS `0,495 → 0,316`, xóa sạch xước/bụi/nhiễu.
 2. ~~**Hint H3** (Zero-interference + Semantic Cross-Attention trên nền `v3oliu2x`)~~ **đã xong (07/12, decision 0017)**: 0 gợi ý giữ 100% (`FID 10,75`), 3 chấm xanh đưa `mask_green_acc` lên `0,740`, phim 10 chấm LPIPS `0,078`.
 3. ~~**DDColor-VN**~~ **đã xong (07/12, decision 0018)**: đối chiếu công bằng cùng tập sạch (`vnc-ddcolor-vn`, 2,15 giờ GPU).
-4. **Demo Gradio & Docker** (`app.py`, `src/vnc/pipeline.py`, `scripts/fetch_demo_checkpoints.py`, `Dockerfile`): đã hoàn thiện và chạy thử cục bộ (Stage R + Stage C + click chấm gợi ý màu).
-5. Đẩy **H3b spatial gate** (`vnc-hint-r3b`, giữ rực vùng chưa chấm) + tuỳ chọn 4 fold LOFO, user study & VLM-judge.
+4. ~~**Hint H3b (`vnc-hint-r3b`)**~~ **đã xong (07/12, cập nhật 0017)**: sửa dứt điểm lỗi nhợt mặt/vùng chưa chấm của H3.
+5. ~~**A2-VN v4 (`vnc-v4-clip`)**~~ **đã xong (08/12, decision 0019)**: `mask_green` tự động đạt `0,602/0,618`, thắng 7/7 nhóm VN, ViCoW LPIPS `0,162`.
+6. **Bản chốt `vnc-v4-h3b`** (gắn Hint H3b lên `v4clip_f1_ema`) + Demo Gradio (`app.py`, có sẵn `archival_tone_align` chống nổ màu phim tương phản gắt + `Flip-TTA`, `Dockerfile`) + User Study.

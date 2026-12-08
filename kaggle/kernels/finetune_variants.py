@@ -83,6 +83,8 @@ init = ckpt(INIT_RUN, INIT_FILES)
 assert init, f"không thấy checkpoint của {INIT_RUN}"
 folds = json.loads((DATA / "splits/vicow_folds.json").read_text())
 print("Init:", init, flush=True)
+if any("clip_ctx" in (CODE / v["config"]).read_text() for v in VARIANTS):
+    run([sys.executable, "-m", "pip", "install", "-q", "timm"])
 
 t0 = time.time()
 jobs = [(v, k) for v in VARIANTS for k in FOLDS]

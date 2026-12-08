@@ -14,6 +14,78 @@ import torch.nn.functional as F
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
+CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
+CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
+
+_CLIP_CACHE: dict[tuple[str, str], nn.Module] = {}
+
+
+class _StubCLIPVision(nn.Module):
+    """Bộ trích đặc trưng giả nhẹ (0 tải mạng) dùng riêng cho unit test / smoke test offline."""
+
+    def __init__(self, dim: int = 768):
+        super().__init__()
+        g = torch.Generator().manual_seed(2026)
+        self.proj = nn.Conv2d(3, dim, kernel_size=16, stride=16, bias=False)
+        with torch.no_grad():
+            self.proj.weight.copy_(torch.randn(self.proj.weight.shape, generator=g) * 0.05)
+
+    def forward_features(self, x: torch.Tensor) -> torch.Tensor:
+        p = self.proj(x).flatten(2).transpose(1, 2)  # B × 196 × dim
+        cls = p.mean(dim=1, keepdim=True)
+        return torch.cat([cls, p], dim=1)            # B × 197 × dim
+
+
+def _get_frozen_clip(variant: str, device: torch.device) -> nn.Module:
+    """Nạp & cache encoder thị giác CLIP đóng băng (không lưu vào checkpoint G để giữ .pt ~105 MB)."""
+    key = (variant, str(device))
+    if key not in _CLIP_CACHE:
+        if variant == "stub":
+            net: nn.Module = _StubCLIPVision(768)
+        elif variant == "clip_b16":
+            import timm
+
+            net = timm.create_model("vit_base_patch16_clip_224.openai", pretrained=True, num_classes=0)
+        else:
+            raise ValueError(f"clip_ctx không hỗ trợ: {variant}")
+        net.eval()
+        for p in net.parameters():
+            p.requires_grad_(False)
+        _CLIP_CACHE[key] = net.to(device)
+    return _CLIP_CACHE[key]
+
+
+class CLIPContextFusion(nn.Module):
+    """Trộn ngữ cảnh toàn cục (CLS) + không gian (14×14 patch) của CLIP ViT-B/16 vào đặc trưng U-Net bằng FiLM.
+
+    Lớp cuối khởi tạo 0 tuyệt đối → ở bước 0 trả về `feat` nguyên bản (warm-start 100% từ v3oliu2x không sốc GAN).
+    """
+
+    def __init__(self, ch: int, ctx_dim: int = 768, mid: int = 128):
+        super().__init__()
+        self.global_film = nn.Sequential(
+            nn.Linear(ctx_dim, mid),
+            nn.SiLU(inplace=True),
+            nn.Linear(mid, ch * 2),
+        )
+        self.spatial_film = nn.Sequential(
+            nn.Conv2d(ctx_dim, mid, 1, bias=False),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(mid, mid, 3, padding=1, bias=False),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(mid, ch * 2, 1),
+        )
+        nn.init.zeros_(self.global_film[-1].weight)
+        nn.init.zeros_(self.global_film[-1].bias)
+        nn.init.zeros_(self.spatial_film[-1].weight)
+        nn.init.zeros_(self.spatial_film[-1].bias)
+
+    def forward(self, feat: torch.Tensor, cls_tok: torch.Tensor, patch_map: torch.Tensor) -> torch.Tensor:
+        gg, bg = self.global_film(cls_tok).chunk(2, dim=1)
+        gg, bg = gg[:, :, None, None], bg[:, :, None, None]
+        pm = F.interpolate(patch_map, size=feat.shape[-2:], mode="bilinear", align_corners=False)
+        gs, bs = self.spatial_film(pm).chunk(2, dim=1)
+        return feat * (1.0 + gg + gs) + (bg + bs)
 
 
 # ------------------------------------------------------------------ A5 ---
@@ -151,7 +223,7 @@ class ResNet34UNet(nn.Module):
     """
 
     def __init__(self, pretrained: bool = True, self_attention: bool = False, head: str = "reg",
-                 anneal_T: float = 0.38, hints: bool | str = False):
+                 anneal_T: float = 0.38, hints: bool | str = False, clip_ctx: bool | str = False):
         super().__init__()
         from torchvision.models import ResNet34_Weights, resnet34
 
@@ -202,6 +274,30 @@ class ResNet34UNet(nn.Module):
             self.register_buffer("bins", bin_centers())
         self.register_buffer("mean", torch.tensor(IMAGENET_MEAN).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor(IMAGENET_STD).view(1, 3, 1, 1))
+        self.clip_ctx = ("clip_b16" if clip_ctx is True else clip_ctx) if clip_ctx else False
+        if self.clip_ctx:
+            self.clip_fuse_s4 = CLIPContextFusion(256, ctx_dim=768, mid=128)
+            self.clip_fuse_b = CLIPContextFusion(512, ctx_dim=768, mid=128)
+            self.register_buffer("clip_mean", torch.tensor(CLIP_MEAN).view(1, 3, 1, 1))
+            self.register_buffer("clip_std", torch.tensor(CLIP_STD).view(1, 3, 1, 1))
+
+    @torch.no_grad()
+    def _extract_clip(self, L: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        vit = _get_frozen_clip(self.clip_ctx, L.device)
+        x01 = ((L + 1.0) * 0.5).clamp(0.0, 1.0).repeat(1, 3, 1, 1)
+        x224 = F.interpolate(x01, size=(224, 224), mode="bilinear", align_corners=False)
+        x_clip = (x224 - self.clip_mean) / self.clip_std
+        if L.device.type == "cuda":
+            with torch.amp.autocast("cuda", dtype=torch.float16):
+                toks = vit.forward_features(x_clip)
+        else:
+            toks = vit.forward_features(x_clip)
+        toks = toks.float()
+        cls_tok = F.normalize(toks[:, 0], dim=-1)
+        pt = F.normalize(toks[:, 1:], dim=-1)
+        gs = int(round(pt.shape[1] ** 0.5))
+        patch_map = pt.transpose(1, 2).reshape(L.shape[0], pt.shape[2], gs, gs)
+        return cls_tok.to(L.dtype), patch_map.to(L.dtype)
 
     def logits(self, L, hint=None):
         """Chỉ cho head="cls": B×Q×H/4×W/4."""
@@ -229,9 +325,14 @@ class ResNet34UNet(nn.Module):
             s3_raw = self.l2(s2)
             s3, prop3, has_any = self.hint_s3(s3_raw, hint)
             s4_raw = self.l3(s3)
+            if self.clip_ctx:
+                cls_tok, patch_map = self._extract_clip(L)
+                s4_raw = self.clip_fuse_s4(s4_raw, cls_tok, patch_map)
             s4, prop4, has_any4 = self.hint_s4(s4_raw, hint)
             has_any = torch.maximum(has_any, has_any4)
             b = self.l4(s4)
+            if self.clip_ctx:
+                b = self.clip_fuse_b(b, cls_tok, patch_map)
             prop_hi = 0.5 * (prop3 + F.interpolate(prop4, size=prop3.shape[-2:], mode="bilinear", align_corners=False))
             y = self.d4(b, s4)
             y = self.attn(self.d3(y, s3))
@@ -246,8 +347,13 @@ class ResNet34UNet(nn.Module):
             s3 = self.l2(s2)
             s3 = s3 + self.hint_s3(_pool_hint(hint, s3))
             s4 = self.l3(s3)
+            if self.clip_ctx:
+                cls_tok, patch_map = self._extract_clip(L)
+                s4 = self.clip_fuse_s4(s4, cls_tok, patch_map)
             s4 = s4 + self.hint_s4(_pool_hint(hint, s4))
             b = self.l4(s4)
+            if self.clip_ctx:
+                b = self.clip_fuse_b(b, cls_tok, patch_map)
             b = b + self.hint_b(_pool_hint(hint, b))
             return self._decode_feats(b, s4, s3, s2, s1, L, upto_d2)
         if self.use_hints:
@@ -258,7 +364,12 @@ class ResNet34UNet(nn.Module):
             s2 = s2 + self.hint_s2(h4)
         s3 = self.l2(s2)
         s4 = self.l3(s3)
+        if self.clip_ctx:
+            cls_tok, patch_map = self._extract_clip(L)
+            s4 = self.clip_fuse_s4(s4, cls_tok, patch_map)
         b = self.l4(s4)
+        if self.clip_ctx:
+            b = self.clip_fuse_b(b, cls_tok, patch_map)
         if not self.use_hints:
             return self._decode_feats(b, s4, s3, s2, s1, L, upto_d2)
         y = self.d4(b, s4)

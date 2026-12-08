@@ -63,7 +63,12 @@ def main():
     h_user, h_slug = a.hint_kernel.split("/", 1)
     with api.build_kaggle_client() as kc:
         download_from_kernel(kc, r_user, r_slug, a.restorer_file, a.out / "R_best.pt")
-        h_name = "G_h3b_ema.pt" if "h3b" in a.hint_file or "r3b" in h_slug else "G_h3_ema.pt"
+        if "v4" in a.hint_file or "v4" in h_slug:
+            h_name = "G_v4_h3b_ema.pt"
+        elif "h3b" in a.hint_file or "r3b" in h_slug:
+            h_name = "G_h3b_ema.pt"
+        else:
+            h_name = "G_h3_ema.pt"
         download_from_kernel(kc, h_user, h_slug, a.hint_file, a.out / h_name)
     print("Hoàn tất! Chạy demo bằng: python app.py")
 

@@ -315,6 +315,40 @@ KERNELS = {
         "internet": True,
         "body": "kaggle/kernels/finetune_ddcolor_vn.py",
     },
+    # Bước 5a (07/12): A2-VN v4 – VLM CLIP ViT-B/16 Semantic Context Fusion + Self-Attention trên nền v3oliu2x
+    "v4_clip": {
+        "title": "vnc-v4-clip",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-v3-clean"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "v3oliu2x_f1",
+                 "__INIT_FILES__": ["ckpt_last.pt", "G_ema.pt", "G_final.pt"],
+                 "__VARIANTS__": [{"tag": "v4clip", "config": "configs/ft_vn_a2_v4_clip.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v3oliu2x_ema", "run": "v3oliu2x_f1", "file": "G_ema.pt"}],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": []},
+    },
+    # Bước 5b (07/12): Hint H3b (attn_spatial + anchor) gắn trực tiếp trên nền v4_clip tốt nhất
+    "v4_h3b": {
+        "title": "vnc-v4-h3b",
+        "kernels": ["{user}/vnc-prepare-data", "{user}/vnc-prepare-vn", "{user}/vnc-v4-clip"],
+        "gpu": True,
+        "internet": True,
+        "body": "kaggle/kernels/finetune_variants.py",
+        "subs": {"__INIT_RUN__": "v4clip_f1",
+                 "__INIT_FILES__": ["G_ema.pt", "G_final.pt"],
+                 "__VARIANTS__": [{"tag": "v4h3b", "config": "configs/ft_vn_a2_v4_h3b.yaml"}],
+                 "__FOLDS__": [1],
+                 "__BASELINES__": [{"label": "v4clip_ema", "run": "v4clip_f1", "file": "G_ema.pt"}],
+                 "__BENCH_ARGS__": ["--resize", "keep", "--short", 286],
+                 "__HINT_BENCH__": [
+                     {"hints": k, "mode": "uniform", "sets": ["vn_test_clean", "vn_test_bodoi_oliu", "vicow_video2"]}
+                     for k in (1, 3, 10)] + [
+                     {"hints": k, "mode": "green", "sets": ["vn_test_bodoi_oliu", "vn_test_quan_phuc_clean", "vn_test_trang_phuc"]}
+                     for k in (1, 3)]},
+    },
     # A0: pix2pix gốc, 2 seed tuần tự + benchmark (specs/decisions/0004)
     "a0": {
         "title": "vnc-a0-pix2pix",

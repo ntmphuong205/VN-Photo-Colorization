@@ -377,10 +377,16 @@ def test_h3b_spatial_gate_and_sparse_sampling():
 def test_historical_photo_pipeline_and_presets(tmp_path):
     from vnc.models.pix2pix import build_generator
     from vnc.models.restorer import NAFNetRestorer
-    from vnc.pipeline import HistoricalPhotoPipeline, VN_COLOR_PRESETS, hex_to_ab_norm
+    from vnc.pipeline import HistoricalPhotoPipeline, VN_COLOR_PRESETS, archival_tone_align, hex_to_ab_norm
 
     a, b = hex_to_ab_norm(VN_COLOR_PRESETS["Quân phục bộ đội (ô-liu)"])
     assert a < 0 and b > 0  # xanh ô-liu trong Lab
+    # Ảnh bình thường (std thấp) không bị đụng; ảnh phim tương phản gắt (std ~ 0,40) được nén về ~0,215
+    L_norm = np.full((32, 32), 0.5, np.float32); L_norm[:, :16] = 0.35
+    assert archival_tone_align(L_norm) is L_norm
+    L_harsh = np.zeros((32, 32), np.float32); L_harsh[:, 16:] = 1.0
+    L_al = archival_tone_align(L_harsh)
+    assert L_al is not L_harsh and abs(float(L_al.std()) - 0.215) < 0.02
 
     r_cfg = {"name": "r_demo", "model": {"width": 16, "enc_blks": [1, 1, 1, 1], "mid_blks": 1, "dec_blks": [1, 1, 1, 1]}}
     R = NAFNetRestorer(width=16, enc_blks=(1, 1, 1, 1), mid_blks=1, dec_blks=(1, 1, 1, 1)).eval()
@@ -400,3 +406,60 @@ def test_historical_photo_pipeline_and_presets(tmp_path):
     assert res0["colorized"].shape == (80, 120, 3) and res0["used_restore"] and res0["n_hints"] == 0
     assert res1["colorized"].shape == (80, 120, 3) and not res1["used_restore"] and res1["n_hints"] == 1
     assert res1["hint_overlay"].shape == (80, 120, 3)
+
+
+def test_v4_clip_context_zero_init_and_h3b_compatibility(tmp_path):
+    from vnc.models.pix2pix import build_generator, load_generator
+
+    torch.manual_seed(11)
+    G0 = build_generator({"netG": "resnet34_unet"}, pretrained=False).eval()
+    v4_cfg = {"netG": "resnet34_unet", "self_attention": True, "clip_ctx": "stub"}
+    Gv4 = build_generator(v4_cfg, pretrained=False)
+    missing, unexpected = Gv4.load_state_dict(G0.state_dict(), strict=False)
+    assert not unexpected
+    assert any(k.startswith("clip_fuse_s4.") for k in missing)
+    assert any(k.startswith("clip_fuse_b.") for k in missing)
+    assert any(k.startswith("attn.") for k in missing)
+    # Encoder CLIP đóng băng KHÔNG nằm trong state_dict của Gv4 (giữ checkpoint ~105 MB)
+    assert not any("proj" in k and "clip" in k for k in Gv4.state_dict())
+
+    L = torch.rand(1, 1, 64, 96) * 2 - 1
+    Gv4.eval()
+    with torch.no_grad():
+        # Warm-start zero-init: bước 0 khớp tuyệt đối v3oliu2x ở mọi tỉ lệ khung hình
+        assert torch.allclose(Gv4(L), G0(L), atol=1e-6)
+
+    # Kiểm tra gradient chảy vào clip_fuse_* và attn khi đóng băng base
+    new_params = [p for n, p in Gv4.named_parameters() if n.startswith(("clip_fuse_", "attn."))]
+    for n, p in Gv4.named_parameters():
+        p.requires_grad_(n.startswith(("clip_fuse_", "attn.")))
+    opt = torch.optim.Adam(new_params, lr=1e-2)
+    Gv4.train()
+    for _ in range(2):
+        opt.zero_grad()
+        loss = (Gv4(L) - 0.3).abs().mean()
+        loss.backward()
+        opt.step()
+    Gv4.eval()
+    with torch.no_grad():
+        y_v4 = Gv4(L)
+        assert (y_v4 - G0(L)).abs().mean().item() > 1e-4
+
+    # Lưu & nạp lại qua load_generator hoạt động nguyên vẹn
+    ck_p = tmp_path / "G_v4_ema.pt"
+    torch.save({"G": Gv4.state_dict(), "config": {"data": {"size": 64}, "model": v4_cfg}}, ck_p)
+    G_loaded, _ = load_generator(ck_p, device="cpu")
+    G_loaded.eval()
+    with torch.no_grad():
+        assert torch.allclose(G_loaded(L), y_v4, atol=1e-6)
+
+    # Gắn tiếp Hint H3b lên trên v4: k=0 giữ nguyên 100% v4!
+    v4h_cfg = {**v4_cfg, "hints": "attn_spatial"}
+    Gv4h = build_generator(v4h_cfg, pretrained=False).eval()
+    m2, u2 = Gv4h.load_state_dict(Gv4.state_dict(), strict=False)
+    assert not u2 and all(k.startswith("hint_") for k in m2)
+    hint = torch.zeros(1, 3, 64, 96)
+    hint[0, 0, 12:18, 20:26], hint[0, 1, 12:18, 20:26], hint[0, 2, 12:18, 20:26] = -0.3, 0.3, 1.0
+    with torch.no_grad():
+        assert torch.allclose(Gv4h(L, None), y_v4, atol=1e-6)
+        assert torch.allclose(Gv4h(L, hint), y_v4, atol=1e-5)

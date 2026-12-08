@@ -1,0 +1,61 @@
+# A2-VN v4 – Semantic-Aware Adapted cGAN: ResNet34-UNet + Frozen VLM CLIP ViT-B/16 (CLS + 14×14 spatial FiLM)
+# + Self-Attention /8 (trả lời cổng tuần 6 ở decision 0001 & khắc phục lem tím/xanh dương và ngữ cảnh yếu của v3oliu2x).
+#
+# Nguyên tắc ablation sạch (chỉ thêm đúng ngữ cảnh VLM CLIP + Self-Attention trên nền v3oliu2x):
+#   - Khởi tạo G từ G_ema và D từ ckpt_last của v3oliu2x_f1 (zero-init ở clip_fuse_* và attn → bước 0 y hệt v3oliu2x_ema).
+#   - Epoch 0: đóng băng ResNet34-UNet (`freeze_base_epochs: 1`), chỉ train clip_fuse_* + attn (lr × 10 = 1,5e-4)
+#     để đồng bộ đặc trưng CLIP vào không gian đặc trưng của v3oliu2x mà không làm sốc GAN.
+#   - Epoch 1–5: mở băng toàn mạng, fine-tune nhẹ (base 1,5e-5, CLIP fusion + attn 1,5e-4), giữ nguyên dữ liệu sạch
+#     và hàm loss đã kiểm chứng ở 0015 (L1 100 + Perc 45 + GAN 1, EMA 0.995, best_metric hue_dcf).
+name: ft_vn_a2_v4_clip
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt, splits/vn_train_bodoi_oliu.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  val_keep_aspect: true
+  val_short: 286
+  aug:
+    scale: [0.9, 1.2]
+    rotate: 6.0
+    l_contrast: [0.82, 1.38]
+    l_shift: 0.07
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  self_attention: true
+  clip_ctx: clip_b16
+loss:
+  gan_mode: vanilla
+  lambda_l1: 100.0
+  lambda_perc: 45.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.000015
+  head_lr_mult: 10.0
+  freeze_base_epochs: 1
+  init_ema: true
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

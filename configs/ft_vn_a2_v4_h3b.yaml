@@ -1,0 +1,59 @@
+# A2-VN v4 + Hint H3b – Kết hợp mô hình tự động tốt nhất (v4 CLIP-context + SelfAttn) với gợi ý màu cổng không gian
+# (attn_spatial + anchor vùng chưa chấm). Đóng băng 100% toàn bộ nhánh tự động v4 (ResNet34 + CLIP fusion + SelfAttn),
+# chỉ train 1,58M tham số nhánh gợi ý `hint_*` → k=0 giữ nguyên 100% v4, k>=1 lan màu chính xác nhờ đặc trưng giàu CLIP!
+name: ft_vn_a2_v4_h3b
+seed: 1
+data:
+  root: data
+  folds: splits/vicow_folds.json
+  fold: 1
+  extra_train: [splits/vn_train_clean.txt, splits/vn_train_bodoi_oliu.txt]
+  extra_val: [splits/vn_val_clean.txt]
+  mix_list: splits/coco_train.txt
+  mix_frac: 0.5
+  size: 256
+  load_size: 286
+  degrade_p: 0.0
+  val_keep_aspect: true
+  val_short: 286
+  hints:
+    p0: 0.0
+    p: 0.2
+    k_max: 16
+    mode: chroma
+    sparse_p: 0.5
+model:
+  netG: resnet34_unet
+  netD: basic
+  n_layers_D: 3
+  ngf: 64
+  ndf: 64
+  norm: batch
+  dropout: true
+  init: normal
+  init_gain: 0.02
+  infer_mode: eval
+  self_attention: true
+  clip_ctx: clip_b16
+  hints: attn_spatial
+loss:
+  gan_mode: vanilla
+  lambda_gan: 0.0
+  lambda_l1: 100.0
+  hint_region_w: 3.0
+  anchor_unhinted_w: 120.0
+  lambda_perc: 30.0
+train:
+  batch_size: 16
+  epochs: 3
+  epochs_decay: 3
+  lr: 0.0003
+  head_lr_mult: 1.0
+  freeze_base: true
+  beta1: 0.5
+  workers: 4
+  log_every: 25
+  n_val_samples: 8
+  warmup_epochs: 0
+  ema_decay: 0.995
+  best_metric: hue_dcf

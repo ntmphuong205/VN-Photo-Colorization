@@ -37,41 +37,49 @@ def build_demo(pipe: HistoricalPhotoPipeline):
     def _status(res: dict) -> str:
         r_tag = "Bật (Stage R NAFNet)" if res["used_restore"] else "Tắt"
         h_tag = f"{res['n_hints']} điểm gợi ý" if res["n_hints"] else "Tự động (0 điểm)"
+        a_tag = " · **Cân bằng tương phản phim cũ**: Đã kích hoạt" if res.get("used_archival_align") else ""
         return (
-            f"**Thiết bị**: `{pipe.device}` · **Phục hồi**: {r_tag} · **Tô màu**: {h_tag} · "
+            f"**Thiết bị**: `{pipe.device}` · **Phục hồi**: {r_tag} · **Tô màu**: {h_tag}{a_tag} · "
             f"**Thời gian**: `{res['elapsed_ms']:.0f} ms`"
         )
 
-    def run_all(orig_img, hints, use_restore, short):
+    def run_all(orig_img, hints, use_restore, archival_align, use_tta, short):
         if orig_img is None:
             return None, None, None, "Hãy tải lên một bức ảnh lịch sử đen trắng (hoặc ảnh màu muốn thử)."
-        res = pipe.run(orig_img, use_restore=use_restore, hints=hints, short=int(short))
+        res = pipe.run(
+            orig_img,
+            use_restore=use_restore,
+            hints=hints,
+            short=int(short),
+            archival_align=bool(archival_align),
+            use_tta=bool(use_tta),
+        )
         return res["hint_overlay"], res["colorized"], res["restored_gray"], _status(res)
 
-    def on_upload(img, use_restore, short):
+    def on_upload(img, use_restore, archival_align, use_tta, short):
         if img is None:
             return None, [], None, None, None, "Chưa có ảnh đầu vào."
-        overlay, col, rgray, st = run_all(img, [], use_restore, short)
+        overlay, col, rgray, st = run_all(img, [], use_restore, archival_align, use_tta, short)
         return img, [], overlay, col, rgray, st
 
-    def on_select_point(orig_img, hints, color_hex, hint_size, use_restore, short, evt: gr.SelectData):
+    def on_select_point(orig_img, hints, color_hex, hint_size, use_restore, archival_align, use_tta, short, evt: gr.SelectData):
         if orig_img is None:
             return hints, None, None, None, "Hãy tải ảnh lên trước khi chấm gợi ý."
         if not pipe.supports_hints:
-            overlay, col, rgray, st = run_all(orig_img, [], use_restore, short)
+            overlay, col, rgray, st = run_all(orig_img, [], use_restore, archival_align, use_tta, short)
             return [], overlay, col, rgray, st + " *(Checkpoint hiện tại không hỗ trợ gợi ý màu)*"
         x, y = evt.index[0], evt.index[1]
         new_hints = list(hints or []) + [{"x": x, "y": y, "hex": color_hex, "size": int(hint_size)}]
-        overlay, col, rgray, st = run_all(orig_img, new_hints, use_restore, short)
+        overlay, col, rgray, st = run_all(orig_img, new_hints, use_restore, archival_align, use_tta, short)
         return new_hints, overlay, col, rgray, st
 
-    def on_undo(orig_img, hints, use_restore, short):
+    def on_undo(orig_img, hints, use_restore, archival_align, use_tta, short):
         new_hints = list(hints or [])[:-1]
-        overlay, col, rgray, st = run_all(orig_img, new_hints, use_restore, short)
+        overlay, col, rgray, st = run_all(orig_img, new_hints, use_restore, archival_align, use_tta, short)
         return new_hints, overlay, col, rgray, st
 
-    def on_clear(orig_img, use_restore, short):
-        overlay, col, rgray, st = run_all(orig_img, [], use_restore, short)
+    def on_clear(orig_img, use_restore, archival_align, use_tta, short):
+        overlay, col, rgray, st = run_all(orig_img, [], use_restore, archival_align, use_tta, short)
         return [], overlay, col, rgray, st
 
     def pick_preset(name: str) -> str:
@@ -98,7 +106,15 @@ def build_demo(pipe: HistoricalPhotoPipeline):
                         value=pipe.has_restorer,
                         interactive=pipe.has_restorer,
                     )
-                    sld_short = gr.Slider(256, 512, value=286, step=32, label="Cạnh ngắn suy luận (px)")
+                    chk_archival = gr.Checkbox(
+                        label="Chống nổ màu ảnh phim tương phản gắt",
+                        value=True,
+                    )
+                    chk_tta = gr.Checkbox(
+                        label="Lọc đều màu (Flip-TTA)",
+                        value=True,
+                    )
+                sld_short = gr.Slider(256, 512, value=286, step=32, label="Cạnh ngắn suy luận (px)")
 
                 gr.Markdown("### 2. Gợi ý màu tương tác (tuỳ chọn — 0 điểm = tự động)")
                 with gr.Row():
@@ -127,28 +143,28 @@ def build_demo(pipe: HistoricalPhotoPipeline):
         dd_preset.change(pick_preset, inputs=[dd_preset], outputs=[cp_color])
         inp_upload.change(
             on_upload,
-            inputs=[inp_upload, chk_restore, sld_short],
+            inputs=[inp_upload, chk_restore, chk_archival, chk_tta, sld_short],
             outputs=[orig_state, hints_state, img_canvas, out_color, out_restored, status_md],
         )
-        for ctrl in (chk_restore, sld_short):
+        for ctrl in (chk_restore, chk_archival, chk_tta, sld_short):
             ctrl.change(
                 run_all,
-                inputs=[orig_state, hints_state, chk_restore, sld_short],
+                inputs=[orig_state, hints_state, chk_restore, chk_archival, chk_tta, sld_short],
                 outputs=[img_canvas, out_color, out_restored, status_md],
             )
         img_canvas.select(
             on_select_point,
-            inputs=[orig_state, hints_state, cp_color, sld_size, chk_restore, sld_short],
+            inputs=[orig_state, hints_state, cp_color, sld_size, chk_restore, chk_archival, chk_tta, sld_short],
             outputs=[hints_state, img_canvas, out_color, out_restored, status_md],
         )
         btn_undo.click(
             on_undo,
-            inputs=[orig_state, hints_state, chk_restore, sld_short],
+            inputs=[orig_state, hints_state, chk_restore, chk_archival, chk_tta, sld_short],
             outputs=[hints_state, img_canvas, out_color, out_restored, status_md],
         )
         btn_clear.click(
             on_clear,
-            inputs=[orig_state, chk_restore, sld_short],
+            inputs=[orig_state, chk_restore, chk_archival, chk_tta, sld_short],
             outputs=[hints_state, img_canvas, out_color, out_restored, status_md],
         )
     return demo
@@ -168,6 +184,7 @@ def main():
     c_ckpt = a.colorizer or (Path(os.environ["VNC_COLORIZER"]) if os.environ.get("VNC_COLORIZER") else None)
     if c_ckpt is None:
         c_ckpt = find_default_checkpoint([
+            "checkpoints/G_v4_h3b_ema.pt",
             "checkpoints/G_h3b_ema.pt",
             "checkpoints/G_h3_ema.pt",
             "checkpoints/G_v3_ema.pt",

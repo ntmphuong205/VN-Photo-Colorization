@@ -90,11 +90,12 @@ def _hint_region_weights(real_B: torch.Tensor, hint: torch.Tensor, boost: float,
 
 
 def _set_frozen_base_eval(G):
-    """Giữ các lớp cơ sở bị đóng băng ở eval() để running stats BatchNorm không bị trôi (k=0 giữ 100% nguyên bản)."""
+    """Giữ mọi module cơ sở đang bị đóng băng (không có tham số requires_grad nào bên trong) ở eval()
+    để running stats BatchNorm không bị trôi."""
     for name, mod in G.named_modules():
-        if name == "" or name.startswith("hint_"):
+        if name == "":
             continue
-        if any(p.requires_grad for p in mod.parameters(recurse=False)):
+        if any(p.requires_grad for p in mod.parameters(recurse=True)):
             continue
         mod.eval()
 
@@ -249,13 +250,20 @@ def main():
     G, D = build_generator(m).to(dev), build_discriminator(m).to(dev)
     if cfg.get("init"):
         ck0 = torch.load(cfg["init"], map_location="cpu", weights_only=False)
-        partial = m.get("head") == "cls" or m.get("hints", False)  # head/lớp gợi ý mới chưa có trong ckpt cũ
-        missing, unexpected = G.load_state_dict(ck0["G"], strict=not partial)
+        partial = (
+            m.get("head") == "cls"
+            or bool(m.get("hints", False))
+            or bool(m.get("self_attention", False))
+            or bool(m.get("clip_ctx", False))
+        )
+        g_state = ck0["G_ema"] if (t.get("init_ema", False) and "G_ema" in ck0) else ck0["G"]
+        missing, unexpected = G.load_state_dict(g_state, strict=not partial)
         if missing or unexpected:
             emit({"event": "init_partial", "missing": missing, "unexpected": unexpected})
         if "D" in ck0:
             D.load_state_dict(ck0["D"])
-        emit({"event": "init", "from": cfg["init"], "D_loaded": "D" in ck0})
+        emit({"event": "init", "from": cfg["init"], "D_loaded": "D" in ck0,
+              "from_ema": bool(t.get("init_ema", False) and "G_ema" in ck0)})
         del ck0
     crit_gan, crit_l1 = gan_loss(lo["gan_mode"]).to(dev), torch.nn.L1Loss()
     # Cải tiến (mặc định tắt -> A0 giữ nguyên paper)
@@ -285,19 +293,33 @@ def main():
             np.save(prior_path, prior)
         w_bins = torch.from_numpy(abbins.rebalance_weights(prior, lo.get("rebalance_lambda", 0.5))).to(dev)
         emit({"event": "prior", "w_min": round(w_bins.min().item(), 3), "w_max": round(w_bins.max().item(), 3)})
-    # lớp mới (chưa có trong checkpoint khởi tạo): head phân loại, lớp chiếu gợi ý → lr × head_lr_mult
+    # lớp mới (chưa có trong checkpoint khởi tạo): head phân loại, lớp gợi ý, CLIP fusion, self-attention → lr × head_lr_mult
     freeze_base = bool(t.get("freeze_base", False))
+    freeze_base_epochs = int(t.get("freeze_base_epochs", 0))
     head_params = list(G.cls_head.parameters()) if lam_cls > 0 else []
     if m.get("hints", False):
         head_params += [p for n, p in G.named_parameters() if n.startswith("hint_")]
-    hp_ids = {id(p) for p in head_params}
+    if not freeze_base:
+        if m.get("clip_ctx", False):
+            head_params += [p for n, p in G.named_parameters() if n.startswith("clip_fuse_")]
+        if m.get("self_attention", False):
+            head_params += [p for n, p in G.named_parameters() if n.startswith("attn.")]
+    # khử trùng trong trường hợp hiếm
+    seen_hp, uniq_hp = set(), []
+    for p in head_params:
+        if id(p) not in seen_hp:
+            seen_hp.add(id(p))
+            uniq_hp.append(p)
+    head_params = uniq_hp
+    hp_ids = seen_hp
+    base_params = [p for p in G.parameters() if id(p) not in hp_ids]
     if freeze_base:
         assert head_params, "freeze_base=True yêu cầu có lớp mới (hint_* hoặc cls_head) để train"
-        for p in G.parameters():
-            p.requires_grad_(id(p) in hp_ids)
+        for p in base_params:
+            p.requires_grad_(False)
         groups = [{"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)}]
     else:
-        groups = [{"params": [p for p in G.parameters() if id(p) not in hp_ids]}]
+        groups = [{"params": base_params}]
         if head_params:
             groups.append({"params": head_params, "lr": t["lr"] * t.get("head_lr_mult", 1.0)})
     hint_region_w = float(lo.get("hint_region_w", 1.0))
@@ -354,8 +376,12 @@ def main():
                         "best_metric": best_metric, "best_val": best, **v0}, best_path)
 
     for epoch in range(start_epoch, total_epochs):
+        cur_freeze = freeze_base or (epoch < freeze_base_epochs)
+        if not freeze_base and freeze_base_epochs > 0:
+            for p in base_params:
+                p.requires_grad_(not cur_freeze)
         G.train(); D.train()
-        if freeze_base:
+        if cur_freeze:
             _set_frozen_base_eval(G)
         use_gan = epoch >= warmup_epochs and lam_gan > 0  # lambda_gan = 0: bỏ hẳn D (0012 vòng 3)
         acc = {"D": 0.0, "G_GAN": 0.0, "G_L1": 0.0, "G_perc": 0.0, "G_cf": 0.0, "G_cls": 0.0, "G_anc": 0.0}

@@ -58,6 +58,31 @@ So sánh trực tiếp với H1 & H2 (Decision 0014):
     - Nhân trực tiếp cổng không gian `gate = has_any * prop_conf` vào cả FiLM lẫn `GatedHintAdapter` (nơi `conf ≈ 0` như da mặt/cờ đỏ sẽ nhận đúng `delta = 0`, giữ nguyên 100% màu sắc rực rỡ của nhánh tự động `v3oliu2x_ema`!).
     - Thêm loss giữ màu tự động trên vùng không chấm (`(1 - conf) * L1(pred, base_auto)`) hoặc `lambda_gan = 0,2`.
 
+## Kết quả nâng cấp H3b – Spatially-Gated Cross-Attention + Unhinted Anchor (`vnc-hint-r3b` v1, 1,77 giờ GPU)
+
+Áp dụng đúng 3 sửa đổi đã chẩn đoán (`configs/ft_vn_a2_h3b_spatial.yaml`):
+1. `hints: "attn_spatial"`: cổng không gian `gate = has_any * prop_conf` ở cả FiLM (`/8, /16`) lẫn decoder adapters (`/4, /2, /1`) + khởi tạo buộc `k_proj = q_proj` (`cos = +1` ngay bước 0).
+2. `anchor_unhinted_w: 120.0`: vùng KHÔNG cùng tông màu với điểm gợi ý (`far_mask`) bám sát màu tự động rực `base_ab = G(L, None)` của `v3oliu2x_ema`; L1 GT tập trung vào vùng cùng vật thể (`near_mask`).
+3. `sparse_p: 0.5`: 50% batch chỉ có 1–3 điểm gợi ý sát hành vi người dùng thật (train 0,62 giờ GPU, `G_anc` ổn định `1,65–1,75`).
+
+### C. Đối chiếu trực tiếp H3 vs H3b (`outputs/hint_r3b/bench/results.json`)
+
+| Chế độ & tập test | Metric | `v3oliu2x` (`k=0`) | `H3_ema` (0017a) | **`H3b_ema` (0017b)** | Chênh lệch H3b vs H3 |
+|---|---|---:|---:|---:|---|
+| **`k = 0` (tự động)** `COCO FID` / `bodoi_oliu` `mask_green` | FID / m_grn | 10,75 / 0,419 | 10,75 / 0,419 | **10,75 / 0,419** | Giữ 100% nguyên bản (`0,000`) |
+| **`1g` `bodoi_oliu`** *(1 chấm xanh)* | `CF` *(GT 51,1)* / `ΔCF` | 48,1 / 14,8 | 20,2 / 30,9 | **30,3 / 22,6** | **+10,1 CF** (hết tụt xám!) |
+| **`1g` `bodoi_oliu`** | `LPIPS` ↓ / `hue` ↑ | 0,184 / 0,492 | 0,188 / 0,377 | **0,177 / 0,455** | **−0,011 LPIPS**, **+0,078 hue** |
+| **`1g` `bodoi_oliu`** | `mask_green` / `mask_de_ab` | 0,419 / 17,61 | **0,556** / 10,16 | 0,528 / 11,51 | Đổi −0,028 lấy bảo toàn da/nền |
+| **`3g` `bodoi_oliu`** *(3 chấm xanh)* | `CF` / `LPIPS` ↓ / `hue` ↑ | 48,1 / 0,184 / 0,492 | 18,7 / 0,199 / 0,363 | **22,6 / 0,191 / 0,430** | **+3,9 CF**, **−0,008 LPIPS**, **+0,067 hue** |
+| **`3g` `bodoi_oliu`** | `mask_green` ↑ *(CI 95%)* | 0,419 `[0,338–0,511]` | **0,740** `[0,659–0,814]` | **0,706** `[0,622–0,785]` | Vẫn vượt xa mục tiêu ≥ 0,60 (`m_de 8,92`) |
+| **`1g` `qp_clean`** | `LPIPS` ↓ / `hue` ↑ / `CF` | 0,190 / 0,448 / 45,3 | 0,185 / 0,416 / 20,7 | **0,178 / 0,457 / 30,9** | **H3b thắng cả `k=0` lẫn H3!** |
+| **`1u` `vn_test_clean`** *(1 chấm bất kỳ)* | `CF` / `hue` / `m_grn` | 45,2 / 0,527 / 0,419 | 24,0 / 0,480 / 0,367 | **31,7 / 0,521 / 0,460** | **+7,7 CF**, **+0,041 hue**, **+0,093 m_grn** |
+| **`10u` `vicow_video2`** | `LPIPS` ↓ / `hue` ↑ / `green` ↑ | 0,176 / 0,276 / 0,341 | 0,078 / 0,774 / 0,808 | **0,077 / 0,790 / 0,841** | **Tốt nhất mọi metric trên phim!** |
+
+### Soi ảnh H3 vs H3b (`outputs/hint_r3b/compare_h3_vs_h3b_bodoi_oliu.jpg`)
+- **Khác biệt rõ rệt bằng mắt**:
+  - Ở `H3 (1g/3g)`, khuôn mặt các sĩ quan (`tv1_0012`, `tv1_3174`, `tv1_3196`, tay `tv1_3203`) bị xám-xanh nhợt nhạt và phông/màn hình nền bị mất màu.
+  - Ở **`H3b (1g/3g)`**, quân phục và mũ vẫn chuyển sang **xanh ô-liu đậm rõ rệt** (`tv1_0012`, `tv1_3196`, `tv1_3203`, xóa sạch đốm tím `tv1_2970`), đồng thời **da mặt, tay, bàn gỗ và phông nền giữ nguyên tông ấm tự nhiên sống động**!
+
 ## Kết luận
-- **H3 vượt xa toàn bộ tiêu chí định lượng của Decision 0014**: chế độ tự động giữ nguyên **100% (FID 10,75)**, 3 chấm xanh đưa `mask_green_acc` quân phục lên **0,740** (`mask_de_ab` giảm từ `17,61 → 8,55`), 10 chấm đều đưa LPIPS phim xuống **0,078**.
-- Nhờ soi ảnh đã tìm ra nguyên nhân duy nhất còn lại (nhạt vùng chưa chấm ở `1g`/`3g`) và có phương án **H3b (spatial confidence gating)** rất gọn để nâng cấp sau khi xong Bước 4 (`vnc-ddcolor-vn`).
+- **Chọn `H3b` (`hints: "attn_spatial"` + `anchor_unhinted_w: 120.0`) thay thế hoàn toàn H3** cho cả Demo Gradio lẫn bước gắn lên `v4_clip`: giữ **100% chế độ tự động (`FID 10,75`)**, khắc phục dứt điểm lỗi nhợt mặt/vùng chưa chấm của H3 (`+7,7` đến `+10,1 CF`, `+0,067` đến `+0,078 hue`, cải thiện cả `LPIPS`), vẫn đạt **`mask_green_acc = 0,706`** ở `3g` và **`vicow LPIPS = 0,077` / `hue = 0,790`** ở `10u`.
