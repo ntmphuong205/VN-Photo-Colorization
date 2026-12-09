@@ -18,11 +18,7 @@ import cv2
 import numpy as np
 
 TRAIN_KINDS = ("blur", "fade", "grain", "scratch", "dust", "jpeg")
-# v2 (12/2026): thêm hư hỏng kiểu "ảnh chụp lại bản in/ảnh giấy" – vân giấy,
-# lưới in halftone, watermark/dấu đè – quan sát từ ảnh người dùng thật (demo 07/12).
-TRAIN_KINDS_V2 = TRAIN_KINDS + ("paper", "halftone", "watermark")
 HOLDOUT_KINDS = ("stain", "vignette")
-KINDS = {"v1": TRAIN_KINDS, "v2": TRAIN_KINDS_V2}
 
 
 def seed_for(key: str, base_seed: int = 2026) -> int:
@@ -108,55 +104,6 @@ def jpeg(img, rng):
     return cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255.0
 
 
-def paper(img, rng):
-    """Vân giấy/sợi giấy (ảnh chụp lại ảnh in): nhiễu tần số thấp dị hướng, nhân theo độ sáng."""
-    h, w = img.shape
-    sy, sx = rng.uniform(1.0, 3.0), rng.uniform(6.0, 16.0)
-    if rng.random() < 0.5:
-        sy, sx = sx, sy  # sợi dọc hoặc ngang
-    low = rng.normal(0, 1, (h, w)).astype(np.float32)
-    low = cv2.GaussianBlur(low, (0, 0), sigmaX=float(sx), sigmaY=float(sy))
-    low /= (np.abs(low).max() + 1e-6)
-    amp = rng.uniform(0.03, 0.10)
-    return np.clip(img * (1 + amp * low) + 0.3 * amp * low, 0, 1)
-
-
-def halftone(img, rng):
-    """Lưới in halftone (ảnh sách/báo chụp lại): sóng chấm tuần hoàn, rõ nhất ở vùng trung gian."""
-    h, w = img.shape
-    T = rng.uniform(2.5, 6.0)  # chu kỳ lưới (px)
-    th = rng.uniform(0, np.pi)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    u = (xx * np.cos(th) + yy * np.sin(th)) * (2 * np.pi / T)
-    v = (-xx * np.sin(th) + yy * np.cos(th)) * (2 * np.pi / T)
-    screen = (np.cos(u) * np.cos(v)).astype(np.float32)
-    amp = rng.uniform(0.06, 0.22) * (0.35 + 2.6 * img * (1 - img))
-    out = img + amp * screen
-    if rng.random() < 0.5:  # máy ảnh/scan làm mềm lưới một chút
-        out = cv2.GaussianBlur(out, (0, 0), float(rng.uniform(0.3, 0.7)))
-    return np.clip(out, 0, 1)
-
-
-def watermark(img, rng):
-    """Chữ/dải mờ đè lên ảnh (watermark kho ảnh, dấu lưu trữ): phủ xám bán trong suốt."""
-    h, w = img.shape
-    txt_u8 = np.zeros((h, w), np.uint8)  # putText chỉ nhận CV_8U
-    for _ in range(int(rng.integers(1, 4))):
-        txt = "".join(chr(int(c)) for c in rng.integers(65, 91, int(rng.integers(5, 12))))
-        scale = float(rng.uniform(0.8, 2.2)) * min(h, w) / 256.0
-        thick = max(1, int(round(2 * scale)))
-        org = (int(rng.integers(0, max(1, w // 2))), int(rng.integers(h // 8, h)))
-        cv2.putText(txt_u8, txt, org, cv2.FONT_HERSHEY_SIMPLEX, scale, 255, thick, cv2.LINE_AA)
-    overlay = txt_u8.astype(np.float32) / 255.0
-    if rng.random() < 0.4:  # dải băng ngang kiểu ảnh stock
-        y0 = int(rng.integers(h // 4, 3 * h // 4))
-        bh = max(2, int(rng.integers(h // 14, h // 7)))
-        overlay[y0:y0 + bh] = np.maximum(overlay[y0:y0 + bh], float(rng.uniform(0.5, 1.0)))
-    alpha = rng.uniform(0.15, 0.5)
-    val = rng.uniform(0.25, 0.9)
-    return np.clip(img * (1 - alpha * overlay) + val * alpha * overlay, 0, 1)
-
-
 # ---- chỉ dùng ở test (holdout) ----
 def stain(img, rng):
     """Vết ố loang lổ: vùng sáng/tối mềm, tần số thấp."""
@@ -180,10 +127,8 @@ def vignette(img, rng):
 OPS = {
     "blur": blur, "fade": fade, "grain": grain, "scratch": scratch,
     "dust": dust, "jpeg": jpeg, "stain": stain, "vignette": vignette,
-    "paper": paper, "halftone": halftone, "watermark": watermark,
 }
-ORDER = ("blur", "fade", "stain", "vignette", "paper", "grain", "scratch", "dust",
-         "halftone", "watermark", "jpeg")
+ORDER = ("blur", "fade", "stain", "vignette", "grain", "scratch", "dust", "jpeg")
 
 
 @dataclass
@@ -196,7 +141,6 @@ class Degrader:
     p: dict[str, float] = field(default_factory=lambda: {
         "blur": 0.5, "fade": 0.6, "grain": 0.7, "scratch": 0.4, "dust": 0.4,
         "jpeg": 0.5, "stain": 0.5, "vignette": 0.5,
-        "paper": 0.35, "halftone": 0.35, "watermark": 0.25,
     })
 
     def __call__(self, gray: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, list[str]]:
@@ -213,14 +157,3 @@ class Degrader:
 def make_test_degrader() -> Degrader:
     """Degrader cho tập test: kiểu train + kiểu holdout."""
     return Degrader(kinds=TRAIN_KINDS + HOLDOUT_KINDS)
-
-
-def make_print_degrader() -> Degrader:
-    """Degrader tập test 'ảnh chụp lại bản in' (v2): phai + vân giấy + lưới in + watermark + JPEG.
-
-    Holdout đối với model train kinds v1 — dùng để đo R_v1 (không biết lưới in)
-    so với R_v2 trên đúng loại đầu vào phổ biến nhất từ người dùng thật.
-    """
-    return Degrader(kinds=("fade", "paper", "halftone", "watermark", "jpeg"),
-                    p={"fade": 0.7, "paper": 0.8, "halftone": 0.9,
-                       "watermark": 0.4, "jpeg": 0.7})
