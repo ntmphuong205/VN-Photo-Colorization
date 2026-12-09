@@ -83,7 +83,18 @@ tests/              pytest
 docs/               đề cương gốc, paper tham khảo
 ```
 
-## 4. Dữ liệu và Kaggle
+### 3.1. Hệ chốt vs lịch sử — cần học gì, bỏ qua gì
+
+Repo giữ **toàn bộ** thí nghiệm làm bằng chứng cho báo cáo, nhưng **"code sống" của hệ chốt (0019) chỉ gồm**:
+
+| Việc | File |
+|---|---|
+| Chạy demo | `app_slider.py` / `app.py` + `src/vnc/pipeline.py` + `scripts/fetch_demo_checkpoints.py` |
+| Mô hình | `src/vnc/models/improved.py` (U-Net + CLIP + hint H3b), `models/restorer.py` (NAFNet), `src/vnc/hints.py`, `predictors.py` |
+| Train lại bản chốt | `scripts/train_restorer.py` + `configs/stage_r_nafnet.yaml`; `scripts/train_pix2pix.py` + `configs/ft_vn_a2_v4_clip.yaml` → `ft_vn_a2_v4_h3b.yaml` |
+| Chấm điểm | `scripts/run_benchmark.py` + `src/vnc/metrics.py` |
+
+**Mọi config/kernel còn lại là lịch sử thí nghiệm** — mỗi file ứng với một dòng trong bảng mục 2 (tra theo `specs/index.md`). Không cần đọc để chạy hệ chốt; chỉ mở khi cần tái lập số liệu của một bước cũ trong báo cáo.
 
 **Không có ảnh trong git.** Toàn bộ dữ liệu và việc train chạy trên Kaggle (GPU T4 miễn phí, ~30 giờ/tuần/tài khoản).
 
