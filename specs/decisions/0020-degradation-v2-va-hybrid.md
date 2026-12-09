@@ -53,7 +53,13 @@ python scripts/fetch_demo_checkpoints.py
 KAGGLE_CONFIG_DIR=~/.kaggle-team kaggle datasets download nguynthkimchi/vnc-ckpt-deg-v2 -p checkpoints --unzip
 ```
 
-## 6. Việc tiếp theo (chưa làm)
+## 6. Cập nhật 09/12/2026 — quyết định triển khai cuối của nhóm
+
+Nhóm thống nhất **triển khai bản 0019 nguyên bản (`R_best.pt` + `G_v4_h3b_ema.pt`)**: trên ảnh demo thực tế khác biệt thị giác giữa R_v1 và R_v2 không đủ lớn để giữ thêm một checkpoint trong hệ chốt. `app.py`/`app_slider.py` quay lại mặc định `R_best.pt`.
+
+Kết quả degradation v2 (mục 3–4) **giữ nguyên giá trị** làm chương robustness của báo cáo: chứng minh bằng số rằng pipeline chịu được ảnh in chụp lại và chỉ ra cách cải thiện tiếp (fine-tune v4 với degradation v2). Checkpoint R_v2/C_deg_v2 vẫn tải được từ dataset `nguynthkimchi/vnc-ckpt-deg-v2` khi cần tái lập.
+
+## 7. Việc tiếp theo (chưa làm)
 
 - **Hợp nhất thật sự**: fine-tune v4 với degradation v2 (~1,5h GPU) — kỳ vọng thắng cả hai miền bằng MỘT checkpoint C, khi đó bỏ được C_deg_v2.
 - Màu HYBRID trên ảnh in còn nhạt (CF 35 vs GT 47,7) — chính là lý do cần thí nghiệm trên.
