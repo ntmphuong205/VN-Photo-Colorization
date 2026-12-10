@@ -69,7 +69,7 @@ scripts/            chạy được độc lập (local hoặc trong Kaggle)
   make_degraded_testset.py                             tạo tập test xuống cấp cố định
   train_pix2pix.py / train_restorer.py / train_ddcolor_vn.py   train các stage
   run_benchmark.py                                     chấm điểm model × tập test → results.json
-  fetch_demo_checkpoints.py                            tải 2 checkpoint triển khai (~140 MB) từ Kaggle
+  fetch_demo_checkpoints.py                            tải 2 checkpoint triển khai (~140 MB) từ GitHub Release
 app_slider.py       Demo web Gradio (tiếng Anh, có thanh kéo so sánh trước/sau — khuyến nghị)
 app.py              Demo web Gradio (bản tiếng Việt, hiển thị song song)
 Dockerfile          đóng gói demo Gradio chạy bằng Docker
@@ -143,12 +143,13 @@ Có 2 giao diện dùng chung backend:
 uv pip install --python .venv/bin/python -r requirements-demo.txt
 ```
 
-**Bước 2 – Tải 2 checkpoint triển khai (~140 MB)** vào thư mục `checkpoints/` (`R_best.pt` và `G_v4_h3b_ema.pt`, cần token team ở `~/.kaggle-team/access_token`):
+**Bước 2 – Tải 2 checkpoint triển khai (~140 MB)** vào thư mục `checkpoints/` (`R_best.pt` và `G_v4_h3b_ema.pt`). Hai file nằm ở GitHub Release [`demo-checkpoints-v1`](https://github.com/ntmphuong205/VN-Photo-Colorization/releases/tag/demo-checkpoints-v1), **không cần token Kaggle**:
 ```bash
 .venv/bin/python scripts/fetch_demo_checkpoints.py
-# (Nếu cài `kaggle` bằng `uv tool install kaggle` thay vì trong `.venv`, thay bằng:
-#  ~/.local/share/uv/tools/kaggle/bin/python scripts/fetch_demo_checkpoints.py)
 ```
+- Script dùng `gh release download` nếu máy có [GitHub CLI](https://cli.github.com) đã `gh auth login` (cách này chạy được cả khi repo private), nếu không thì tải thẳng qua HTTPS; tải xong sẽ kiểm tra SHA-256.
+- Không muốn chạy script: mở trang Release ở trên (đã đăng nhập GitHub, có quyền xem repo), tải tay 2 file `.pt` rồi đặt vào `checkpoints/`.
+- Đường cũ từ Kaggle (cần token team ở `~/.kaggle-team/access_token`): `.venv/bin/python scripts/fetch_demo_checkpoints.py --from-kaggle`.
 
 **Bước 3 – Khởi chạy giao diện web**:
 ```bash
