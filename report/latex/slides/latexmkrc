@@ -1,0 +1,2 @@
+# Overleaf / latexmk: build this project with XeLaTeX
+$pdf_mode = 5;

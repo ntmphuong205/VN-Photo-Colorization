@@ -1,0 +1,136 @@
+\section{Method}
+
+\subsection{Lab formulation}
+An RGB image is converted to CIE Lab and normalised as $L_n = L/50-1$ and $ab_n = \mathrm{clip}(ab/110,-1,1)$.
+The luminance $L$ carries all structure (edges, faces, text); $a$ and $b$ carry only color. Given a damaged
+luminance $L_{\mathrm{deg}}$, the system computes
+\begin{equation}
+\hat L = R_\phi(L_{\mathrm{deg}}),\quad \widehat{ab} = G_\theta(\tilde L),\quad
+\hat I = \mathrm{Lab2RGB}(\hat L,\widehat{ab}),
+\end{equation}
+where $\tilde L$ is $\hat L$ or its tone-aligned version (Section~\ref{sec:tone}). Because the output reuses $\hat L$, Stage C can change colors but never
+geometry.
+
+\subsection{Stage R: GAN-free luminance restorer}
+Stage R (Fig.~\ref{fig:stager}) is a U-shaped NAFNet~\cite{nafnet} with width 32, encoder blocks $[1,1,1,4]$,
+2 middle blocks and decoder blocks $[1,1,1,1]$ (7.75M parameters). It predicts a bounded residual
+$\hat L = \mathrm{clip}(L_{\mathrm{deg}}+f_\phi(L_{\mathrm{deg}}),-1,1)$. We deliberately use \emph{no}
+adversarial loss, so the network has no incentive to invent wrinkles, insignia or text:
+\begin{equation}
+\begin{aligned}\mathcal L_R = {}&\mathcal L_{\mathrm{Charb}}(\hat L,L) + 0.15\,\mathcal L_{\mathrm{Sobel}}(\hat L,L)\\ &+ 0.05\,\mathcal L_{\mathrm{VGG}}(\hat L,L).\end{aligned}
+\end{equation}
+During training 90\% of the images receive random synthetic damage from six types (blur, fade, grain, scratch,
+dust, JPEG) and 10\% stay clean, so Stage R learns to leave undamaged photos untouched. Two further damage types
+(stain, vignette) are never seen in training and are kept for testing generalisation.
+
+\begin{figure}[!ht]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  enc/.style={draw=stageR,fill=stageR!15,rounded corners=1pt,minimum width=0.95cm,minimum height=0.42cm,font=\sffamily\tiny,align=center,inner sep=1pt},
+  dec/.style={enc,fill=stageR!5}]
+  \node[blk,fill=gray!12,minimum width=1.0cm] (in) at (0,0) {$L_{\mathrm{deg}}$};
+  \node[enc] (e1) at (1.35,0)    {enc$\times$1\\$/1$};
+  \node[enc] (e2) at (1.95,-0.65) {enc$\times$1\\$/2$};
+  \node[enc] (e3) at (2.55,-1.30) {enc$\times$1\\$/4$};
+  \node[enc] (e4) at (3.15,-1.95) {enc$\times$4\\$/8$};
+  \node[enc,fill=stageR!30] (m) at (3.75,-2.6) {middle$\times$2\\$/16$};
+  \node[dec] (d4) at (4.35,-1.95) {dec$\times$1\\$/8$};
+  \node[dec] (d3) at (4.95,-1.30) {dec$\times$1\\$/4$};
+  \node[dec] (d2) at (5.55,-0.65) {dec$\times$1\\$/2$};
+  \node[dec] (d1) at (6.15,0)    {dec$\times$1\\$/1$};
+  \node[draw,circle,inner sep=0.5pt,font=\scriptsize] (plus) at (7.0,0) {$+$};
+  \node[blk,fill=gray!12,minimum width=0.7cm] (out) at (7.75,0) {$\hat L$};
+  \draw[arr] (in) -- (e1);
+  \foreach \a/\b in {e1/e2,e2/e3,e3/e4,e4/m,m/d4,d4/d3,d3/d2,d2/d1} \draw[-{Stealth[length=1.3mm]}] (\a) -- (\b);
+  \foreach \a/\b in {e1/d1,e2/d2,e3/d3,e4/d4} \draw[gray,densely dotted,-{Stealth[length=1.2mm]}] (\a) -- (\b);
+  \draw[arr] (d1) -- node[above,lab]{$f_\phi$} (plus);
+  \draw[arr] (plus) -- (out);
+  \draw[arr,stageR] (in.north) -- ++(0,0.45) -| node[pos=0.25,above,lab]{identity (residual)} (plus.north);
+  \node[lab,anchor=north west,text width=3.4cm,align=left] at (4.6,-2.45) {NAFNet blocks: SimpleGate,\\simplified channel attention,\\LayerNorm; 7.75M params};
+\end{tikzpicture}}
+\caption{Stage R: residual NAFNet on the luminance channel only. Dotted arrows are skip connections.}
+\label{fig:stager}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  en/.style={draw=stageC,fill=stageC!18,rounded corners=1pt,minimum width=1.55cm,minimum height=0.5cm,font=\sffamily\tiny,align=center,inner sep=1pt},
+  de/.style={en,fill=stageC!6},
+  cl/.style={draw=clipc,fill=clipc!12,rounded corners=1pt,font=\sffamily\tiny,align=center,inner sep=2pt},
+  hi/.style={draw=hintc,fill=hintc!12,rounded corners=1pt,font=\sffamily\tiny,align=center,inner sep=2pt}]
+  % encoder
+  \node[blk,fill=gray!12] (L) at (0,0.2) {$\tilde L$\\$1{\times}H{\times}W$};
+  \node[en] (e1) at (2.0,0.2)   {conv1 \quad $/2$, 64};
+  \node[en] (e2) at (2.6,-0.5)  {layer1 \quad $/4$, 64};
+  \node[en] (e3) at (3.2,-1.2)  {layer2 \quad $/8$, 128};
+  \node[en] (e4) at (3.8,-1.9)  {layer3 \quad $/16$, 256};
+  \node[en,fill=stageC!35] (b) at (4.7,-2.6) {layer4 \quad $/32$, 512};
+  % decoder
+  \node[de] (d4) at (5.6,-1.9)  {up \quad $/16$};
+  \node[de,fill=stageC!20] (d3) at (6.2,-1.2) {up $/8$ + \textbf{self-attn}};
+  \node[de] (d2) at (6.8,-0.5)  {up \quad $/4$};
+  \node[de] (d1) at (7.4,0.2)   {up \quad $/2$};
+  \node[de] (d0) at (8.0,0.9)   {up \quad $/1$};
+  \node[blk,fill=gray!12] (ab) at (9.8,0.9) {$\widehat{ab}$\\$2{\times}H{\times}W$, tanh};
+  \draw[arr] (L) -- (e1);
+  \foreach \a/\b in {e1/e2,e2/e3,e3/e4,e4/b,b/d4,d4/d3,d3/d2,d2/d1,d1/d0} \draw[-{Stealth[length=1.3mm]}] (\a) -- (\b);
+  \foreach \a/\b in {e1/d1,e2/d2,e3/d3,e4/d4} \draw[gray,densely dotted,-{Stealth[length=1.2mm]}] (\a) -- (\b);
+  \draw[arr] (d0) -- (ab);
+  \node[lab,text=stageC] at (2.0,0.75) {ResNet34 encoder (ImageNet)};
+  \node[lab,text=stageC] at (7.0,1.45) {U-Net decoder};
+  % CLIP branch
+  \node[cl,minimum width=2.4cm,minimum height=0.9cm] (clip) at (0.9,-2.6) {\textbf{CLIP ViT-B/16} (frozen)\\gray$\rightarrow$3ch, $224^2$};
+  \node[cl] (cls) at (0.3,-3.75) {CLS token\\768};
+  \node[cl] (pat) at (1.7,-3.75) {patch grid\\$14{\times}14{\times}768$};
+  \draw[arr,clipc] (L.south) -- (clip.north);
+  \draw[arr,clipc] (clip) -- (cls); \draw[arr,clipc] (clip) -- (pat);
+  \node[cl,fill=clipc!25] (film) at (3.6,-3.75) {zero-init FiLM\\global + spatial};
+  \draw[arr,clipc] (cls.south) |- ++(0,-0.35) -| (film.south);
+  \draw[arr,clipc] (pat) -- (film);
+  \draw[arr,clipc] (film.north) -- node[left,lab]{$\gamma,\beta$} (e4.south);
+  \draw[arr,clipc] (film.east) -| (b.south);
+  % discriminator
+  \node[blk,fill=gray!8,dashed] (D) at (10.3,2.0) {PatchGAN D $70{\times}70$\\(training only)};
+  \draw[darr] (ab.north) -- (D.south west);
+  \node[lab,anchor=west,text width=4.8cm,align=left] at (7.9,-2.75) {Training (v4): L1$\times$100 + VGG$\times$45 + GAN$\times$1;\\epoch 0: backbone frozen, new layers lr $1.5{\times}10^{-4}$;\\then all layers lr $1.5{\times}10^{-5}$; EMA 0.995.};
+\end{tikzpicture}}
+\caption{Stage C architecture. Green: generator (A2 backbone). Purple: frozen CLIP context injected through
+zero-initialised FiLM.}
+\label{fig:stagec}
+\end{figure*}
+
+\subsection{Stage C: adapted conditional GAN (A2-VN v4)}
+Stage C (Fig.~\ref{fig:stagec}) keeps the pix2pix recipe (generator, $70{\times}70$ PatchGAN discriminator,
+L1 and adversarial losses) but changes three things that our ablations proved useful.
+\textit{(i) Backbone.} The generator is a U-Net with an ImageNet-pretrained ResNet34 encoder (24.5M parameters),
+first trained two epochs without the GAN term (NoGAN warm-up), and with a VGG16-BN perceptual loss (model A2).
+\textit{(ii) Data.} It is fine-tuned on the Vietnamese clean training set, the 178 clean olive-uniform photos
+repeated twice with light geometric and luminance jitter, three ViCoW films, and a 50\% share of COCO images
+in every epoch to prevent forgetting; weights are averaged with EMA ($\beta=0.995$).
+\textit{(iii) Context.} A frozen CLIP ViT-B/16 image encoder~\cite{clip} receives the gray image (resized to
+$224^2$) and returns a global token $\mathbf c\in\mathbb R^{768}$ and a $14{\times}14$ grid of patch features
+$\mathbf P$. These modulate the encoder features at $1/16$ and $1/32$ resolution:
+\begin{equation}
+\mathbf F' = \mathbf F\odot\bigl(1+\gamma_g(\mathbf c)+\gamma_s(\mathbf P^{\uparrow})\bigr)+\beta_g(\mathbf c)+\beta_s(\mathbf P^{\uparrow}),
+\end{equation}
+and a self-attention block~\cite{sagan} is added in the decoder at $1/8$. All new output layers start at exactly
+zero, so at step 0 the v4 model reproduces its parent v3 bit for bit; only 1.10M parameters are added
+(25.6M trainable in total; CLIP's 85.8M weights stay frozen and are not stored in the checkpoint).
+
+Training uses
+$\mathcal L_G = \mathcal L_{\mathrm{cGAN}} + 100\,\|\widehat{ab}-ab\|_1 + 45\,\mathcal L_{\mathrm{VGG}}$.
+In the first epoch the ResNet34 U-Net is frozen and only the new CLIP-fusion and attention layers learn
+(learning rate $1.5{\times}10^{-4}$); then the whole network is fine-tuned at $1.5{\times}10^{-5}$.
+Checkpoints are selected by \code{hue\_dcf} $=$ hue accuracy $-0.008\,\Delta$CF, because selecting by L1
+picks pale checkpoints (decision 0013).
+
+\subsection{Archival tone alignment}\label{sec:tone}
+Testing the deployed model on a genuine 1940s--1950s portrait of President Ho Chi Minh in Viet Bac produced
+cyan and yellow blotches. Its luminance had std$(L)=0.309$ and 4.6\% clipped highlights, against 0.235 and
+0.9\% for modern photos converted to gray. When std$(L)>0.25$ we therefore compress the contrast of the
+\emph{Stage C input only} (target std 0.215, mean clamped to $[0.42,0.56]$), and recombine the predicted
+colors with the original sharp $\hat L$. For normal photos this step does nothing. An optional horizontal-flip
+test-time augmentation averages the two predicted color maps.

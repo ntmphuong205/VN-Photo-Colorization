@@ -1,0 +1,89 @@
+\section{System and demo}
+The deployed system consists of two checkpoints, \code{R\_best.pt} (Stage R, 31.1\,MB) and
+the Stage C v4 checkpoint (109.0\,MB), plus the cached frozen CLIP weights. A single
+inference class (\code{HistoricalPhotoPipeline}) powers two Gradio web apps. \code{app\_slider.py} offers a
+before/after slider, switches for Stage R, archival tone alignment and flip-TTA, an inference-size slider
+(256--512\,px); \code{app.py} is a
+side-by-side variant. On an Apple-silicon laptop the automatic path takes about 320\,ms per image. The repository keeps the six configurations of the final lineage, the decision
+records and an automated test suite (20 tests passing after the final clean-up).
+
+\section{Limitations}
+\begin{enumerate}
+\item \textbf{Limited statistical confirmation.} Axis A was repeated with two seeds and v1/v2 over all four
+film folds, but the later stages (v3, Stage R, v4) were evaluated mainly on one fold (\emph{video2})
+and one seed, because of the shared 30 GPU-hour weekly quota.
+\item \textbf{No color ground truth for real archives.} All numbers come from color photos converted to gray.
+The archival results are qualitative, and the planned user study has not been carried out yet.
+\item \textbf{Synthetic damage.} Stage R learned from simulated damage. Real stains, tears and photos of
+printed photos (paper texture, halftone screens) are not modelled, although held-out stain and vignette show
+partial generalisation.
+\item \textbf{Inherent color ambiguity and dataset priors.} Clothing, plastic goods and multi-color ribbons
+cannot be inferred from gray levels, and the model reproduces dataset habits such as red table cloths. The
+2$\times$ repetition of olive uniforms gives a slight mint cast on some white navy uniforms.
+\item \textbf{Small and unusual objects.} Distant subjects, fire, metal and camouflage remain weak (Section~7).
+\item \textbf{Baseline fairness.} Our DDColor-VN result depends on our loss weights (L1 dominating the GAN
+term); a re-tuned DDColor might learn uniforms much better.
+\item \textbf{Data licensing.} Press and unknown-web photos (\code{press=1}) can only be used for internal
+training and evaluation.
+\end{enumerate}
+Finally, a colorized photo is a \emph{plausible reconstruction}, not a historical record; the demo shows this
+warning to users.
+
+\section{Future work}
+\begin{itemize}
+\item Confirm v4 over all four film folds and several seeds.
+\item Run a user study on real archival photos with historians, possibly complemented by a VLM-as-judge score.
+\item Train Stage R on real scanned damage (stains, tears, printed halftone) and test it on a real archive set.
+\item Add training data for the weak groups (white navy, camouflage, colored clothing) and use the
+\code{uniform\_origin} label (Vietnamese / foreign) already added to the dataset as a condition.
+\item Re-balance DDColor-VN's adversarial and colorfulness losses for a stronger comparison.
+\end{itemize}
+
+\section{Lessons learned}
+Looking back over the 19 decision records, six lessons stand out.
+\begin{enumerate}
+\item \textbf{Clean, task-specific data beats loss engineering.} Three rounds of loss changes (C1--C6) on a
+noisy uniform set failed; removing 118 non-uniform images and repeating 178 clean olive-uniform photos twice,
+with light augmentation and EMA, multiplied uniform accuracy by almost four without destabilising the GAN.
+\item \textbf{Do not trust LPIPS or L1 alone.} Both reward pale outputs: the gray image beats DDColor on
+ViCoW, and the pale A4 and DDColor-VN win on LPIPS. We always report LPIPS, FID, CF/$\Delta$CF,
+\code{hue\_acc} and \code{mask\_green\_acc} together and inspect image grids after each run.
+\item \textbf{Inference must match training pre-processing.} Only replacing the square $256{\times}256$
+resize by aspect-preserving inference (short side 286) raised \code{hue\_acc} by up to 0.07 for free.
+\item \textbf{Separate restoration from colorization.} A small GAN-free Stage R (7.75M parameters, 10\% clean
+samples) removes more than 11 FID points on damaged inputs without hurting clean photos or inventing faces.
+\item \textbf{Use a VLM's eyes, not its words.} Frozen CLIP visual features give the CNN global context
+(0.419$\rightarrow$0.602 automatic uniform accuracy) for +3.9\,ms per image, without generating any text that
+could invent history.
+\item \textbf{Real archival film is a different distribution.} The 1940s portrait (std$(L)=0.309$, 4.6\%
+clipped highlights) exposed a luminance shift that no benchmark showed, and led to tone alignment, flip-TTA and
+wider contrast augmentation.
+\end{enumerate}
+
+\section{Conclusion}
+Starting from the plain pix2pix baseline, we built a two-stage system that restores and colorizes Vietnamese
+historical photographs. The key steps were not one clever trick but a chain of measured decisions: a
+pretrained backbone and perceptual loss (A2), a hand-curated Vietnamese dataset with a targeted uniform
+metric, a GAN-free restorer that never invents details, frozen CLIP context that fixed the uniform color
+automatically (0.050$\rightarrow$0.602) without any user input, and tone alignment for real archival prints.
+The visual audit tells users on which kinds of photo the automatic output can be trusted and where it still fails. The decision records, negative results and per-image analysis are, in our view, as much a part of
+the result as the final numbers.
+
+\section*{Team contributions}
+{\footnotesize\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X@{}}
+\toprule
+Member & Main responsibility \\
+\midrule
+Phạm Đức Duy (20235588) & Base colorization model: pix2pix A0 $\rightarrow$ A1 $\rightarrow$ A2 (pretrained encoder, NoGAN warm-up, perceptual loss). \\
+Nguyễn Thị Minh Phương (20235989) & Rejected ablations (A3, A4, A2+SN), first adaptation (v1, v2), color fixes C1--C6, pipeline audit (0013), clean-data model v3. \\
+Nguyễn Thuỳ Linh (20235965) & Olive-uniform model v3oliu2x, v4 (CLIP + self-attention), EMA checkpoint selection, final system and Gradio demo. \\
+Phạm Hiền Minh (20235977) & Vietnamese photo dataset: collection, labelling, group split, uniform masks, leakage audit. \\
+Trần Lê Minh (20235979) & Restoration model (Stage R) and the $2{\times}2$ Axis B study. \\
+Hà Mai Trang (20236001) & Evaluation protocol and comparison with DDColor / DDColor-VN. \\
+\bottomrule
+\end{tabularx}\par}
+
+\section*{Acknowledgment}
+We thank Dr. Đinh Viết Sang for the guidance in the Deep Learning course (IT3320E). Training used the free
+GPU quota of Kaggle.

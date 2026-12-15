@@ -1,0 +1,922 @@
+% =====================================================================
+%  VN Photo Colorization -- 10-minute final presentation (Beamer, 16:9)
+%  Compile with XeLaTeX:   latexmk -xelatex main.tex   (or xelatex main.tex twice)
+%  Overleaf: Menu -> Compiler: XeLaTeX, Main document: main.tex
+%
+%  Slides titled "N  Background: ..." are optional background
+%  explanations placed right after the slide they support; delete or keep
+%  them as you like. Slides titled "Backup" sit after "Thank you".
+%  All project numbers come from the two-column report (bao-cao-2-cot).
+% =====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% Works with XeLaTeX/LuaLaTeX (recommended) AND with pdfLaTeX (Overleaf default).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1,T5]{fontenc}   % T5 = Vietnamese (vntex)
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,array,tabularx,makecell,colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\graphicspath{{figures/}}
+
+% ---------------- colours (HUST template) ----------------
+\definecolor{hustred}{RGB}{193,26,49}
+\definecolor{hustgold}{RGB}{230,157,3}
+\definecolor{ink}{RGB}{35,35,35}
+\definecolor{muted}{RGB}{110,110,110}
+\definecolor{stageR}{HTML}{3B6EA8}
+\definecolor{stageC}{HTML}{2E8B57}
+\definecolor{hintc}{HTML}{D2691E}
+\definecolor{clipc}{HTML}{7B4FA0}
+\definecolor{failc}{HTML}{C0392B}
+\definecolor{best}{HTML}{FCE4E8}
+\definecolor{headbg}{HTML}{F3F3F3}
+
+% ---------------- beamer look ----------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=hustred}
+\setbeamercolor{alerted text}{fg=hustred}
+\setbeamertemplate{itemize item}{\scriptsize\raisebox{1pt}{\textcolor{hustred}{$\blacksquare$}}}
+\setbeamertemplate{itemize subitem}{\scriptsize\textcolor{hustred}{--}}
+\setbeamertemplate{enumerate item}{\textcolor{hustred}{\bfseries\insertenumlabel.}}
+\setlength{\leftmargini}{1.2em}
+\setbeamersize{text margin left=0.75cm,text margin right=0.75cm}
+
+\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{bg_content.png}}
+\setbeamertemplate{frametitle}{%
+  \vspace*{-0.1pt}\begin{beamercolorbox}[wd=\paperwidth,ht=0.83cm,dp=0pt,leftskip=0.45cm]{}%
+  \vbox to 0.83cm{\vfil\hbox{\color{white}\large\insertframetitle}\vfil}\end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \hfill{\color{hustred}\bfseries\footnotesize\insertframenumber}\hspace*{0.45cm}\vspace*{0.33cm}}
+
+% ---------------- tables ----------------
+\renewcommand{\arraystretch}{1.3}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\setlength{\heavyrulewidth}{0.9pt}
+\setlength{\lightrulewidth}{0.4pt}
+\newcommand{\hrow}{\rowcolor{headbg}}           % header row
+\newcommand{\bestrow}{\rowcolor{best}}          % selected model
+\newcommand{\toprl}{\arrayrulecolor{hustred}\toprule\arrayrulecolor{black}}
+\newcommand{\botrl}{\arrayrulecolor{hustred}\bottomrule\arrayrulecolor{black}}
+\newcommand{\midrl}{\arrayrulecolor{gray!60}\midrule\arrayrulecolor{black}}
+
+% ---------------- helpers ----------------
+\newcommand{\hd}[1]{{\color{hustred}\bfseries #1}\par\vspace{3pt}}
+\newcommand{\up}{$\uparrow$}
+\newcommand{\down}{$\downarrow$}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ind}{\mathrm{1\!\!1}}   % indicator function
+\newcommand{\smallnote}[1]{{\color{muted}\scriptsize #1}}
+\newcommand{\stat}[2]{\begin{minipage}[t]{\linewidth}\centering{\color{hustred}\bfseries\LARGE #1}\\[2pt]{\scriptsize\color{muted}#2}\end{minipage}}
+% gold tag on optional background slides
+\newcommand{\optional}{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=east,fill=hustgold,text=white,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt]
+    at ($(current page.north east)+(-0.35,-0.42)$) {OPTIONAL · background};\end{tikzpicture}}
+\newcommand{\backuptag}{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=east,fill=white,text=hustred,font=\scriptsize\bfseries,rounded corners=2pt,inner sep=3pt]
+    at ($(current page.north east)+(-0.35,-0.42)$) {BACKUP};\end{tikzpicture}}
+% column labels above an image grid
+\newcommand{\gridlabels}[3]{{\scriptsize\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1}%
+\begin{tabular}{@{}*{#1}{>{\centering\arraybackslash}p{\dimexpr#2/#1\relax}}@{}}#3\end{tabular}}\\[-1pt]}
+\tikzset{
+  blk/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,inner sep=3pt,minimum height=0.8cm},
+  arr/.style={-{Stealth[length=2mm]},thick},
+}
+
+\title{Restoring and Colorizing Vietnamese Historical Photographs}
+
+\begin{document}
+
+% =====================================================================
+% 1. TITLE
+% =====================================================================
+{\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{bg_title.png}}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,t]
+\vspace*{2.15cm}
+\begin{minipage}{0.72\paperwidth}
+{\raggedright\color{hustred}\bfseries\fontsize{16.5}{19}\selectfont RESTORING AND COLORIZING\\[1pt]
+VIETNAMESE HISTORICAL PHOTOS\par}
+\vspace{4pt}
+{\bfseries\small A two-stage adapted cGAN with CLIP scene context\par}
+\vspace{6pt}
+{\color{hustred}\bfseries Team members\par}
+\vspace{1pt}
+{\scriptsize\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}l@{\hspace{6pt}}l@{\hspace{18pt}}l@{\hspace{6pt}}l@{}}
+Nguyễn Thị Minh Phương & 20235989 & Trần Lê Minh & 20235979\\
+Nguyễn Thuỳ Linh & 20235965 & Hà Mai Trang & 20236001\\
+Phạm Hiền Minh & 20235977 & Phạm Đức Duy & 20235588\\
+\end{tabular}\par}
+\vspace{5pt}
+{\scriptsize Instructor: \textbf{Dr. Đinh Viết Sang}\par
+IT3320E Deep Learning \,·\, Class 171133 \,·\, SoICT, HUST \,·\, December 2026\par}
+\end{minipage}
+\end{frame}}
+
+% =====================================================================
+% OUTLINE
+% =====================================================================
+\newcommand{\secnum}[1]{\tikz[baseline=-0.7ex]\node[fill=hustred,text=white,font=\bfseries\small,rounded corners=2pt,minimum width=0.62cm,minimum height=0.62cm,inner sep=0pt]{#1};}
+\newcommand{\sectxt}[2]{{\bfseries\small #1}\newline{\footnotesize\color{muted}#2}}
+\begin{frame}[c]{Outline}
+\centering
+\renewcommand{\arraystretch}{1}
+\begin{tabular}{@{}m{0.7cm}>{\raggedright\arraybackslash}m{5.95cm}@{\hspace{0.45cm}}m{0.7cm}>{\raggedright\arraybackslash}m{5.95cm}@{}}
+\secnum{1} & \sectxt{Problem and goal}{Why colorizers fail on Vietnamese photos} & \secnum{5} & \sectxt{Stage R: restoration}{Removing damage without inventing details} \\[30pt]
+\secnum{2} & \sectxt{Approach and data}{How the model learns; dataset and metrics} & \secnum{6} & \sectxt{Results and evaluation}{Key results, DDColor comparison, visual audit} \\[30pt]
+\secnum{3} & \sectxt{System overview}{Two-stage pipeline (Stage R $\rightarrow$ Stage C)} & \secnum{7} & \sectxt{Real photos, demo, conclusion}{Archival case, limitations, lessons} \\[30pt]
+\secnum{4} & \sectxt{Stage C: colorizer}{From pix2pix to the adapted v4 with CLIP} & & 
+\end{tabular}
+\end{frame}
+
+% =====================================================================
+% 1.1 PROBLEM
+% =====================================================================
+\begin{frame}{1.  Problem: why published colorizers fail on Vietnamese photos}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{enumerate}\small\setlength{\itemsep}{4pt}
+\item \textbf{Physical damage.} Old prints have scratches, dust, grain and fading. On damaged COCO images even DDColor-large (228M parameters) degrades from FID 9.2 to \textbf{49.2}.
+\item \textbf{Domain gap.} Models trained on Western photos color Vietnamese army uniforms blue or violet: DDColor-tiny colors only \textbf{8.1\%} of uniform pixels olive (0.081).
+\item \textbf{Misleading metrics.} On Vietnamese films the plain gray input obtains a better LPIPS than DDColor (0.173 vs.\ 0.212), so a low LPIPS does not imply good colors.
+\item \textbf{Archival contrast.} Prints from the 1940s have much stronger contrast (std$(L)\approx0.31$ vs.\ 0.235 for modern photos), which produces neon-colored blotches.
+\end{enumerate}
+\column{0.41\textwidth}
+\hd{Goal}
+{\small Remove the damage and add plausible colors to old Vietnamese photos \emph{without inventing details}, fully automatically.\par}
+\vspace{10pt}
+\small
+\begin{tabular}{@{}>{\bfseries}l >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}
+\toprl
+Input & Damaged black-and-white photo\\
+\midrl
+Output & Restored and colorized photo\\
+\midrl
+Target & At least 60\% of uniform pixels colored olive, with no user input\\
+\botrl
+\end{tabular}
+\end{columns}
+\vspace{10pt}
+\smallnote{All numbers come from zero-shot runs at the start of the project (decisions 0003, 0005).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{1.  Background: colorizing in the Lab color space}
+\begin{columns}[c,onlytextwidth]
+\column{0.50\textwidth}
+\begin{itemize}\small\setlength{\itemsep}{5pt}
+\item The CIE Lab color space separates an image into \textbf{$L$} (lightness) and two color channels: \textbf{$a$} (green $\leftrightarrow$ red) and \textbf{$b$} (blue $\leftrightarrow$ yellow).
+\item A black-and-white photo already \emph{is} the $L$ channel, so the model only has to predict $a$ and $b$.
+\item The output keeps the input lightness, so the colorizer cannot alter edges, faces or text.
+\item The difficulty: one gray level fits many colors. Dark olive, navy and maroon have almost the same $L$, so the model needs context to choose.
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[blk,fill=gray!20,minimum width=2.0cm,minimum height=1.0cm] (L) at (0,0) {\small $L$\\lightness};
+  \node[blk,fill=stageC!15,draw=stageC,minimum width=2.4cm,minimum height=1.0cm] (G) at (3.1,0) {\small model\\$L \mapsto (a,b)$};
+  \node[blk,fill=white,minimum width=2.0cm,minimum height=1.0cm] (M) at (3.1,-2.0) {\small merge\\$(L,a,b)\rightarrow$ RGB};
+  \draw[arr] (L)--(G); \draw[arr] (G)--node[right,font=\scriptsize]{$a,b$}(M);
+  \draw[arr,stageR] (L.south) |- node[pos=0.25,left,font=\scriptsize,text=stageR]{$L$ unchanged} (M.west);
+  \begin{scope}[shift={(0.3,-3.6)}]
+    \shade[left color=green!60!black,right color=red!80!black] (-1.0,0) rectangle (1.0,0.22);
+    \node[font=\scriptsize,anchor=east] at (-1.05,0.11) {$a$};
+    \shade[left color=blue!70,right color=yellow!90!orange] (-1.0,-0.45) rectangle (1.0,-0.23);
+    \node[font=\scriptsize,anchor=east] at (-1.05,-0.34) {$b$};
+  \end{scope}
+  \node[font=\scriptsize,text=muted,anchor=west,text width=2.6cm] at (1.6,-3.75) {$a$: green--red\\$b$: blue--yellow};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+
+% =====================================================================
+% 2.2 DATA
+% =====================================================================
+\newcommand{\sstat}[2]{\begin{minipage}[t]{\linewidth}\centering{\color{hustred}\bfseries\Large #1}\\[1pt]{\scriptsize\color{muted}#2}\end{minipage}}
+\begin{frame}{2.  Data: how the model learns, and our Vietnamese photo set}
+\hd{How a colorizer is trained: no manual color labels are needed}
+\centering
+\begin{tikzpicture}[node distance=0.55cm]
+  \node[blk,fill=gray!8,minimum width=2.6cm] (a) {\textbf{1.} Take a real\\color photo};
+  \node[blk,fill=gray!20,right=of a,minimum width=2.6cm] (b) {\textbf{2.} Convert it to gray\\(keep only $L$)};
+  \node[blk,fill=stageC!15,draw=stageC,right=of b,minimum width=2.6cm] (c) {\textbf{3.} The model predicts\\the colors $(a,b)$};
+  \node[blk,fill=hustred!10,draw=hustred,right=of c,minimum width=2.9cm] (d) {\textbf{4.} Compare with the original\\colors; update the model};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}
+\par\vspace{8pt}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprl
+\hrow \textbf{Dataset} & \textbf{Content and use}\\
+\midrl
+COCO 2017 & 20{,}000 train / 4{,}794 test general photos; mixed in at 50\% so the model keeps general skills\\
+ViCoW & 4 Vietnamese color films; each film is held out in turn for testing\\
+\bestrow \textbf{VN (ours)} & 2{,}775 photos in 7 categories, split \emph{by event} so one event never appears in both train and test (2{,}165 / 156 / 454)\\
+Degraded test & 6 simulated damage types, plus 2 types never used in training (stain, vignette)\\
+\botrl
+\end{tabularx}
+\column{0.43\textwidth}
+\hd{Curation: ``better missing than wrong''}
+\begin{itemize}\scriptsize\setlength{\itemsep}{2pt}
+\item Automatic filters removed photos with unclear license, no real color, low resolution or duplicates (3{,}405 rejected in the first run).
+\item Six manual review rounds removed about 1{,}400 images; military photos were reviewed again (951 of 1{,}072 kept).
+\item Uniforms were labelled into 8 classes, giving 235 clean olive-uniform photos.
+\end{itemize}
+\end{columns}
+\vspace{9pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.24\textwidth}\sstat{2,775}{valid Vietnamese photos}
+\column{0.24\textwidth}\sstat{235}{clean olive-uniform photos}
+\column{0.24\textwidth}\sstat{35}{uniform masks, each checked by eye}
+\column{0.24\textwidth}\sstat{0 / 454}{test photos with a near-duplicate in training}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{2.  Background: the metrics we report}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X c@{}}
+\toprl
+\hrow \textbf{Metric} & \textbf{What it measures} & \textbf{Better}\\
+\midrl
+LPIPS & Perceptual distance to the ground truth, computed on deep network features & lower\\
+FID & Distance between the feature distributions of generated and real images (whole test set) & lower\\
+CF, $\Delta$CF & Colorfulness (Hasler--Süsstrunk) and its gap to the ground truth & $\Delta$CF lower\\
+\code{hue\_acc} & Share of clearly colored pixels (chroma $>15$) whose predicted hue is within $30^{\circ}$ of the true hue & higher\\
+\bestrow \textbf{Uniform accuracy} & \code{mask\_green\_acc}: share of uniform pixels, inside 35 hand-checked masks, predicted olive/green & higher\\
+PSNR-L, SSIM-L & Quality of the restored lightness (Stage R only) & higher\\
+95\% CI & Bootstrap: resample the test images 1{,}000 times and take the 2.5--97.5\% range & --\\
+\botrl
+\end{tabularx}
+\vspace{10pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\hd{Why not LPIPS alone?}
+{\footnotesize LPIPS and L1 reward pale, ``safe'' colors: on the Vietnamese films the gray image itself scores 0.173 and beats DDColor-large (0.194).\par}
+\column{0.48\textwidth}
+\hd{How we measure without color ground truth}
+{\footnotesize Test color photos are converted to gray and the prediction is compared with the original. Real archival photos have no color reference and are judged by eye.\par}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 3.1 PIPELINE
+% =====================================================================
+\begin{frame}[c]{3.  Pipeline: restore the lightness, then predict only the color}
+\centering
+\resizebox{0.86\linewidth}{!}{%
+\begin{tikzpicture}[node distance=0.3cm and 0.38cm]
+  \node[blk,fill=gray!15,minimum width=1.5cm] (in) {Damaged\\B/W photo};
+  \node[blk,fill=stageR!15,draw=stageR,right=of in,minimum width=2.6cm,minimum height=1.3cm] (R)
+       {\textbf{Stage R}\\NAFNet, 7.75M\\no GAN, residual on $L$};
+  \node[blk,fill=yellow!12,right=of R,minimum width=2.0cm,minimum height=1.3cm] (al)
+       {Archival tone\\alignment\\(if std$(L)>0.25$)};
+  \node[blk,fill=stageC!15,draw=stageC,right=of al,minimum width=3.2cm,minimum height=1.3cm] (C)
+       {\textbf{Stage C} (A2-VN v4)\\ResNet34 U-Net cGAN\\+ frozen CLIP (FiLM)\\+ self-attention};
+  \node[blk,fill=gray!8,right=of C,minimum width=1.6cm] (m) {Lab merge\\$(\hat L,\widehat{ab})$};
+  \node[blk,fill=gray!15,right=of m,minimum width=1.3cm] (out) {Color\\photo};
+  \draw[arr] (in)--(R); \draw[arr] (R)--node[above,font=\tiny]{$\hat L$}(al); \draw[arr] (al)--(C);
+  \draw[arr] (C)--node[above,font=\tiny]{$\widehat{ab}$}(m); \draw[arr] (m)--(out);
+  \draw[arr,stageR] (R.south) -- ++(0,-0.55) -| node[pos=0.25,below,font=\tiny,text=stageR]{the restored lightness $\hat L$ is reused unchanged: faces and text are never redrawn} (m.south);
+\end{tikzpicture}}
+\vspace{4pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\hd{\textcolor{stageR}{Stage R: restoration}}
+{\footnotesize Removes scratches, dust and fading from the gray image. It uses pixel, edge and perceptual losses but \textbf{no adversarial loss}, so it cannot invent wrinkles, insignia or text. 10\% of training images are clean, so clean photos pass almost unchanged.\par}
+\column{0.33\textwidth}
+\hd{\textcolor{stageC}{Stage C: colorization}}
+{\footnotesize Predicts the two color channels $ab$ from the restored gray image. It follows the pix2pix recipe (U-Net generator, $70{\times}70$ PatchGAN, L1 loss), with a pretrained encoder, Vietnamese training data and CLIP scene context.\par}
+\column{0.31\textwidth}
+\hd{Archival tone alignment}
+{\footnotesize For very high-contrast prints (std$(L)>0.25$), the contrast of the Stage C input only is reduced; the colors are then combined with the sharp $\hat L$. Normal photos are not affected.\par}
+\end{columns}
+\vspace{2pt}
+\smallnote{Final system = decision 0019: Stage R (\code{R\_best.pt}) + Stage C v4 with CLIP and self-attention. We present Stage C first (section 4, developed first), then Stage R (section 5).}
+\end{frame}
+
+
+{\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{bg_title.png}}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,c]
+\vspace*{0.4cm}
+\hspace*{0.2cm}{\color{hustred}\bfseries\fontsize{40}{46}\selectfont Stage C}
+\end{frame}}
+
+% ---------------------------------------------------------------------
+\begin{frame}{4.  Background: pix2pix, a conditional GAN}
+\begin{columns}[c,onlytextwidth]
+\column{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[blk,fill=gray!20,minimum width=1.3cm] (x) at (0,0) {\small gray $L$};
+  \node[blk,fill=stageC!15,draw=stageC,minimum width=2.4cm,minimum height=1.1cm] (G) at (2.6,0) {\small \textbf{Generator G}\\U-Net + skips};
+  \node[blk,fill=white,minimum width=1.3cm] (y) at (5.2,0) {\small fake $ab$};
+  \node[blk,fill=white,minimum width=1.3cm] (r) at (5.2,-1.3) {\small real $ab$};
+  \node[blk,fill=hustred!10,draw=hustred,minimum width=2.4cm,minimum height=1.1cm] (D) at (2.6,-2.6) {\small \textbf{Discriminator D}\\PatchGAN $70{\times}70$};
+  \node[font=\scriptsize,text=hustred,align=center] (o) at (2.6,-3.75) {real or fake? (per patch)};
+  \draw[arr] (x)--(G); \draw[arr] (G)--(y);
+  \draw[arr] (y.east) -- ++(0.25,0) |- ([yshift=5pt]D.east);
+  \draw[arr] (r.south) |- ([yshift=-5pt]D.east);
+  \draw[arr] (x.south) |- (D.west);
+  \draw[arr,hustred] (D)--(o);
+\end{tikzpicture}
+\column{0.48\textwidth}
+\begin{itemize}\small\setlength{\itemsep}{4pt}
+\item The \textbf{generator G} maps the gray image to colors; skip connections carry fine detail from input to output.
+\item The \textbf{discriminator D} sees the gray input with real or generated colors and judges each $70{\times}70$ patch.
+\item Loss: $\mathcal L_G = \mathcal L_{\mathrm{cGAN}} + 100\,\|\widehat{ab}-ab\|_1$; from A2 on, $+\,45\,\mathcal L_{\mathrm{VGG}}$.
+\item L1 alone converges to the average color (pale); the GAN term pushes towards vivid, realistic colors.
+\item \textbf{NoGAN warm-up}: G is first trained without D, then the GAN term is added.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 4.1 AXIS A TABLE
+% =====================================================================
+\begin{frame}{4.  Stage C base model: from pix2pix to A2}
+\centering
+{\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{7pt}%
+\begin{tabular}{@{}lrrccc@{}}
+\toprl
+\hrow \textbf{Model} & \textbf{Params} & \textbf{T4 ms} & \textbf{LPIPS}\down & \textbf{FID}\down & \textbf{CF}\\
+\midrl
+Gray input & -- & 8 & 0.230 & 32.7 & 0.1\\
+A0 pix2pix (seed 1/2) & 54.4M & 18 & 0.192/0.193 & 18.4/20.8 & 25.4/21.1\\
+A1 + pretrained ResNet34 + warm-up & 24.5M & 27 & 0.187 & 13.8 & 39.6\\
+\bestrow \textbf{A2 + perceptual loss (seed 1/2)} & 24.5M & 21 & 0.168/0.168 & \textbf{10.1/10.3} & 39.5/39.6\\
+A3 + colorfulness loss & 24.5M & 25 & 0.175 & 10.4 & 44.1\\
+A4 spectral norm, no D batch-norm & 24.5M & 22 & \textbf{0.153}/0.153 & 12.4/12.1 & 26.4/27.0\\
+\midrl
+DDColor-tiny & 55.0M & 142 & 0.152 & 10.6 & 42.6\\
+DDColor-large & 227.9M & 284 & 0.138 & 9.2 & 42.2\\
+\botrl
+\end{tabular}\par}
+\par\vspace{1pt}\smallnote{FID on clean COCO test; LPIPS on ViCoW, averaged over the 4 films. Ground-truth colorfulness (CF): 43.6.}
+\par\vspace{3pt}{\footnotesize\color{hustred}\bfseries Method: one change per step; two seeds differ by $\pm$2.4 FID, so smaller gaps are not counted as gains.\par}
+\vspace{2pt}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+\item \textbf{A0}, the original pix2pix, produces \textbf{pale} colors (CF 21--25 vs.\ 43.6).
+\item \textbf{A1}: a pretrained ResNet34 encoder and a warm-up phase without the discriminator remove the paleness.
+\end{itemize}
+\column{0.48\textwidth}
+\begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+\item \textbf{A2} adds a perceptual loss and reaches DDColor-tiny's FID with \textbf{2.2$\times$ fewer} parameters and \textbf{6.7$\times$ faster} inference. A2 is our base model.
+\item A3 and A4 were rejected: A4 has the best LPIPS but looks gray, so \alert{LPIPS rewards pale outputs}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 4.2 AXIS A IMAGES
+% =====================================================================
+\begin{frame}{4.  Stage C base model: A0 to A4 on the same film frames}
+\centering
+\gridlabels{7}{0.88\linewidth}{Ground truth & A0 & A1 & A2 & A3 & A4 & DDColor-large}
+\includegraphics[width=0.88\linewidth]{fig02_vicow_rows.jpg}\\[6pt]
+\raggedright
+\begin{columns}[c,onlytextwidth]
+\column{0.52\textwidth}
+\begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+\item Frames from Vietnamese color films (ViCoW), not seen during training; one column per model.
+\item A0 is pale; A1 and A2 bring back saturated colors.
+\item A4 looks gray although its LPIPS is the best (0.153).
+\end{itemize}
+\column{0.44\textwidth}
+\begin{tikzpicture}
+\node[fill=hustred!8,draw=hustred,line width=0.8pt,rounded corners=4pt,inner sep=6pt,text width=0.92\linewidth,align=left]{%
+{\color{hustred}\bfseries\small $\Rightarrow$ Insight}\\[2pt]
+{\footnotesize None of the models trained only on COCO colors the uniforms olive. This motivates adapting Stage C to Vietnamese data.}};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 4.3 FAILURES + AUDIT
+% =====================================================================
+\begin{frame}{4.  Stage C on Vietnamese data: what failed, and what fixed it}
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\hd{First attempts}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}
+\toprl
+\hrow \textbf{Attempt} & \textbf{Outcome}\\
+\midrl
+v1: Vietnamese films only & Good on films, but forgets general photos (COCO FID 10.1$\rightarrow$24--29)\\
+v2: + VN photos + 50\% COCO & No forgetting; better on 6 of 7 VN categories, but uniforms stay brown or blue\\
+C1: re-weighted L1 loss & No effect (green is already common in foliage)\\
+C2: 529-bin color classifier & Uniform accuracy 0.203$\rightarrow$0.335, but COCO FID worsens to 14.7\\
+C3--C4: oversampling uniforms & GAN training collapses (D loss 0.70$\rightarrow$0.13)\\
+C5--C6: training without GAN & Stable, but colors half as vivid (CF 23 vs.\ 47)\\
+\botrl
+\end{tabularx}
+\column{0.42\textwidth}
+\hd{Decision 0013: stop tuning losses, audit the pipeline}
+\begin{enumerate}\scriptsize\setlength{\itemsep}{3pt}
+\item \textbf{Pre-processing mismatch.} At test time photos were squeezed to $256{\times}256$, while training used crops that keep the aspect ratio. Matching the two gave +0.02 to +0.07 hue accuracy without retraining.
+\item \textbf{Noisy data.} 34\% of the first uniform set had almost no green pixels, and uniforms were only about 0.1\% of training pixels.
+\item \textbf{Checkpoint selection} by L1 loss preferred pale checkpoints.
+\item \textbf{Metric.} The green metric also counted foliage; we replaced it with 35 hand-checked uniform masks.
+\end{enumerate}
+\vspace{6pt}
+{\small\color{hustred}\bfseries Lesson: clean, task-specific data beats loss engineering.\par}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 4.4 A2 -> v4 TABLE
+% =====================================================================
+\begin{frame}{4.  Stage C on Vietnamese data: uniform accuracy 0.050 $\rightarrow$ 0.602}
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{5pt}%
+\begin{tabular}{@{}lrrcccc@{}}
+\toprl
+\hrow \textbf{Model} (automatic) & \textbf{Params} & \textbf{T4 ms} & \textbf{COCO FID}\down & \textbf{ViCoW LPIPS}\down & \textbf{VN hue}\up & \textbf{Uniform acc.}\up\ [95\% CI]\\
+\midrl
+A2 (COCO only) & 24.5M & 21.0 & 10.40 & 0.262 & 0.463 & 0.050 [0.028, 0.078]\\
+v2 (VN + 50\% COCO, noisy data) & 24.5M & 23.3 & 11.62 & 0.157 & 0.517 & 0.115 [0.076, 0.163]\\
+v3 clean data, EMA & 24.5M & 27.1 & 10.58 & 0.173 & 0.520 & 0.198 [0.142, 0.261]\\
+v3 + olive uniforms $\times$2 (v3oliu2x), EMA & 24.5M & 27.1 & 10.75 & 0.176 & 0.527 & 0.419 [0.338, 0.511]\\
+\bestrow \textbf{v4 CLIP + self-attention, EMA} & 25.6M & 31.0 & 11.14 & 0.163 & 0.573 & \textbf{0.602} [0.527, 0.686]\\
+\botrl
+\end{tabular}}
+\par\vspace{2pt}\smallnote{Fold \emph{video2}, clean inputs. Uniform accuracy (\code{mask\_green\_acc}) on 35 masked olive-uniform test photos.}
+\vspace{12pt}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\hd{v3: clean data}
+\begin{itemize}\small\setlength{\itemsep}{3pt}
+\item The 178 clean olive-uniform photos are repeated twice per epoch, with light augmentation and EMA weights.
+\item Uniform accuracy is almost 4$\times$ that of v2, with non-overlapping confidence intervals.
+\end{itemize}
+\column{0.49\textwidth}
+\hd{v4: scene context from CLIP}
+\begin{itemize}\small\setlength{\itemsep}{3pt}
+\item A frozen CLIP ViT-B/16 informs the encoder through \textbf{zero-initialised FiLM}, so training starts exactly from v3.
+\item Cost: +1.10M parameters and \textbf{+3.9 ms} per image; the 0.60 target is reached.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 4.5 CLIP VISUALS
+% =====================================================================
+\begin{frame}{4.  Stage C with CLIP context: why scene context helps}
+\begin{columns}[c,onlytextwidth]
+\column{0.48\textwidth}
+\centering
+\gridlabels{5}{\linewidth}{GT & v3oliu2x & v4 best & v4 EMA & v4 final}
+\includegraphics[width=\linewidth,height=5.75cm,keepaspectratio]{crop_fig13.jpg}
+\column{0.48\textwidth}
+\begin{itemize}\small\setlength{\itemsep}{3pt}
+\item v3 sees only a local window: indoor uniforms drift to navy, and the two shoulders of one jacket can get different colors.
+\item v4 adds scene context from CLIP, so the whole uniform becomes olive consistently.
+\end{itemize}
+\vspace{8pt}
+\hd{Hue accuracy\up\ per Vietnamese category}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprl
+\hrow \textbf{Category} & \textbf{v3oliu2x} & \textbf{v4} & $\boldsymbol{\Delta}$\\
+\midrl
+Historical artifacts & 0.517 & 0.625 & \textbf{+0.108}\\
+Streets, architecture & 0.494 & 0.575 & +0.081\\
+Flags and emblems & 0.643 & 0.715 & +0.072\\
+People, portraits & 0.438 & 0.488 & +0.050\\
+Military uniforms (clean) & 0.448 & 0.475 & +0.027\\
+\botrl
+\end{tabular}
+\par\vspace{2pt}\smallnote{v4 improves all 8 categories (5 shown).}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{4.  Background: CLIP, FiLM, self-attention}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\hd{\textcolor{clipc}{CLIP}}
+{\footnotesize An image encoder and a text encoder trained together on image--caption pairs, so image features describe the scene (``soldiers in a hall'', ``rice field'').\par\vspace{4pt}
+We use only the \textbf{frozen image encoder} (ViT-B/16): one global token (768-d) and a $14{\times}14$ grid of patch features. No text is generated.\par}
+\column{0.32\textwidth}
+\hd{\textcolor{clipc}{FiLM}}
+{\footnotesize Feature-wise modulation: CLIP features predict a scale $\gamma$ and a shift $\beta$ for each CNN channel:\par
+\[\mathbf F' = \mathbf F\odot(1+\gamma) + \beta\]
+\textbf{Zero-init}: $\gamma=\beta=0$ at the start, so v4 begins exactly as v3 and cannot start worse.\par}
+\column{0.32\textwidth}
+\hd{\textcolor{stageC}{Self-attention}}
+{\footnotesize Every position of the feature map can look at every other position, so the left and right shoulder of one jacket receive the same color.\par\vspace{4pt}
+A CNN alone sees only a local window, which is why v3 split some uniforms into two colors.\par}
+\end{columns}
+\vspace{14pt}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[blk,fill=gray!20] (g) at (0,0) {gray image};
+  \node[blk,fill=clipc!12,draw=clipc] (c) at (3,0) {CLIP (frozen)};
+  \node[blk,fill=clipc!25,draw=clipc] (f) at (6,0) {FiLM $\gamma,\beta$};
+  \node[blk,fill=stageC!15,draw=stageC] (u) at (9.4,0) {U-Net features at $/16$, $/32$};
+  \draw[arr] (g)--(c); \draw[arr] (c)--(f); \draw[arr] (f)--(u);
+\end{tikzpicture}
+\end{frame}
+
+{\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{bg_title.png}}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,c]
+\vspace*{0.4cm}
+\hspace*{0.2cm}{\color{hustred}\bfseries\fontsize{40}{46}\selectfont Stage R}
+\end{frame}}
+
+% =====================================================================
+% 5.1 STAGE R
+% =====================================================================
+\begin{frame}{5.  Stage R results: restoration lowers FID on damaged photos by 8.6 points}
+\begin{columns}[T,onlytextwidth]
+\column{0.57\textwidth}
+\hd{2$\times$2 ablation: with or without Stage R, C trained on clean or damaged photos}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{@{}lccccc@{}}
+\toprl
+\hrow & \multicolumn{3}{c}{\textbf{Damaged inputs}} & \multicolumn{2}{c}{\textbf{Clean inputs}}\\
+\hrow \textbf{Configuration} & \textbf{COCO FID}\down & \textbf{ViCoW LPIPS}\down & \textbf{Unif. acc.}\up & \textbf{COCO FID}\down & \textbf{Unif. acc.}\up\\
+\midrl
+DDColor-large & 49.20 & -- & -- & 9.20 & --\\
+C\textsubscript{clean} & 50.49 & 0.495 & 0.187 & 10.75 & 0.419\\
+C\textsubscript{deg} & 48.05 & 0.497 & 0.262 & 12.19 & 0.320\\
+\bestrow \textbf{R + C\textsubscript{clean} (deployed)} & 41.92 & \textbf{0.316} & 0.283 & 11.02 & \textbf{0.419}\\
+R + C\textsubscript{deg} & \textbf{39.32} & 0.327 & \textbf{0.321} & 12.28 & 0.324\\
+\botrl
+\end{tabular}}
+\par\vspace{1pt}\smallnote{Stage C = v3oliu2x in this study. C\textsubscript{deg}: Stage C trained with 50\% damaged inputs.}
+\vspace{3pt}
+\begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+\item Training Stage C on damaged photos alone helps little (FID 50.49 $\rightarrow$ 48.05): scratches remain in the lightness, which is copied to the output.
+\item Adding Stage R: FID 50.49 $\rightarrow$ \textbf{41.92} with the deployed C\textsubscript{clean}, and 39.32 with C\textsubscript{deg}; both beat DDColor-large (49.20).
+\item On damage never seen in training (stain, vignette), Stage R still improves lightness PSNR by +1.75 to +3.00 dB.
+\item We deploy \textbf{R + C\textsubscript{clean}} because it keeps the accuracy on clean photos (0.419 vs.\ 0.324).
+\end{itemize}
+\column{0.39\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=4.9cm,keepaspectratio]{crop_fig08.jpg}\\[2pt]
+\smallnote{Left column: simulated scratches, dust, grain and fading on film frames. Stage R removes the damage without changing faces.}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{5.  Background: why Stage R invents no details}
+\begin{columns}[c,onlytextwidth]
+\column{0.52\textwidth}
+\begin{itemize}\small\setlength{\itemsep}{5pt}
+\item \textbf{NAFNet}: a light U-shaped restoration network (encoder, middle, decoder, skip connections) built from simple blocks without classic nonlinear activations.
+\item \textbf{Residual}: it predicts only a correction, $\hat L = L_{\mathrm{deg}} + f_\phi(L_{\mathrm{deg}})$, so a clean photo needs almost no change.
+\item \textbf{Losses}: Charbonnier (robust L1) + Sobel (edges) + VGG (perceptual). A GAN loss would reward realistic-looking texture even where the photo has none, so it is left out.
+\item \textbf{Training damage}: blur, fading, grain, scratches, dust and JPEG artifacts on 90\% of images; 10\% stay clean.
+\end{itemize}
+\column{0.44\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[blk,fill=gray!20,minimum width=1.4cm] (in) at (0,0) {\small $L_{\mathrm{deg}}$};
+  \node[blk,fill=stageR!15,draw=stageR,minimum width=2.2cm,minimum height=1.1cm] (n) at (2.4,-1.5) {\small NAFNet $f_\phi$\\7.75M};
+  \node[draw,circle,inner sep=1pt] (p) at (4.6,0) {$+$};
+  \node[blk,fill=gray!8,minimum width=1.0cm] (o) at (5.7,0) {\small $\hat L$};
+  \draw[arr] (in.south) |- (n.west);
+  \draw[arr] (n.east) -| node[pos=0.3,below,font=\scriptsize]{correction} (p.south);
+  \draw[arr,stageR] (in) -- node[above,font=\scriptsize,text=stageR]{identity} (p);
+  \draw[arr] (p)--(o);
+\end{tikzpicture}}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 7.1 KEY RESULTS
+% =====================================================================
+\newcommand{\rcard}[3]{%
+  {\setlength{\fboxsep}{2pt}\colorbox{best}{\begin{minipage}[t][1.6cm][t]{0.97\linewidth}\centering\vspace{5pt}
+    {\color{hustred}\bfseries\large #1\par}\vspace{4pt}
+    {\bfseries\scriptsize #2\par}\vspace{4pt}
+    {\scriptsize #3\par}
+  \end{minipage}}}}
+\begin{frame}{6.  Key results: what the final system achieves}
+\begin{columns}[T,onlytextwidth]
+\column{0.25\textwidth}\centering\rcard{0.050 $\rightarrow$ 0.602}{Uniform accuracy, automatic}{Target 0.60 reached}
+\column{0.25\textwidth}\centering\rcard{8 / 8}{Vietnamese categories}{Higher hue accuracy with v4}
+\column{0.25\textwidth}\centering\rcard{50.49 $\rightarrow$ 41.92}{FID on damaged photos\down}{With Stage R (deployed)}
+\column{0.25\textwidth}\centering\rcard{31 ms}{per image on a T4 GPU}{4.5$\times$ faster than DDColor-tiny}
+\end{columns}
+\par\vspace{8pt}
+\raggedright
+\begin{columns}[c,onlytextwidth]
+\column{0.56\textwidth}
+\centering\includegraphics[width=\linewidth,height=3.4cm,keepaspectratio]{chart01_uniform_progression_auto.png}
+\column{0.40\textwidth}
+\hd{Trade-offs}
+\begin{itemize}\scriptsize\setlength{\itemsep}{3pt}
+\item General photos stay close to the base model: COCO FID 10.40 (A2) $\rightarrow$ 11.14 (v4).
+\item Hue accuracy on the Vietnamese test set rises from 0.463 (A2) to 0.573 (v4).
+\item The best FID on damaged photos (39.32) needs a Stage C trained on damage, which lowers clean-photo accuracy, so it is not deployed.
+\end{itemize}
+\end{columns}
+\vspace{2pt}
+\smallnote{Fold \emph{video2}, clean inputs, except the damaged-photo FID (COCO, Stage C = v3oliu2x).}
+\end{frame}
+
+% =====================================================================
+% 7.2 DDCOLOR
+% =====================================================================
+\begin{frame}{6.  Comparison with DDColor: fine-tuned on the same data}
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{5pt}%
+\begin{tabular}{@{}lrrcccc@{}}
+\toprl
+\hrow \textbf{Model} & \textbf{Params} & \textbf{T4 ms} & \textbf{COCO FID}\down & \textbf{ViCoW LPIPS}\down & \textbf{VN hue}\up\ / \textbf{CF} & \textbf{Uniform acc.}\up\ [95\% CI]\\
+\midrl
+DDColor-tiny (512) & 55.0M & 141.7 & 10.58 & 0.226 & \textbf{0.606} / 42.8 & 0.081 [0.042, 0.130]\\
+DDColor-VN EMA (256) & 55.0M & 43.9 & \textbf{9.87} & \textbf{0.148} & 0.565 / 29.4 & 0.074 [0.028, 0.131]\\
+DDColor-VN EMA (512) & 55.0M & 139.7 & 11.26 & 0.157 & 0.588 / 26.5 & 0.091 [0.044, 0.148]\\
+\bestrow \textbf{v4 CLIP EMA (ours)} & 25.6M & 31.0 & 11.14 & 0.163 & 0.573 / 46.1 & \textbf{0.602} [0.527, 0.686]\\
+\botrl
+\end{tabular}}
+\par\vspace{2pt}\smallnote{Fold \emph{video2}, clean inputs. Ground-truth CF: 47.7 on the VN clean test set. DDColor-VN = DDColor-tiny fine-tuned on our data.}
+\vspace{4pt}
+\raggedright
+\begin{columns}[c,onlytextwidth]
+\column{0.46\textwidth}
+\begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+\item Fine-tuned DDColor no longer paints uniforms blue and has the best FID and ViCoW LPIPS, but its colors become \textbf{pale} (CF 29.4 vs.\ 47.7) and uniform accuracy stays at 0.07--0.09.
+\item Likely cause: with our loss weights, L1 + perceptual ($\sim$13.5) is about 100$\times$ the GAN term ($\sim$0.135). This reflects our recipe, not a limit of DDColor.
+\item v4 is \textbf{4.5$\times$ faster} than DDColor at 512 px, with 2.2$\times$ fewer trainable parameters.
+\end{itemize}
+\column{0.50\textwidth}
+\centering\includegraphics[width=\linewidth,height=3.3cm,keepaspectratio]{chart04_speed_vs_accuracy_pareto_auto.png}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 7.3 VISUAL AUDIT
+% =====================================================================
+\newcommand{\vstrip}[2]{\includegraphics[width=\linewidth,height=1.4cm,keepaspectratio]{visual/#1}\\[0pt]{\scriptsize #2}\\[4pt]}
+\begin{frame}{6.  Visual audit: where the automatic model works or fails}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\centering
+{\color{stageC}\bfseries\small Works well}\\[2pt]
+\gridlabels{3}{\linewidth}{Gray & Model & Ground truth}
+\vstrip{vn_best_07_nong_thon_tv1_1686.jpg}{Rice terraces: hue 0.99, LPIPS 0.065}
+\vstrip{vn_best_01_bodoi_oliu_tv1_3483.jpg}{Officers in clear light: uniform accuracy 0.92}
+\vstrip{vn_best_10_co_bieu_tuong_tv1_1160.jpg}{Flag with a fixed symbolic color: hue 0.95}
+\column{0.48\textwidth}
+\centering
+{\color{failc}\bfseries\small Fails}\\[2pt]
+\gridlabels{3}{\linewidth}{Gray & Model & Ground truth}
+\vstrip{vn_worst_04_haiquan_trang_tv3_3200.jpg}{Dark plain backdrop $\rightarrow$ blue: LPIPS 0.441}
+\vstrip{vn_worst_02_bodoi_oliu_tv1_3502.jpg}{Small soldiers in a red hall: uniform accuracy 0.04}
+\vstrip{vn_worst_09_trang_phuc_tv1_0866.jpg}{Red \emph{áo dài} $\rightarrow$ pink (the color cannot be inferred from gray)}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{6.  Usage guide: what to expect for each type of photo}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprl
+\hrow \textbf{Input photo} & \textbf{Recommended use}\\
+\midrl
+Landscapes, rural scenes, wooden artifacts, clearly lit soldiers, white/black \emph{áo dài} & \textbf{Automatic}\\
+Old high-contrast prints (1940s--1970s), burnt highlights & Tone alignment + flip-TTA; Stage R if scratched\\
+Distant soldiers, red or leafy surroundings, white navy uniforms, camouflage & \textbf{Weak case}: check the uniform color by eye (accuracy down to 0.02--0.04)\\
+Colored clothing, multi-stripe flags and medals, carpets, signs & \textbf{Plausible, not reliable}: not historical fact\\
+\botrl
+\end{tabularx}
+\vspace{12pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\hd{Real errors}
+{\footnotesize Harsh archival contrast, dark plain backdrops, small subjects in dominant surroundings, fire, metal, camouflage.\par}
+\column{0.48\textwidth}
+\hd{Different but still natural}
+{\footnotesize Colored clothing, Vietnamese context priors (red table cloths), film color grading on ViCoW. The error grows with the colorfulness of the ground truth: corr($\Delta E_{ab}$, CF\textsubscript{gt}) = +0.65 (VN), +0.60 (ViCoW), +0.70 (COCO).\par}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 8.1 ARCHIVAL + DEMO
+% =====================================================================
+\begin{frame}{7.  Real photos and demo: an archival portrait, the Gradio app}
+\centering
+\includegraphics[width=0.5\linewidth]{fig16_archival_auto.jpg}\\[2pt]
+\smallnote{(a) 1940s--1950s portrait, std$(L)=0.309$, 4.6\% clipped pixels; (b) raw v4: neon cyan/yellow; (c) + tone alignment + flip-TTA, automatic. Qualitative only: no ground truth.}
+\vspace{5pt}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\hd{Archival tone alignment}
+{\footnotesize When a photo has very high contrast (std$(L)>0.25$), we reduce the contrast of the image fed to Stage C only (target std 0.215), then combine the predicted colors with the original sharp lightness $\hat L$. No retraining is needed, and normal photos are not affected.\par}
+\column{0.48\textwidth}
+\hd{Gradio demo}
+{\footnotesize Before/after slider; switches for Stage R, tone alignment and flip test-time augmentation; inference size 256--512 px. Checkpoints: 31.1 MB + 109.0 MB. About \textbf{320 ms} per image on an Apple-silicon laptop.\par}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 8.2 LIMITATIONS + LESSONS
+% =====================================================================
+\begin{frame}{7.  Limitations and lessons learned}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\hd{Limitations}
+\begin{itemize}\small\setlength{\itemsep}{4pt}
+\item The later stages were evaluated on \textbf{one fold and one seed} (limited GPU budget).
+\item Real archives have \textbf{no color ground truth}; a user study has not been done yet.
+\item Stage R learned \textbf{simulated} damage; real tears and halftone printing are not modelled.
+\item Color ambiguity and dataset priors (red table cloths); small objects, fire, metal and camouflage remain weak.
+\item The DDColor-VN result depends on our loss weights.
+\end{itemize}
+\vspace{5pt}
+{\small\color{hustred} A colorized photo is a \emph{plausible reconstruction}, not a historical record; the demo states this.\par}
+\column{0.49\textwidth}
+\hd{Lessons}
+\begin{enumerate}\small\setlength{\itemsep}{4pt}
+\item \textbf{Clean, task-specific data beats loss engineering.}
+\item \textbf{Do not trust LPIPS or L1 alone}: both reward pale outputs.
+\item \textbf{Inference must match training} pre-processing (up to +0.07 hue accuracy for free).
+\item \textbf{Separate restoration from colorization}: a GAN-free Stage R lowers FID on damaged photos by 8.6--11.2 points.
+\item \textbf{Use a vision-language model's features, not its text}: frozen CLIP features, no generated captions.
+\item \textbf{Real archival film is a different distribution}: harsh contrast needs tone alignment.
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 8.3 CONCLUSION
+% =====================================================================
+\begin{frame}[c]{7.  Conclusion}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\hd{What we built}
+\begin{itemize}\small\setlength{\itemsep}{5pt}
+\item A two-stage system in Lab space: a GAN-free restorer (Stage R) and a colorizer adapted to Vietnamese photos with frozen CLIP context (Stage C).
+\item Archival tone alignment that removes neon blotches on 1940s prints without retraining.
+\item A curated Vietnamese dataset with 35 hand-checked uniform masks, and a visual audit of where the automatic model works or fails.
+\end{itemize}
+\column{0.48\textwidth}
+\hd{What it achieves}
+\begin{itemize}\small\setlength{\itemsep}{5pt}
+\item Uniform accuracy \textbf{0.050 $\rightarrow$ 0.602}, fully automatic (target 0.60).
+\item FID on damaged photos \textbf{50.49 $\rightarrow$ 41.92} with Stage R, better than DDColor-large (49.20).
+\item \textbf{31 ms} per image on a T4 GPU, 4.5$\times$ faster than DDColor-tiny.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 17. THANK YOU
+% =====================================================================
+{\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{bg_title.png}}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,c]
+\vspace*{0.4cm}
+\hspace*{0.2cm}{\color{hustred}\bfseries\fontsize{40}{46}\selectfont Thank you!}
+\end{frame}}
+
+% =====================================================================
+% BACKUP SLIDES
+% =====================================================================
+\appendix
+\begin{frame}{B1.  Backup: zero-shot baselines per Vietnamese film}
+\backuptag
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprl
+\hrow \textbf{Film} (frames) & \textbf{Gray input} & \textbf{DDColor-tiny} & \textbf{DDColor-large} & \textbf{CF gt $\rightarrow$ large}\\
+\midrl
+video1 \emph{Những người viết huyền thoại} (700) & \textbf{0.164} & 0.203 & 0.185 & 17.2$\rightarrow$31.2\\
+video2 \emph{Vào Nam ra Bắc} (535) & \textbf{0.193} & 0.226 & 0.217 & 29.5$\rightarrow$40.4\\
+video3 \emph{Mùi cỏ cháy} (225) & \textbf{0.168} & 0.210 & 0.182 & 22.8$\rightarrow$32.4\\
+video4 \emph{Hà Nội 12 ngày đêm} (436) & \textbf{0.167} & 0.210 & 0.188 & 24.7$\rightarrow$46.6\\
+\midrl
+Mean & \textbf{0.173} & 0.212 & 0.194 & --\\
+\botrl
+\end{tabular}
+\par\vspace{8pt}\smallnote{LPIPS\down. On every film both DDColor models are worse than the gray input and far more colorful than the film itself.}
+\end{frame}
+
+\begin{frame}{B2.  Backup: first adaptation, v1 and v2}
+\backuptag
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprl
+\hrow \textbf{Test set} & \textbf{Gray} & \textbf{A2} & \textbf{v1 (ViCoW)} & \textbf{v2 (+VN +COCO)}\\
+\midrl
+COCO FID\down & 32.7 & 10.1 & 24--29 & \textbf{10.2--10.4}\\
+COCO LPIPS\down & 0.230 & 0.168 & 0.195--0.220 & \textbf{0.166--0.171}\\
+Held-out film LPIPS\down & 0.173 & 0.224 & \textbf{0.168} & 0.185\\
+VN test LPIPS\down & 0.252 & 0.196 & 0.225 & \textbf{0.182}\\
+VN CF (gt 47.1) & 0.0 & 38.4 & 19.8 & \textbf{41.6}\\
+\botrl
+\end{tabular}
+\par\vspace{8pt}\smallnote{Mean over the 4 leave-one-film-out folds. VN test: 389 photos of the first collection.}
+\end{frame}
+
+\begin{frame}{B3.  Backup: Stage R on seen vs.\ held-out damage}
+\backuptag
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{5pt}%
+\begin{tabular}{@{}lcccccc@{}}
+\toprl
+\hrow & \multicolumn{3}{c}{\textbf{Seen damage only}} & \multicolumn{3}{c}{\textbf{With held-out stain / vignette}}\\
+\hrow \textbf{Test set} ($n$ seen / held-out) & PSNR-L (dB)\up & SSIM-L\up & LPIPS\down & PSNR-L (dB)\up & SSIM-L\up & LPIPS\down\\
+\midrl
+COCO (1{,}189 / 3{,}605) & 21.49$\rightarrow$26.04 & 0.703$\rightarrow$0.822 & 0.447$\rightarrow$0.344 & 19.04$\rightarrow$21.00 & 0.670$\rightarrow$0.777 & 0.475$\rightarrow$0.375\\
+ViCoW \emph{video2} (121 / 414) & 20.73$\rightarrow$27.99 & 0.665$\rightarrow$0.857 & 0.526$\rightarrow$0.303 & 19.31$\rightarrow$22.31 & 0.685$\rightarrow$0.811 & 0.486$\rightarrow$0.319\\
+VN clean test (118 / 316) & 21.82$\rightarrow$26.13 & 0.721$\rightarrow$0.837 & 0.439$\rightarrow$0.339 & 18.88$\rightarrow$20.63 & 0.692$\rightarrow$0.795 & 0.482$\rightarrow$0.375\\
+\botrl
+\end{tabular}}
+\par\vspace{3pt}\smallnote{C\textsubscript{clean} $\rightarrow$ R + C\textsubscript{clean}. Stage R trained 3.0 h on 23{,}270 images; on clean inputs it is almost an identity (42.6--49.5 dB).}
+\vspace{6pt}
+\includegraphics[width=0.5\linewidth]{chart02_axis_b_2x2_degraded.png}
+\end{frame}
+
+\begin{frame}{B4.  Backup: compute budget and ViCoW folds}
+\backuptag
+\begin{columns}[T,onlytextwidth]
+\column{0.50\textwidth}
+\hd{Recorded GPU time of the main runs (T4 GPU)}
+\footnotesize
+\begin{tabular}{@{}lllr@{}}
+\toprl
+\hrow \textbf{Dec.} & \textbf{Run} & \textbf{Purpose} & \textbf{GPU-h}\\
+\midrl
+0005 & A0, 2 seeds & noise floor & 8.0\\
+0012 & color fix r1--r3 & C1--C6 (failed) & 7.5\\
+0013 & re-benchmark & pipeline audit & 1.2\\
+0015 & v3-clean & clean data + masks & 3.19\\
+0016 & Stage R 2$\times$2 & restoration & 6.5\\
+0018 & DDColor-VN & fair baseline & 2.15\\
+0019 & v4-clip & final model & 1.52\\
+\midrl
+ & \multicolumn{2}{l}{\textbf{Total of listed runs}} & \textbf{30.1}\\
+\botrl
+\end{tabular}
+\column{0.46\textwidth}
+\hd{ViCoW leave-one-film-out folds (frames)}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprl
+\hrow \textbf{Test film} & \textbf{Train} & \textbf{Val} & \textbf{Test}\\
+\midrl
+video1 & 1{,}077 & 119 & 700\\
+\bestrow video2 (main) & 1{,}225 & 136 & 535\\
+video3 & 1{,}504 & 167 & 225\\
+video4 & 1{,}314 & 146 & 436\\
+\botrl
+\end{tabular}
+\par\vspace{6pt}\smallnote{The official random frame split leaks near-identical frames, so we hold out one whole film.}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+% 2.1 WORKING METHOD
+% =====================================================================
+\begin{frame}{B5.  Backup: working method, one change at a time, measured against noise}
+\backuptag
+\begin{columns}[c,onlytextwidth]
+\column{0.60\textwidth}
+\hd{Four working rules (decision 0001)}
+\begin{itemize}\small\setlength{\itemsep}{6pt}
+\item \textbf{One change per experiment}, so that every gain or loss can be traced to its cause.
+\item \textbf{Measure the noise first.} Training pix2pix A0 twice with different seeds changes COCO FID by $\pm2.4$ and LPIPS by $\pm0.001$; smaller differences are not reported as improvements.
+\item \textbf{Record every decision.} 19 decision records store the configuration, results and sample images, including failed attempts.
+\item \textbf{Do not rely on a single number.} Sample images are inspected after every run, and key results carry 95\% bootstrap confidence intervals.
+\end{itemize}
+\column{0.34\textwidth}
+\stat{19}{decision records (0001--0019)}\par\vspace{14pt}
+\stat{$\pm$2.4}{COCO FID difference between two seeds\\(noise floor)}\par\vspace{14pt}
+\stat{30.1}{T4 GPU-hours for the main runs}
+\end{columns}
+\end{frame}
+
+\end{document}

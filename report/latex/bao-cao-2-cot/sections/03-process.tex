@@ -1,0 +1,178 @@
+\section{How we worked: project process}
+\label{sec:process}
+
+\subsection{Working rules}
+We fixed four rules at the start (decision 0001) and kept them for the whole project.
+\begin{itemize}
+\item \textbf{One change per experiment.} Each new variant differs from its parent in exactly one component,
+so every gain or loss can be attributed (Section~6).
+\item \textbf{Measure the noise first.} We trained the pix2pix baseline A0 with two seeds and used the spread
+as a noise floor (COCO LPIPS $\pm0.001$, FID $\pm2.4$, $\Delta$CF $\pm3.3$; ViCoW LPIPS $\pm0.010$--$0.018$).
+A difference smaller than this is not called an improvement. Key results carry 95\% bootstrap confidence
+intervals (1{,}000 resamples).
+\item \textbf{Write every decision down.} Each step has a decision record in the repository
+(\code{specs/decisions/0001}--\code{0019}) with motivation, configuration, numbers, visual grids and the
+decision taken, including failed attempts.
+\item \textbf{Never trust a single number.} After every run we inspected comparison grids by eye. Several
+important problems (split-colored shoulders and navy indoor uniforms with v3, neon blotches on archival prints)
+were found this way, not by metrics.
+\end{itemize}
+All training ran on the free Kaggle Tesla T4 quota (30 GPU-hours per week, shared by the team), which forced
+short, well-planned runs.
+
+\subsection{Timeline}
+Fig.~\ref{fig:timeline} summarises the three weeks of work. The dates are those of the decision records and
+of the data-collection log.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=-0.56cm]
+  \tikzset{ev/.style={font=\scriptsize,anchor=west,text width=5.6cm,align=left,inner sep=1pt},
+           dt/.style={font=\scriptsize\bfseries,anchor=east}}
+  \draw[gray!60,line width=1.2pt] (0,0) -- (0,13.0);
+  \foreach \y/\d/\c/\t in {
+    0/19.11/gray/{\textbf{0001--0002}: two-stage Lab design, scope, data storage},
+    1/21.11/gray/{\textbf{0003--0004}: DDColor baseline; training budget (10 epochs/run)},
+    2/22.11/stageC/{\textbf{0005--0006}: pix2pix A0 with 2 seeds; ablation A1--A4},
+    3/23.11/stageC/{\textbf{0007--0008}: choose A2; ViCoW leave-one-film-out fine-tune (v1)},
+    4/24--25.11/hintc/{VN photo harvest; 6 rounds of manual review},
+    5/29.11/stageC/{\textbf{0010--0012}: VN group split; v2 (+50\% COCO); color fixes C1--C6},
+    6/30.11/failc/{\textbf{0013}: full pipeline audit (turning point)},
+    7/4.12/hintc/{Uniform re-review (1{,}072 images), 8-class labels, dataset v2},
+    8/6.12/stageC/{\textbf{0015}: clean data v3, 35 verified uniform masks},
+    9/7.12/stageR/{\textbf{0016}: Stage R and 2$\times$2 study},
+    10/7.12/gray/{\textbf{0018}: fine-tuned DDColor-VN baseline},
+    11/8.12/clipc/{\textbf{0019}: v4 CLIP + self-attention, final model},
+    12/9.12/gray/{Leakage audit (0/454), repository clean-up, demo, report}}{
+    \fill[\c] (0,\y) circle (3.2pt);
+    \node[dt] at (-0.2,\y) {\d};
+    \node[ev] at (0.25,\y) {\t};}
+\end{tikzpicture}
+\caption{Project timeline (2026). Bold numbers are decision records \code{specs/decisions/00xx}.
+Colors: gray setup, green Stage C, orange data, blue Stage R, red audit, purple final model.}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{Building the Vietnamese dataset}\label{sec:vndata}
+No public dataset covers Vietnamese historical subjects in color, so the team collected one
+(Fig.~\ref{fig:datapipe}). Members harvested candidate photos, mostly from Wikimedia Commons (a smaller press/web supplement is flagged \code{press=1} and used only for internal training and evaluation), with a script that
+already rejects images with an unsuitable license, gray/sepia or filtered colors, a short side under 512\,px,
+banned sources, sensitive content, or duplicates (same URL, same SHA hash, or near-identical dHash). In the first
+run alone the script rejected 3{,}405 candidates. The remaining photos were then reviewed by hand against a
+written checklist (``better missing than wrong''): no hand- or AI-colorized photos, no photos of printed
+photos, no heavy watermarks, no paintings or renders, no frames from the four ViCoW films. Six manual review rounds,
+together with the automatic re-checks, removed roughly 1{,}400 images.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=0.22cm]
+  \tikzset{st/.style={blk,text width=6.8cm,minimum height=0.5cm,fill=hintc!8,draw=hintc!70}}
+  \node[st] (a) {\textbf{Harvest} (Wikimedia Commons, 7 categories; license, color, size, duplicate filters)};
+  \node[st,below=of a] (b) {\textbf{Manual review}, 6 rounds, checklist of 8 rejection rules\\(about 1{,}400 images removed)};
+  \node[st,below=of b] (c) {\textbf{Merge members' sets}, deduplicate (URL, SHA, dHash); uniform supplement re-reviewed (951 of 1{,}072 kept)};
+  \node[st,below=of c] (d) {\textbf{Split by event group}: 2{,}165 / 156 / 454 (train / val / test)};
+  \node[st,below=of d] (e) {\textbf{Label uniforms}, 8 classes (950 images) $\rightarrow$ 235 olive-uniform photos};
+  \node[st,below=of e] (f) {\textbf{35 verified masks} + \textbf{leakage audit} (0/454 near-duplicates)};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[arr] (\u) -- (\v);
+\end{tikzpicture}}
+\caption{Data collection and curation pipeline for the Vietnamese color photo dataset.}
+\label{fig:datapipe}
+\end{figure}
+
+Military uniforms were the hardest category: Wikimedia Commons mostly contains museum vehicles and
+foreign soldiers. Two automated searches went wrong (a category crawl drifted into U.S.\ veteran pages, and
+an accent-insensitive Vietnamese search for ``military parade'' returned temple carvings); both were detected, all
+wrong images removed, and the crawler fixed. A final manual pass over all 1{,}072 uniform candidates kept 951.
+After processing, the dataset contains 2{,}775 valid photos in seven categories, split \emph{by event group}
+(2{,}165 train / 156 validation / 454 test) so that photos of the same event never appear on both sides.
+
+The 950 uniform photos were then labelled by hand into eight classes (olive army uniform, camouflage, white
+navy, police khaki, foreign, not a uniform, \dots). This removed 118 non-uniform images (shop listings,
+infographics, tanks) and isolated 235 clean olive-uniform photos (Table~\ref{tab:vndata}). The first collection, used for v2,
+had 2{,}359 photos in 1{,}086 event groups, 317 of them press-copyright; its uniform category turned out to be
+the noisiest, which the audit of decision 0013 later revealed. For 35 test photos we built uniform masks
+(DeepLabV3 \emph{person} $\cap$ an olive Lab color range) and checked each mask by eye; these masks power the
+\code{mask\_green\_acc} metric used throughout. Finally, on 9 December we checked for leakage with a perceptual
+hash over all train/test pairs: 0 of 454 test photos has a near-duplicate in the training set.
+
+\begin{table}[H]
+\centering
+\caption{Vietnamese photo dataset: first collection (used by v2) and the hand-labelled uniform classes of
+the final version (950 uniform photos). Sources of the first collection: Commons 1{,}868, Vietnamese press
+$\sim$320, DVIDS 151. Olive army split: 178 train / 12 val / 35 test (masked).}
+\label{tab:vndata}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lr@{\hspace{10pt}}lr@{}}
+\toprule
+\multicolumn{2}{@{}l}{First collection (2{,}359)} & \multicolumn{2}{l@{}}{Uniform labels (final)} \\
+\midrule
+Uniforms & 534 & Olive army & 235 \\
+Old objects & 374 & Camouflage & 250 \\
+Traditional attire & 360 & White navy & 74 \\
+Rural life & 327 & Police khaki & 35 \\
+Streets, architecture & 324 & Foreign & 19 \\
+People & 260 & Not a uniform & 118 \\
+Flags, symbols & 180 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compute budget}
+Table~\ref{tab:compute} lists the GPU time recorded in the decision files for the main Kaggle runs. These runs
+alone account for about 30 T4 GPU-hours; earlier baselines and data preparation are not included.
+
+\begin{table}[H]
+\centering
+\caption{Recorded GPU time of the main runs (Kaggle Tesla T4).}
+\label{tab:compute}
+\small
+\begin{tabular}{@{}lll r@{}}
+\toprule
+Dec. & Run & Purpose & GPU-h \\
+\midrule
+0005 & A0, 2 seeds & noise floor & 8.0 \\
+0012 & color fix r1--r3 & C1--C6 (failed) & 7.5 \\
+0013 & re-benchmark & pipeline audit & 1.2 \\
+0015 & v3-clean & clean data + masks & 3.19 \\
+0016 & Stage R 2$\times$2 & restoration & 6.5 \\
+0018 & DDColor-VN & fair baseline & 2.15 \\
+0019 & v4-clip & final model & 1.52 \\
+\midrule
+ & \multicolumn{2}{l}{Total of listed runs} & 30.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What did not work}
+Negative results shaped the final design as much as the successful ones (Table~\ref{tab:negative}).
+The most important turning point was decision 0013. After three rounds of loss changes failed to fix the
+uniform color, we stopped and audited the whole pipeline instead. The audit found that inference squeezed
+photos to $256{\times}256$ although training used aspect-preserving crops (fixing it gave $+0.02$ to
+$+0.07$ hue accuracy for every model without retraining), that checkpoint selection by validation L1
+favoured pale checkpoints, and that the real bottleneck was the data: 34\% of the first uniform set had
+almost no green pixel, and after COCO mixing only about 0.1\% of training pixels were uniform.
+
+\begin{table}[!ht]
+\centering
+\caption{Attempts that failed or were rejected, and what we learned.}
+\label{tab:negative}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}X@{}}
+\toprule
+Attempt & Outcome and lesson \\
+\midrule
+A3 colorfulness loss & No gain (A2 already vivid, CF 39.5); yellow streaks. \\
+A4 spectral norm & Best LPIPS but pale (CF 26.4). Control run A2+SN showed the cause was removing
+BatchNorm from D, not SN. LPIPS rewards gray. \\
+v1 ViCoW only & Good on films, but COCO FID 10.1$\rightarrow$24--29 (forgetting) $\Rightarrow$ mix 50\% COCO. \\
+C1 rebalanced L1 & No effect: green is not rare (foliage); the rare thing is ``uniform $\leftrightarrow$ olive''. \\
+C2 529-bin head & Uniform green 0.203$\rightarrow$0.335 but COCO FID 14.7. \\
+C3--C4 oversample & GAN collapse: D loss 0.70$\rightarrow$0.13, FID 22.4. \\
+C5--C6 no GAN & Stable but half as colorful (CF 23 vs.\ 47). \\
+DDColor-VN & Removes blue uniforms but becomes pale (CF 29.3) under our loss weights. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

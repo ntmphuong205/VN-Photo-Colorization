@@ -1,0 +1,14 @@
+\section{Related work}
+
+\textit{Automatic colorization.} Zhang \textit{et al.}~\cite{zhang2016} predict quantized $ab$ colors in Lab
+space to escape the gray bias of regression losses. Pix2pix~\cite{pix2pix} combines a U-Net generator, a
+PatchGAN discriminator and an L1 loss, and is the baseline our course project started from. DeOldify~\cite{deoldify}
+introduced the NoGAN warm-up that we reuse in A1. Transformer models such as CT2~\cite{ct2},
+ColorFormer~\cite{colorformer} and DDColor~\cite{ddcolor} set the current state of the art on ImageNet/COCO;
+we use DDColor as the strong baseline and also fine-tune it on our data. Diffusion colorizers~\cite{palette,controlcolor}
+are much heavier and may alter fine facial geometry, which is unacceptable for archival photos.
+
+\textit{Restoration and priors.} Wan \textit{et al.}~\cite{oldphoto} restore old photos with separate global and
+local branches. NAFNet~\cite{nafnet} is a light, activation-free restoration network that we adopt for Stage R.
+CLIP~\cite{clip} provides image features with strong scene semantics; we use only its frozen image encoder as a
+context signal, not text prompts, and inject it with FiLM~\cite{film} layers.

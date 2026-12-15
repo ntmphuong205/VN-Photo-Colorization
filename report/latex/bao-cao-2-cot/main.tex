@@ -1,0 +1,222 @@
+% =====================================================================
+%  VN-Photo-Colorization -- two-column course report
+%  Layout follows the JST (HUST Journal of Science and Technology) template:
+%  A4, two columns (0.7 cm gap), margins T3/B2.5/L2.5/R2 cm, Times 10 pt.
+%
+%  Compile:  pdflatex main.tex  (run twice)   or   latexmk -pdf main.tex
+%  Overleaf: upload the whole folder, set compiler = pdfLaTeX, main = main.tex
+%
+%  Text shown in RED (\fillin{...}) would mark information still missing.
+% =====================================================================
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ---------- page geometry (JST template) ----------
+\usepackage[a4paper,top=3cm,bottom=2.5cm,left=2.5cm,right=2cm,
+            headheight=14pt,headsep=0.5cm,footskip=1.27cm,columnsep=0.7cm]{geometry}
+
+% ---------- fonts ----------
+\usepackage[T1,T5]{fontenc}   % T5 = Vietnamese (package vntex, included in TeX Live / Overleaf)
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}            % Times New Roman look (text + math)
+\usepackage[scaled=0.88]{helvet} % only used inside diagrams
+\usepackage{microtype}
+
+% ---------- packages ----------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array,tabularx,makecell}
+\usepackage{adjustbox}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{stfloats}            % lets wide floats sit at the bottom ([b])
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\graphicspath{{figures/}}
+
+% ---------- paragraph format (JST: indent 0.5 cm, 0 pt before, 6 pt after) ----------
+\setlength{\parindent}{0.5cm}
+\setlength{\parskip}{0pt plus 1pt}
+\linespread{1.0}
+\setlist{nosep,leftmargin=*,topsep=2pt}
+
+% ---------- headings (JST: 10 pt bold / bold-italic / italic, numbered 1. 1.1. 1.1.1.) ----------
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{0.4em}{}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection}{0.4em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{2pt}
+
+% ---------- captions (JST: "Fig. 1." below figures, "Table 1." above tables) ----------
+\captionsetup{font=small,labelsep=period,justification=justified,singlelinecheck=true,skip=4pt}
+\captionsetup[figure]{name=Fig.}
+\captionsetup[table]{position=top}
+\captionsetup[sub]{font=footnotesize,labelformat=parens,labelsep=space}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.1}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.6}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
+\setcounter{totalnumber}{5}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape Restoring and colorizing Vietnamese historical photographs}
+\fancyhead[R]{\footnotesize\itshape Deep Learning course project, 2026}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\footnotesize\thepage}}
+
+% ---------- helpers ----------
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}       % information still missing
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\up}{$\uparrow$}
+\newcommand{\down}{$\downarrow$}
+% column labels above an image grid: \gridlabels{N}{total width}{a & b & ...}
+\newcommand{\gridlabels}[3]{{\scriptsize\sffamily\setlength{\tabcolsep}{0pt}%
+\begin{tabular}{@{}*{#1}{>{\centering\arraybackslash}p{\dimexpr#2/#1\relax}}@{}}#3\end{tabular}}\\[-1pt]}
+\definecolor{stageR}{HTML}{3B6EA8}
+\definecolor{stageC}{HTML}{2E8B57}
+\definecolor{hintc}{HTML}{D2691E}
+\definecolor{clipc}{HTML}{7B4FA0}
+\definecolor{grayc}{HTML}{6B7280}
+\definecolor{failc}{HTML}{C0392B}
+\definecolor{best}{HTML}{E8F5E9}
+\tikzset{
+  blk/.style={draw,rounded corners=2pt,align=center,font=\sffamily\scriptsize,inner sep=3pt,minimum height=0.7cm},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  darr/.style={-{Stealth[length=2mm]},thick,dashed},
+  lab/.style={font=\sffamily\tiny,align=center},
+}
+
+\raggedbottom
+\begin{document}
+
+% =====================================================================
+%  TITLE BLOCK (single column across the page)
+% =====================================================================
+% =====================================================================
+%  COVER PAGE
+% =====================================================================
+\onecolumn
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.2pt] ($(current page.north west)+(2.0cm,-2.0cm)$) rectangle ($(current page.south east)+(-1.6cm,1.8cm)$);
+\end{tikzpicture}
+\centering
+\vspace*{0.6cm}
+{\large\bfseries HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY\par}
+\vspace{4pt}
+{\large\bfseries SCHOOL OF INFORMATION AND COMMUNICATION TECHNOLOGY\par}
+\vspace{4pt}
+{\large -----\,-----\par}
+\vspace{1.0cm}
+\includegraphics[width=3.2cm]{hust_logo.png}\par
+\vspace{1.3cm}
+{\Large\bfseries DEEP LEARNING\par}
+\vspace{1.2cm}
+{\LARGE\itshape TOPIC\upshape: \bfseries RESTORING AND COLORIZING\\[6pt]
+VIETNAMESE HISTORICAL PHOTOGRAPHS\par}
+\vspace{1.4cm}
+{\large\bfseries Team members:\par}
+\vspace{6pt}
+{\large
+Nguyễn Thị Minh Phương -- 20235989\\[3pt]
+Nguyễn Thuỳ Linh -- 20235965\\[3pt]
+Phạm Hiền Minh -- 20235977\\[3pt]
+Trần Lê Minh -- 20235979\\[3pt]
+Hà Mai Trang -- 20236001\\[3pt]
+Phạm Đức Duy -- 20235588\par}
+\vspace{1.3cm}
+{\large
+\begin{tabular}{@{}l@{\quad:\quad}l@{}}
+\textbf{Instructor} & \textbf{Dr. Đinh Viết Sang}\\[4pt]
+\textbf{Course} & \textbf{Deep Learning (IT3320E)}\\[4pt]
+\textbf{School} & \textbf{School of Information and Communication Technology}\\
+\end{tabular}\par}
+\vfill
+{\large HANOI, 2026\par}
+\vspace*{0.4cm}
+\end{titlepage}
+\twocolumn
+\setcounter{page}{1}
+
+\twocolumn[{%
+\begin{center}
+{\fontsize{14}{17}\selectfont\bfseries Restoring and colorizing Vietnamese historical photographs\\
+with a two-stage adapted conditional GAN\\ and vision--language context\par}
+\vspace{10pt}
+{\fontsize{12}{14}\selectfont\bfseries\itshape
+Nguyễn Thị Minh Phương, Nguyễn Thuỳ Linh, Phạm Hiền Minh,\\
+Trần Lê Minh, Hà Mai Trang, Phạm Đức Duy\par}
+\vspace{4pt}
+{\small\itshape
+Student IDs: 20235989, 20235965, 20235977, 20235979, 20236001, 20235588\\
+School of Information and Communication Technology, Hanoi University of Science and Technology, Ha Noi, Vietnam\\
+Deep Learning (IT3320E, class 171133) \quad Instructor: Dr. Đinh Viết Sang\par}
+\end{center}
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.4pt}
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\fontsize{9}{11}\selectfont
+\noindent\textbf{Abstract}\par\vspace{2pt}
+{\itshape
+Old Vietnamese photographs from the 1940s to the 1980s are damaged (scratches, dust, grain, fading) and
+belong to a domain that modern colorizers have rarely seen: on olive-drab Vietnamese army uniforms, the
+published DDColor-tiny model reaches only 0.081 masked uniform-color accuracy and often paints uniforms blue
+or violet. We build a two-stage system in CIE Lab space. Stage R is a 7.75M-parameter NAFNet that repairs
+only the luminance channel without any adversarial loss, so it cannot invent details. Stage C is a
+pix2pix-style conditional GAN that we improved step by step through controlled ablations: a pretrained
+ResNet34 U-Net with perceptual loss, Vietnamese data collected and cleaned by the team, mixing in COCO to
+avoid forgetting, a frozen CLIP ViT-B/16 that injects scene context through zero-initialised FiLM layers,
+and self-attention. Over three weeks the team recorded 19 design decisions,
+measured seed noise before claiming any gain, and reported 95\% bootstrap confidence intervals.
+On 35 hand-verified uniform masks, automatic accuracy rises from 0.050 (pix2pix A2) to 0.602, without any user input; on degraded COCO images Stage R lowers FID from 50.49 to 39.32. A per-image visual audit
+shows the model is reliable on landscapes, clearly lit uniforms, wooden artifacts and flags, and still
+fails on dark studio backdrops, fire, metal, camouflage and colorful clothing whose true color cannot be
+inferred from gray levels. The system runs as a Gradio web demo at about 0.3 s per image on a laptop.}
+\par\vspace{4pt}
+\noindent\textbf{Keywords:} CLIP, conditional GAN, historical photo restoration, image colorization.
+\end{minipage}
+\end{center}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{6pt}
+}]
+\thispagestyle{firstpage}
+
+\input{sections/01-introduction}
+\input{sections/02-related}
+\input{sections/03-process}
+\input{sections/04-method}
+\input{sections/05-data-eval}
+\input{sections/06-experiments}
+\input{sections/07-visual}
+\input{sections/08-demo-limits}
+
+\input{sections/99-references}
+
+\end{document}

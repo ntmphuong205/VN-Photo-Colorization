@@ -1,0 +1,72 @@
+\section{Introduction}
+
+Black-and-white photographs of twentieth-century Vietnam are an important visual record, but most of the
+surviving prints and scans are physically damaged. Colorizing them is attractive for museums, teaching and
+family archives, yet it is also delicate: a historical photo must not acquire details that were never there,
+and objects with a well-known color, such as the olive-drab uniform of the Vietnam People's Army or the red
+flag with a yellow star, should be rendered plausibly.
+
+When we ran published colorizers on this material at the start of the project, we found four concrete
+problems, each of which we measured before trying to fix it:
+\begin{enumerate}
+\item \textbf{Damage.} Colorizers assume a clean gray input. On our synthetic degraded COCO test set even
+DDColor-large (228M parameters) drops from FID 9.2 to 49.2.
+\item \textbf{Domain gap.} Models trained on ImageNet/COCO carry modern Western priors. DDColor-tiny
+paints Vietnamese uniforms blue or violet (masked uniform accuracy 0.081) and, on frames of Vietnamese
+war-era color films (ViCoW), scores worse in LPIPS than simply returning the gray image (0.212 vs.\ 0.173).
+\item \textbf{Ambiguity and misleading metrics.} Gray levels cannot separate dark olive, navy and maroon.
+LPIPS and L1 reward pale, ``safe'' outputs, so a model can look good on paper and still be wrong.
+\item \textbf{Archival contrast.} Real 1940s--1950s silver-halide prints have much harsher contrast
+(std$(L)\approx0.31$) than modern photos converted to gray (std$(L)\approx0.235$), which produces neon color
+blotches at inference time.
+\end{enumerate}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.45cm and 0.42cm]
+  % input
+  \node[blk,fill=gray!15,minimum width=1.7cm] (in) {Damaged B/W\\photo};
+  \node[blk,fill=gray!8,right=of in,minimum width=1.4cm] (lab) {RGB$\rightarrow$Lab\\keep $L_{\mathrm{deg}}$};
+  % stage R
+  \node[blk,fill=stageR!15,draw=stageR,right=of lab,minimum width=2.4cm,minimum height=1.25cm] (R)
+       {\textbf{Stage R}\\NAFNet restorer\\7.75M, no GAN\\$\hat L = L_{\mathrm{deg}}+f_\phi(L_{\mathrm{deg}})$};
+  \node[blk,fill=yellow!12,right=of R,minimum width=2.1cm,minimum height=1.25cm] (align)
+       {Archival tone\\alignment\\(only if std$(L)>0.25$)\\$\tilde L$};
+  % stage C
+  \node[blk,fill=stageC!15,draw=stageC,right=of align,minimum width=3.0cm,minimum height=1.25cm] (C)
+       {\textbf{Stage C (A2-VN v4)}\\ResNet34 U-Net\\+ frozen CLIP ViT-B/16 (FiLM)\\+ self-attention};
+  \node[blk,fill=gray!8,right=of C,minimum width=1.6cm] (merge) {Lab merge\\$(\hat L,\widehat{ab})$\\$\rightarrow$ RGB};
+  \node[blk,fill=gray!15,right=of merge,minimum width=1.4cm] (out) {Color\\photo};
+  \node[blk,fill=gray!5,dashed,below=0.35cm of C,minimum width=3.0cm,minimum height=0.5cm] (tta) {Flip-TTA (optional, demo)};
+  \draw[arr] (in) -- (lab);
+  \draw[arr] (lab) -- (R);
+  \draw[arr] (R) -- (align);
+  \draw[arr] (align) -- (C);
+  \draw[arr] (C) -- node[above,lab]{$\widehat{ab}$} (merge);
+  \draw[arr] (merge) -- (out);
+  \draw[darr] (tta) -- (C);
+  % skip L-hat straight to merge
+  \draw[arr,stageR] (R.south) -- ++(0,-1.55) -| node[pos=0.25,below,lab,text=stageR]{restored $\hat L$ is reused unchanged for the output (sharp details are never re-generated)} (merge.south);
+\end{tikzpicture}}
+\caption{Final system (decision 0019). Stage R cleans the luminance; Stage C predicts only the two color
+channels $ab$; the output reuses the restored $\hat L$, so faces and text are never redrawn.}
+\label{fig:pipeline}
+\end{figure*}
+
+This report describes how a six-member team built and evaluated a system that addresses these problems.
+Because this is a course project, we put as much weight on the \emph{process} as on the final numbers:
+every design choice was written down as a numbered decision record (0001--0019), every change was tested
+alone against a measured noise floor, and negative results are reported alongside positive ones. Our
+contributions are:
+\begin{itemize}
+\item a two-stage Lab pipeline (Fig.~\ref{fig:pipeline}) that separates luminance restoration (Stage R)
+from colorization (Stage C), validated with a full $2{\times}2$ ablation;
+\item a Vietnamese color photo dataset collected, filtered by hand in several rounds, split by event group,
+and labelled for uniforms, together with 35 verified uniform masks for a targeted metric;
+\item a controlled path from pix2pix to the final Stage C (A0 $\rightarrow$ A2 $\rightarrow$ v2 $\rightarrow$
+v3 $\rightarrow$ v4) that raises automatic uniform accuracy from 0.050 to 0.602 at 31 ms per image;
+\item a visual audit of the best and worst images per data type, which shows on which kinds of photo the
+automatic result can be trusted and where it still fails (Section~7).
+\end{itemize}
+

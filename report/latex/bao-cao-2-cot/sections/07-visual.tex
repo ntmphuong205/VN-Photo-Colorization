@@ -1,0 +1,149 @@
+\section{Visual evaluation: where does the model work?}
+\label{sec:visual}
+
+
+
+Averages hide the cases a user actually meets. We therefore scored the final model (Stage C v4, automatic mode)
+image by image on test images that have color ground truth (Vietnamese test photos by category, the
+535 frames of the held-out film, and 128 COCO images), sorted them, and inspected the best and worst 20\% by eye, plus a real
+archival portrait. Fig.~\ref{fig:catchart} ranks the data types; Figs.~\ref{fig:good} and~\ref{fig:bad} show
+representative examples (input, model, ground truth).
+
+\begin{figure*}[p]
+\centering
+\gridlabels{3}{0.740\textwidth}{Gray input & Model & Ground truth}
+\includegraphics[width=0.740\textwidth]{visual/vn_best_07_nong_thon_tv1_1686.jpg}\\[-1pt]{\footnotesize (a) Rice terraces: hue 0.99, LPIPS 0.065}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_12_nong_thon_tv1_1732.jpg}\\[-1pt]{\footnotesize (b) Rural river bank: hue 0.87, LPIPS 0.093}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_01_bodoi_oliu_tv1_3483.jpg}\\[-1pt]{\footnotesize (c) Officers, clear light: uniform mask 0.92}\\[5pt]
+\makebox[0.740\textwidth]{\begin{minipage}[b]{0.244\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_best_03_bodoi_oliu_tv1_3196.jpg}\\[-1pt]{\footnotesize (d) Indoor K08: mask 0.91}\end{minipage}\hfill\begin{minipage}[b]{0.478\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_best_10_co_bieu_tuong_tv1_1160.jpg}\\[-1pt]{\footnotesize (g) Flag, fixed symbolic color: hue 0.95}\end{minipage}}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_05_trang_phuc_tv1_1098.jpg}\\[-1pt]{\footnotesize (e) White \emph{áo dài}, soft light: LPIPS 0.104}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_09_do_vat_xua_tv1_0210.jpg}\\[-1pt]{\footnotesize (f) Tunnel / artifacts: hue 0.94, LPIPS 0.097}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vicow_best_03_frame_0862.jpg}\\[-1pt]{\footnotesize (h) Held-out film, soldier close-up: hue 0.64}\\[5pt]
+\caption{Where the model works well (automatic mode). Each strip: gray input, model output, ground truth.}
+\label{fig:good}
+\end{figure*}
+\begin{figure*}[p]
+\centering
+\gridlabels{3}{0.920\textwidth}{Gray input & Model & Ground truth}
+\includegraphics[width=0.920\textwidth]{visual/vn_worst_04_haiquan_trang_tv3_3200.jpg}\\[-1pt]{\footnotesize (a) Dark plain backdrop $\rightarrow$ blue: LPIPS 0.441}\\[5pt]
+\includegraphics[width=0.920\textwidth]{visual/vn_worst_02_bodoi_oliu_tv1_3502.jpg}\\[-1pt]{\footnotesize (b) Small soldiers, red hall: mask 0.04}\\[5pt]
+\makebox[0.920\textwidth]{\begin{minipage}[b]{0.399\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_01_bodoi_oliu_tv1_3203.jpg}\\[-1pt]{\footnotesize (c) Surrounded by dry leaves: mask 0.02}\end{minipage}\hfill\begin{minipage}[b]{0.501\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_06_ranri_tv3_4037.jpg}\\[-1pt]{\footnotesize (d) Daylight fire ring $\rightarrow$ green-yellow}\end{minipage}}\\[5pt]
+\makebox[0.920\textwidth]{\begin{minipage}[b]{0.305\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_10_do_vat_xua_tv1_0212.jpg}\\[-1pt]{\footnotesize (e) Green metal $\rightarrow$ rust orange: hue 0.00}\end{minipage}\hfill\begin{minipage}[b]{0.595\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_09_trang_phuc_tv1_0866.jpg}\\[-1pt]{\footnotesize (f) Red \emph{áo dài} $\rightarrow$ pink (ambiguous)}\end{minipage}}\\[5pt]
+\includegraphics[width=0.920\textwidth]{visual/vicow_worst_04_frame_0235.jpg}\\[-1pt]{\footnotesize (g) Film's green grade vs.\ natural skin (type B)}\\[5pt]
+\includegraphics[width=0.920\textwidth]{visual/vicow_worst_06_frame_1008.jpg}\\[-1pt]{\footnotesize (h) Dark bamboo fence: neon blotches (type A)}\\[5pt]
+\caption{Where the model fails (automatic mode). (a)--(e), (h): real errors; (f), (g): plausible colors that differ from the ground truth. Each strip: gray input, model output, ground truth.}
+\label{fig:bad}
+\end{figure*}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.98\linewidth, height=6.4cm,
+  xmin=0, xmax=0.30, bar width=6pt,
+  xlabel={LPIPS (lower is better)}, xlabel style={font=\scriptsize},
+  symbolic y coords={attire,navy,camo,street,people,flag,olive,vicow,artifact,rural},
+  ytick={attire,navy,camo,street,people,flag,olive,vicow,artifact,rural}, yticklabels={{Traditional attire (58)},{White navy uniform (11)},{Camouflage (40)},{Streets and architecture (59)},{People (40)},{Flags and emblems (29)},{Olive army uniform (35)},{ViCoW film frames (535)},{Historical artifacts (69)},{Rural landscape (58)}},
+  bar shift=0pt, y tick label style={font=\scriptsize}, x tick label style={font=\scriptsize,/pgf/number format/fixed}, scaled x ticks=false,
+  enlarge y limits=0.06,
+  nodes near coords, nodes near coords style={font=\tiny,anchor=west},
+  point meta=explicit symbolic,
+  axis x line*=bottom, axis y line*=left,
+]
+\addplot[fill=stageC!60,draw=stageC] coordinates {
+  (0.134,rural) [0.134 \;|\; hue 83\%]
+  (0.154,artifact) [0.154 \;|\; hue 61\%]
+  (0.163,vicow) [0.163 \;|\; hue 28\%]
+};
+\addplot[fill=orange!60,draw=orange] coordinates {
+  (0.180,olive) [0.180 \;|\; hue 51\%]
+  (0.190,flag) [0.190 \;|\; hue 70\%]
+};
+\addplot[fill=failc!55,draw=failc] coordinates {
+  (0.192,people) [0.192 \;|\; hue 48\%]
+  (0.193,street) [0.193 \;|\; hue 57\%]
+  (0.200,camo) [0.200 \;|\; hue 45\%]
+  (0.208,navy) [0.208 \;|\; hue 36\%]
+  (0.209,attire) [0.209 \;|\; hue 49\%]
+};
+\end{axis}
+\end{tikzpicture}}
+\caption{Quality of the final model per data type (automatic mode). Green: easy; orange: medium; red: hard
+or ambiguous. Numbers of images in brackets.}
+\label{fig:catchart}
+\end{figure}
+
+\subsection{Data on which the model works well}
+The best 20\% of Vietnamese test photos have a mean LPIPS of 0.137 and 63\% hue accuracy. They share one
+property: the color is tied to the object's meaning and the light is clear.
+\begin{itemize}
+\item \textbf{Landscapes, rice fields, sky, mountains, water} (LPIPS 0.134, hue 83\%). Their colors follow
+almost fixed physical rules, e.g.\ \code{tv1\_1686} reaches hue 0.99 and LPIPS 0.065 (Fig.~\ref{fig:good}a).
+\item \textbf{Clearly lit portraits and medium shots of soldiers.} When collar, shoulder boards, buttons and
+caps are visible, the CLIP branch recognises the scene and produces olive uniforms, red collar tabs and natural
+skin (mask accuracy 0.87--0.92 on the best images, e.g.\ \code{tv1\_3483}, \code{tv1\_3196}).
+\item \textbf{Wooden, clay and bamboo artifacts, tunnels} (LPIPS 0.154, hue 61\%), whose palette is narrow and natural.
+\item \textbf{White or black \emph{\'ao d\`ai} in soft light}: almost zero saturation, so only skin and
+background must be guessed.
+\item \textbf{Strong symbols}: red flags with a yellow star and framed medals (flags and emblems: hue 70\%).
+\end{itemize}
+
+\subsection{Data on which the model fails}
+Looking at the worst images showed that two different things are counted as ``bad'' by the metrics, and they
+must be separated.
+
+\textit{A. Real errors (the output looks wrong).}
+\begin{enumerate}
+\item \textbf{Harsh archival contrast or dark back-lit gaps} produce neon red, cyan or yellow blotches
+(the 1940s portrait, film frame \code{frame\_1008}, Fig.~\ref{fig:bad}h). Tone alignment + flip-TTA removes
+most of them (Section~\ref{sec:archival}).
+\item \textbf{Plain dark studio backdrops} are taken for sky or blue light. In \code{tv3\_3200} (LPIPS 0.441)
+the whole background and even the white navy uniform turn blue (Fig.~\ref{fig:bad}a); white navy uniforms as
+a group score LPIPS 0.208, hue 36\%.
+\item \textbf{Small subjects or dominating surroundings}: soldiers covering under 3\% of a hall with red table
+cloths (\code{tv1\_3502}, mask 0.04), or a soldier surrounded by 85\% dry leaves (\code{tv1\_3203}, mask 0.02)
+are pulled towards gray or brown.
+\item \textbf{Daylight fire, explosions and metal}: a fire ring becomes green-yellow (\code{tv3\_4037}); a
+moss-green metal tube becomes rust orange (\code{tv1\_0212}, hue 0.00).
+\item \textbf{Camouflage and close-up grass without sky} (camouflage LPIPS 0.200): most of the worst COCO images
+(\code{000000000307}, \code{368}, \code{575}, \code{034}) are full-frame grass, rendered dry brown or gray (CF 9--22).
+\end{enumerate}
+
+\textit{B. Different from ground truth but still natural (ambiguity and priors).}
+Over all three test sets, the error grows with the colorfulness of the ground truth: the correlation between
+$\Delta E_{ab}$ and CF\textsubscript{gt} is $+0.65$ (Vietnamese), $+0.60$ (ViCoW) and $+0.70$ (COCO).
+Colorful man-made objects simply cannot be inferred from gray levels:
+\begin{enumerate}
+\item \textbf{Colored \emph{áo dài}, civilian clothes, plastic goods} (traditional attire is the hardest group,
+LPIPS 0.209): a red \emph{áo dài} becomes pink-violet (\code{tv1\_0866}); a human could not tell either.
+\item \textbf{Vietnamese context priors}: green conference table cloths are painted red, because most
+Vietnamese meeting halls use red cloth; a green-red medal ribbon becomes all red (\code{tv1\_1201}).
+\item \textbf{Film color grading}: several ViCoW frames score hue 0.00--0.11 not because the model is wrong, but
+because the film itself has a strong green-cyan grade on faces and walls, while the model paints natural skin
+(\code{frame\_0235}, Fig.~\ref{fig:bad}g).
+\end{enumerate}
+The best and worst groups also differ in image statistics: the worst 20\% have more colorful ground truth
+(CF\textsubscript{gt} 66.9 vs.\ 37.9) and denser edges or noise (edge magnitude 95.3 vs.\ 74.7).
+
+\subsection{Practical guide}
+Table~\ref{tab:guide} turns these findings into a usage guide for the demo.
+
+\begin{table}[H]
+\centering
+\caption{What to expect per type of input photo.}
+\label{tab:guide}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Input & Recommended use \\
+\midrule
+Landscapes, rural scenes, wooden artifacts, clearly lit soldiers, white/black \emph{áo dài} &
+Automatic. \\
+Old high-contrast prints (1940s--1970s), burnt highlights & Tone alignment + flip-TTA; Stage R if scratched. \\
+Distant soldiers, red or leafy surroundings, white navy, camouflage & Weak case: check the uniform color by eye (mask accuracy down to 0.02--0.04, Fig.~\ref{fig:bad}). \\
+Colored clothing, multi-stripe flags and medals, carpets, signs & Colors are plausible but not reliable; do not treat them as historical fact. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
