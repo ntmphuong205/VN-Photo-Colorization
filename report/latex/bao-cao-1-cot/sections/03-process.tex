@@ -89,7 +89,7 @@ After processing, the dataset contains 2{,}775 valid photos in seven categories,
 
 The 950 uniform photos were then labelled by hand into eight classes (olive army uniform, camouflage, white
 navy, police khaki, foreign, not a uniform, \dots). This removed 118 non-uniform images (shop listings,
-infographics, tanks) and isolated 235 clean olive-uniform photos (Table~\ref{tab:vndata}). The first collection, used for v2,
+infographics, tanks) and isolated 235 clean olive-uniform photos (Table~\ref{tab:vndata}). The clean-split filter later dropped 10 of them from train/val (rotated, large watermark, white side borders, subject too small, duplicate), which leaves the 178 / 12 / 35 split used for training and testing. The first collection, used for v2,
 had 2{,}359 photos in 1{,}086 event groups, 317 of them press-copyright; its uniform category turned out to be
 the noisiest, which the audit of decision 0013 later revealed. For 35 test photos we built uniform masks
 (DeepLabV3 \emph{person} $\cap$ an olive Lab color range) and checked each mask by eye; these masks power the
@@ -99,7 +99,7 @@ hash over all train/test pairs: 0 of 454 test photos has a near-duplicate in the
 \begin{table}[H]
 \centering
 \caption{Vietnamese photo dataset: first collection (used by v2) and the hand-labelled uniform classes of
-the final version (950 uniform photos; 951 were kept in the manual review and 950 remain after processing).
+the final version (950 uniform photos; 951 were kept in the manual review; one of them was removed automatically as a grayscale image during pre-processing).
 Sources of the first collection: Commons 1{,}868, Vietnamese press $\sim$320, DVIDS 151.
 Olive army split: 178 train / 12 val / 35 test (masked).}
 \label{tab:vndata}

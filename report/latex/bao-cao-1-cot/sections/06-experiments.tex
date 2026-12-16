@@ -45,8 +45,7 @@ observations set the three directions of the project: improve the colorizer (Axi
 \end{figure}
 
 \subsubsection{Axis A: improving pix2pix}
-We first reproduced the original pix2pix (A0) and measured DDColor without retraining. A0 reproduces the
-known weakness of pix2pix: pale colors (CF 21--25 against 43.6 for ground truth). We then changed one
+Starting from A0, we changed one
 component at a time (Table~\ref{tab:axisA}, Fig.~\ref{fig:axisA}). The pretrained ResNet34 encoder with NoGAN
 warm-up (A1) removes the paleness; adding the perceptual loss (A2) brings COCO FID to 10.1--10.3, equal to
 DDColor-tiny (10.6) with 2.2$\times$ fewer parameters and 6.7$\times$ faster inference, and the two seeds
@@ -100,7 +99,8 @@ matching the muted Vietnamese film look. But two problems appeared (Table~\ref{t
 COCO (FID 10.1$\rightarrow$24--29, everything turned yellowish), and uniforms were still not green, because
 the films contain few clear uniform scenes. v2 attacked both at once with the first Vietnamese photo collection
 (2{,}359 photos in 1{,}086 event groups, split 1{,}831 / 139 / 389) and a \code{MixSampler} that adds a random
-50\% of COCO to every epoch. Forgetting disappeared (COCO FID 10.2--10.4) and v2 won 6 of the 7 Vietnamese
+50\% of COCO to every epoch. Like v1, v2 starts from A2 (G and D) and uses lr $2{\times}10^{-5}$ and batch 16,
+but trains for only 3 epochs at constant lr followed by 3 epochs of linear decay. Forgetting disappeared (COCO FID 10.2--10.4) and v2 won 6 of the 7 Vietnamese
 categories, with clearly better red flags. However, the uniform grids (Fig.~\ref{fig:v2}) still showed brown,
 red and blue helmets and uniforms.
 
@@ -135,7 +135,7 @@ VN CF (gt 47.1) & 0.0 & 38.4 & 19.8 & \textbf{41.6} \\
 
 \subsubsection{Three rounds of color fixes, then a pipeline audit}
 We first tried to fix the uniform color through the loss and the sampling (decision 0012, 7.5 GPU-hours,
-six variants on fold \emph{video2}). Round 1 tested a rarity-weighted L1 (C1, no effect, because green is
+six variants, one seed, fold \emph{video2} only). Round 1 tested a rarity-weighted L1 (C1, no effect, because green is
 common in foliage; what is rare is the link ``uniform $\rightarrow$ olive'') and a 529-bin color classification
 head (C2, uniform green 0.203$\rightarrow$0.335 but COCO FID 14.7). Round 2 repeated uniform photos 3$\times$
 and 6$\times$ and cut COCO to 30\% (C3, C4): the discriminator memorised the repeated images, its loss fell
@@ -158,18 +158,23 @@ aspect-preserving crops (90\% of Vietnamese photos have an aspect ratio $\ge1.3$
 (ii) a dirty, diluted uniform set: 34\% of the first uniform photos had almost no green pixel (police khaki,
 white navy, and 22 of 73 test images were museum objects, boats or weapons), and after COCO mixing uniforms
 were only $\sim$0.1\% of training pixels; (iii) checkpoint selection by validation L1, which favours pale
-checkpoints; and (iv) a \code{green\_acc} metric that mixed uniforms with foliage. Every later step fixes one
+checkpoints (for C2 it picked epoch 0, almost gray with CF 18, whose uniform green was 0.173 against 0.335 for
+the final weights); and (iv) a \code{green\_acc} metric that mixed uniforms with foliage (it was computed over
+the whole image, on ground-truth pixels with hue 105--170$^{\circ}$ and chroma $>12$). Every later step fixes one
 of these.
 
-\subsubsection{Clean data and uniform masks (v3)}
-Following the audit, the uniform category was re-reviewed by hand (Section~\ref{sec:vndata}) and the model was retrained on
-the clean training set \code{vn\_train\_clean} (2{,}045 photos) with three changes: the 178 clean olive-uniform
+\subsubsection{Clean data and uniform masks (v3)}\label{sec:v3}
+Following the audit, the uniform category was re-reviewed by hand (Section~\ref{sec:vndata}) and a new model was trained, again starting
+from A2 rather than from v2 and with the same schedule as v2 (3+3 epochs, 50\% COCO), on the clean training set
+\code{vn\_train\_clean} (2{,}045 photos) with three changes: the 178 clean olive-uniform
 photos are repeated twice (not 3--6$\times$), light augmentation (scale 0.9--1.2, rotation $\pm6^{\circ}$,
 contrast $\pm6\%$, L shift $\pm0.05$) stops D from memorising them, and checkpoints are averaged with EMA
 (0.995) and selected by \code{hue\_dcf} (decision 0015, 3.19 GPU-hours). Table~\ref{tab:v3} shows that cleaning
 alone is not enough (0.198), but cleaning plus 2$\times$ olive repetition (v3oliu2x) almost quadruples uniform
 accuracy over v2, with non-overlapping CIs, a stable discriminator (D loss 0.48--0.52) and a COCO FID better
-than v2. Fig.~\ref{fig:v3} shows the remaining problem: indoor uniforms still turn bluish and some shoulders
+than v2. The final weights score slightly higher than the EMA weights (0.471 vs.\ 0.419), but their CIs
+overlap; we report the EMA weights because only they were evaluated on COCO FID and they are the starting point
+of v4 and of the deployed model. Fig.~\ref{fig:v3} shows the remaining problem: indoor uniforms still turn bluish and some shoulders
 are split green/purple. A pure CNN sees only a local window, which motivated v4.
 
 \begin{figure}[!htb]
@@ -203,11 +208,9 @@ v3oliu2x, final & 0.471 [0.389, 0.563] & 0.324 & 16.54 \\
 \end{table}
 
 \subsubsection{Adapting to Vietnamese data: A2 $\rightarrow$ v4}\label{sec:v4}
-Table~\ref{tab:vn} follows the uniform metric through the Vietnamese adaptation. v2 (Vietnamese photos plus
-50\% COCO) cured forgetting and won 6 of 7 Vietnamese categories, but uniforms stayed brown, red or blue
-(\code{mask\_green\_acc} 0.115). Cleaning the data and repeating the 178 clean olive-uniform photos twice (v3)
-gave the first large jump, to 0.419, with non-overlapping confidence intervals and a stable GAN. Adding frozen
-CLIP context and self-attention (v4) gave the second jump, to 0.602 (EMA) and 0.618 (final weights),
+Table~\ref{tab:vn} follows the uniform metric through the whole adaptation: A2 0.050, v2 0.115, v3oliu2x
+0.419 (Sections~\ref{sec:v1v2}--\ref{sec:v3}). Adding frozen CLIP context and self-attention (v4) gave the second
+jump, to 0.602 (EMA) and 0.618 (final weights, overlapping CIs),
 passing the 0.60 target without any user input, while COCO LPIPS, ViCoW LPIPS and the colorfulness of the
 Vietnamese test set also improved, for only +3.9 ms per image (Fig.~\ref{fig:progress}, Fig.~\ref{fig:v4}a).
 v4 was warm-started from the v3oliu2x EMA generator and its discriminator; in epoch 0 only the new CLIP and
