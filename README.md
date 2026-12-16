@@ -4,7 +4,7 @@
 
 Course project, Introduction to Deep Learning (IT3320E), Hanoi University of Science and Technology.
 
-- Report: [`report/bao-cao-1-cot.pdf`](report/bao-cao-1-cot.pdf) (LaTeX source: [`report/latex/bao-cao-1-cot/`](report/latex/bao-cao-1-cot/))
+- Report: [`report/final-report.pdf`](report/final-report.pdf) (LaTeX source: [`report/latex/final-report/`](report/latex/final-report/))
 - Slides: [`report/slides.pdf`](report/slides.pdf) (LaTeX source: [`report/latex/slides/`](report/latex/slides/))
 - Design decisions and raw results: [`specs/index.md`](specs/index.md) (in Vietnamese)
 

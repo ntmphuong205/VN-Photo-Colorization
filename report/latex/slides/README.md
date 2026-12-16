@@ -11,4 +11,4 @@ Mã nguồn LaTeX của slide; bản PDF là `report/slides.pdf`. Slide 16:9, gi
 - `latexmkrc` – cấu hình để latexmk và Overleaf dùng XeLaTeX
 - `figures/` – hình và biểu đồ; `bg_title.png`, `bg_content.png` là nền HUST; `figures/visual/` – các dải ảnh so sánh
 
-Số liệu lấy từ báo cáo (`report/latex/bao-cao-1-cot/`).
+Số liệu lấy từ báo cáo (`report/latex/final-report/`).

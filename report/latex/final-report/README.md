@@ -1,6 +1,6 @@
-# Báo cáo 1 cột (LaTeX) – VN Photo Colorization
+# Báo cáo (LaTeX) – VN Photo Colorization
 
-Mã nguồn LaTeX của báo cáo; bản PDF là `report/bao-cao-1-cot.pdf`. Bố cục 1 cột (A4, Times 11 pt), chia chương kiểu đồ án, có trang bìa HUST/SoICT, mục lục và bảng phân công nhóm.
+Mã nguồn LaTeX của báo cáo; bản PDF là `report/final-report.pdf`. Khổ A4, Times 11 pt, chia chương kiểu đồ án, có trang bìa HUST/SoICT, mục lục và bảng phân công nhóm.
 
 ## Biên dịch
 - **Overleaf**: nén thư mục này thành zip → New Project → Upload Project. Compiler: **pdfLaTeX**, Main document: `main.tex`.
