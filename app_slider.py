@@ -1,11 +1,11 @@
-"""Gradio demo – Vietnamese historical photo restoration & colorization (Stage R + Stage C + Hint H3).
+"""Gradio demo – Vietnamese historical photo restoration & colorization (Stage R + Stage C v4, fully automatic).
 
 Run locally:
     .venv/bin/python scripts/fetch_demo_checkpoints.py   # download the 2 deployment checkpoints (~135 MB) into checkpoints/
     .venv/bin/python app_slider.py             # open http://127.0.0.1:7860
 
 Options:
-    .venv/bin/python app_slider.py --restorer checkpoints/R_best.pt --colorizer checkpoints/G_h3_ema.pt --port 7860
+    .venv/bin/python app_slider.py --restorer checkpoints/R_best.pt --colorizer checkpoints/G_v4_h3b_ema.pt --port 7860
 """
 import argparse
 import base64
@@ -19,21 +19,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from vnc.pipeline import HistoricalPhotoPipeline, VN_COLOR_PRESETS  # noqa: E402
-
-# English labels for the historical colour presets (same hex values as vnc.pipeline.VN_COLOR_PRESETS).
-_PRESET_EN = {
-    "#4D5F3C": "Army uniform (olive)",
-    "#34473A": "K08 uniform (dark moss)",
-    "#7A6A52": "Khaki / old earth brown",
-    "#C8232C": "Red flag / rank insignia",
-    "#E2B93B": "Yellow star / badge",
-    "#D6A184": "Natural skin tone",
-    "#ECECE8": "Ao dai / navy white",
-    "#4E7438": "Grass / forest",
-    "#78A7D4": "Sky",
-}
-COLOR_PRESETS: dict[str, str] = {_PRESET_EN.get(hx.upper(), name): hx for name, hx in VN_COLOR_PRESETS.items()}
+from vnc.pipeline import HistoricalPhotoPipeline  # noqa: E402
 
 SLIDER_MAX_SIDE = 1600  # images shown in the before/after slider are downscaled to this for speed
 
@@ -194,15 +180,15 @@ def _gradio_major() -> int:
 def build_demo(pipe: HistoricalPhotoPipeline):
     import gradio as gr
 
-    preset_names = list(COLOR_PRESETS.keys())
-    model_name = pipe.colorizer_path.stem
+    # The deployed file also stores unused click-hint weights; without hints its output equals plain Stage C v4.
+    stem = pipe.colorizer_path.stem
+    model_name = "Stage C v4" if stem.startswith("G_v4") else stem
 
     def _status(res: dict) -> str:
         r_tag = "on (NAFNet)" if res["used_restore"] else "off"
-        h_tag = f"{res['n_hints']} hint point(s)" if res["n_hints"] else "automatic (no hints)"
         a_tag = " · film contrast balancing applied" if res.get("used_archival_align") else ""
         return (
-            f"Device `{pipe.device}` · Restoration {r_tag} · Colorization {h_tag}{a_tag} · "
+            f"Device `{pipe.device}` · Restoration {r_tag} · Colorization automatic{a_tag} · "
             f"`{res['elapsed_ms']:.0f} ms`"
         )
 
@@ -212,49 +198,18 @@ def build_demo(pipe: HistoricalPhotoPipeline):
             parts.append("scratches & dust restored")
         return " · ".join(parts)
 
-    def run_all(orig_img, hints, use_restore, archival_align, use_tta, short):
+    def run_all(orig_img, use_restore, archival_align, use_tta, short):
         if orig_img is None:
-            return None, compare_html(None, None), None, None, "Upload a black-and-white historical photo to begin."
+            return compare_html(None, None), None, None, "Upload a black-and-white historical photo to begin."
         res = pipe.run(
             orig_img,
             use_restore=use_restore,
-            hints=hints,
             short=int(short),
             archival_align=bool(archival_align),
             use_tta=bool(use_tta),
         )
         slider = compare_html(res["gray_in"], res["colorized"], _caption(res))
-        return res["hint_overlay"], slider, res["colorized"], res["restored_gray"], _status(res)
-
-    def on_upload(img, use_restore, archival_align, use_tta, short):
-        if img is None:
-            return None, [], None, compare_html(None, None), None, None, "No photo uploaded yet."
-        overlay, slider, col, rgray, st = run_all(img, [], use_restore, archival_align, use_tta, short)
-        return img, [], overlay, slider, col, rgray, st
-
-    def on_select_point(orig_img, hints, color_hex, hint_size, use_restore, archival_align, use_tta, short,
-                        evt: gr.SelectData):
-        if orig_img is None:
-            return hints, None, compare_html(None, None), None, None, "Upload a photo before placing color hints."
-        if not pipe.supports_hints:
-            overlay, slider, col, rgray, st = run_all(orig_img, [], use_restore, archival_align, use_tta, short)
-            return [], overlay, slider, col, rgray, st + " · *(this checkpoint does not support color hints)*"
-        x, y = evt.index[0], evt.index[1]
-        new_hints = list(hints or []) + [{"x": x, "y": y, "hex": color_hex, "size": int(hint_size)}]
-        overlay, slider, col, rgray, st = run_all(orig_img, new_hints, use_restore, archival_align, use_tta, short)
-        return new_hints, overlay, slider, col, rgray, st
-
-    def on_undo(orig_img, hints, use_restore, archival_align, use_tta, short):
-        new_hints = list(hints or [])[:-1]
-        overlay, slider, col, rgray, st = run_all(orig_img, new_hints, use_restore, archival_align, use_tta, short)
-        return new_hints, overlay, slider, col, rgray, st
-
-    def on_clear(orig_img, use_restore, archival_align, use_tta, short):
-        overlay, slider, col, rgray, st = run_all(orig_img, [], use_restore, archival_align, use_tta, short)
-        return [], overlay, slider, col, rgray, st
-
-    def pick_preset(name: str) -> str:
-        return COLOR_PRESETS.get(name, "#4D5F3C")
+        return slider, res["colorized"], res["restored_gray"], _status(res)
 
     major = _gradio_major()
     # Gradio 6 moved theme/css/head/js from Blocks() to launch(); older versions take them here.
@@ -268,17 +223,14 @@ def build_demo(pipe: HistoricalPhotoPipeline):
             '<div class="sv-hero"><p class="sv-eyebrow">Deep learning capstone</p>'
             "<h1>Bring old Vietnamese photos back to color</h1>"
             "<p>A two-stage model first restores scratches, dust, grain and fading (Stage R, NAFNet), "
-            "then predicts plausible colors (Stage C, adapted cGAN with optional color hints). "
+            "then predicts plausible colors (Stage C, adapted cGAN with CLIP context). "
             "Upload a black-and-white photo and drag the slider to compare.</p></div>"
         )
-
-        orig_state = gr.State(value=None)
-        hints_state = gr.State(value=[])
 
         with gr.Row(equal_height=False):
             with gr.Column(scale=4, min_width=320):
                 with gr.Column(elem_classes="sv-panel"):
-                    gr.HTML('<div class="sv-section-title">1 · Your photo</div>')
+                    gr.HTML('<div class="sv-section-title">Your photo</div>')
                     inp_upload = gr.Image(label="Black-and-white photo", type="numpy", height=260)
                 with gr.Accordion("Settings", open=True, elem_classes="sv-panel"):
                     chk_restore = gr.Checkbox(
@@ -289,22 +241,6 @@ def build_demo(pipe: HistoricalPhotoPipeline):
                     chk_archival = gr.Checkbox(label="Balance harsh film contrast (prevents neon colors)", value=True)
                     chk_tta = gr.Checkbox(label="Smooth colors (flip test-time augmentation)", value=True)
                     sld_short = gr.Slider(256, 512, value=286, step=32, label="Inference short side (px)")
-
-                with gr.Accordion("2 · Color hints (optional)", open=False, elem_classes="sv-panel"):
-                    gr.HTML(
-                        '<p class="sv-note">No hints = fully automatic. To fix a uniform, flag or sky, pick a '
-                        "color and <b>click directly on the image below</b>. Each click re-colorizes the photo.</p>"
-                    )
-                    with gr.Row():
-                        dd_preset = gr.Dropdown(choices=preset_names, value=preset_names[0],
-                                                label="Historical palette")
-                        cp_color = gr.ColorPicker(value=COLOR_PRESETS[preset_names[0]], label="Hint color")
-                    sld_size = gr.Slider(3, 15, value=7, step=2, label="Hint size (px)")
-                    with gr.Row():
-                        btn_undo = gr.Button("Undo last hint", elem_classes="sv-secondary", size="sm")
-                        btn_clear = gr.Button("Clear all hints", elem_classes="sv-secondary", size="sm")
-                    img_canvas = gr.Image(label="Click on this image to place a hint", type="numpy",
-                                          interactive=False)
 
             with gr.Column(scale=7, min_width=420):
                 compare = gr.HTML(compare_html(None, None))
@@ -319,24 +255,10 @@ def build_demo(pipe: HistoricalPhotoPipeline):
                         out_restored = gr.Image(label="Restored luminance (after Stage R)", type="numpy",
                                                 interactive=False)
 
-        outs = [img_canvas, compare, out_color, out_restored, status_md]
-        ctrl_inputs = [chk_restore, chk_archival, chk_tta, sld_short]
-
-        dd_preset.change(pick_preset, inputs=[dd_preset], outputs=[cp_color])
-        inp_upload.change(
-            on_upload,
-            inputs=[inp_upload, *ctrl_inputs],
-            outputs=[orig_state, hints_state, *outs],
-        )
-        for ctrl in ctrl_inputs:
-            ctrl.change(run_all, inputs=[orig_state, hints_state, *ctrl_inputs], outputs=outs)
-        img_canvas.select(
-            on_select_point,
-            inputs=[orig_state, hints_state, cp_color, sld_size, *ctrl_inputs],
-            outputs=[hints_state, *outs],
-        )
-        btn_undo.click(on_undo, inputs=[orig_state, hints_state, *ctrl_inputs], outputs=[hints_state, *outs])
-        btn_clear.click(on_clear, inputs=[orig_state, *ctrl_inputs], outputs=[hints_state, *outs])
+        outs = [compare, out_color, out_restored, status_md]
+        inputs = [inp_upload, chk_restore, chk_archival, chk_tta, sld_short]
+        for comp in inputs:
+            comp.change(run_all, inputs=inputs, outputs=outs)
 
     demo._vnc_launch_kwargs = style_kwargs if major >= 6 else {}
     return demo
@@ -372,7 +294,7 @@ def main():
         r_ckpt = find_default_checkpoint(["checkpoints/R_best.pt", "checkpoints/R_ema.pt"])
 
     pipe = HistoricalPhotoPipeline(c_ckpt, r_ckpt, device=a.device, short=a.short)
-    print(f"Loaded colorizer={c_ckpt} (hints={pipe.supports_hints}), restorer={r_ckpt}, device={pipe.device}")
+    print(f"Loaded colorizer={c_ckpt}, restorer={r_ckpt}, device={pipe.device}")
     demo = build_demo(pipe)
     demo.launch(server_name=a.host, server_port=a.port, share=a.share, **demo._vnc_launch_kwargs)
 
