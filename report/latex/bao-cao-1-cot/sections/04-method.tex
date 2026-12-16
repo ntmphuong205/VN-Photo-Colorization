@@ -1,4 +1,4 @@
-\section{Method}
+\section{METHODOLOGY}\label{ch:method}
 
 \subsection{Lab formulation}
 An RGB image is converted to CIE Lab and normalised as $L_n = L/50-1$ and $ab_n = \mathrm{clip}(ab/110,-1,1)$.
@@ -23,9 +23,9 @@ During training 90\% of the images receive random synthetic damage from six type
 dust, JPEG) and 10\% stay clean, so Stage R learns to leave undamaged photos untouched. Two further damage types
 (stain, vignette) are never seen in training and are kept for testing generalisation.
 
-\begin{figure}[!ht]
+\begin{figure}[H]
 \centering
-\resizebox{\linewidth}{!}{%
+\resizebox{0.75\linewidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm,
   enc/.style={draw=stageR,fill=stageR!15,rounded corners=1pt,minimum width=0.95cm,minimum height=0.42cm,font=\sffamily\tiny,align=center,inner sep=1pt},
   dec/.style={enc,fill=stageR!5}]
@@ -53,7 +53,7 @@ dust, JPEG) and 10\% stay clean, so Stage R learns to leave undamaged photos unt
 \label{fig:stager}
 \end{figure}
 
-\begin{figure*}[!t]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm,
@@ -100,7 +100,7 @@ dust, JPEG) and 10\% stay clean, so Stage R learns to leave undamaged photos unt
 \caption{Stage C architecture. Green: generator (A2 backbone). Purple: frozen CLIP context injected through
 zero-initialised FiLM.}
 \label{fig:stagec}
-\end{figure*}
+\end{figure}
 
 \subsection{Stage C: adapted conditional GAN (A2-VN v4)}
 Stage C (Fig.~\ref{fig:stagec}) keeps the pix2pix recipe (generator, $70{\times}70$ PatchGAN discriminator,

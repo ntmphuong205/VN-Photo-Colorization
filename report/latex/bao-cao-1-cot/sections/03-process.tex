@@ -1,24 +1,5 @@
-\section{How we worked: project process}
+\section{PROJECT PROCESS AND DATASET}\label{ch:process}
 \label{sec:process}
-
-\subsection{Working rules}
-We fixed four rules at the start (decision 0001) and kept them for the whole project.
-\begin{itemize}
-\item \textbf{One change per experiment.} Each new variant differs from its parent in exactly one component,
-so every gain or loss can be attributed (Section~6).
-\item \textbf{Measure the noise first.} We trained the pix2pix baseline A0 with two seeds and used the spread
-as a noise floor (COCO LPIPS $\pm0.001$, FID $\pm2.4$, $\Delta$CF $\pm3.3$; ViCoW LPIPS $\pm0.010$--$0.018$).
-A difference smaller than this is not called an improvement. Key results carry 95\% bootstrap confidence
-intervals (1{,}000 resamples).
-\item \textbf{Write every decision down.} Each step has a decision record in the repository
-(\code{specs/decisions/0001}--\code{0019}) with motivation, configuration, numbers, visual grids and the
-decision taken, including failed attempts.
-\item \textbf{Never trust a single number.} After every run we inspected comparison grids by eye. Several
-important problems (split-colored shoulders and navy indoor uniforms with v3, neon blotches on archival prints)
-were found this way, not by metrics.
-\end{itemize}
-All training ran on the free Kaggle Tesla T4 quota (30 GPU-hours per week, shared by the team), which forced
-short, well-planned runs.
 
 \subsection{Timeline}
 Fig.~\ref{fig:timeline} summarises the three weeks of work. The dates are those of the decision records and
@@ -26,10 +7,10 @@ of the data-collection log.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=-0.56cm]
-  \tikzset{ev/.style={font=\scriptsize,anchor=west,text width=5.6cm,align=left,inner sep=1pt},
-           dt/.style={font=\scriptsize\bfseries,anchor=east}}
-  \draw[gray!60,line width=1.2pt] (0,0) -- (0,13.0);
+\begin{tikzpicture}[x=1cm,y=-0.43cm]
+  \tikzset{ev/.style={font=\footnotesize,anchor=west,inner sep=1pt},
+           dt/.style={font=\footnotesize\bfseries,anchor=east}}
+  \draw[gray!60,line width=1.2pt] (0,-0.4) -- (0,12.4);
   \foreach \y/\d/\c/\t in {
     0/19.11/gray/{\textbf{0001--0002}: two-stage Lab design, scope, data storage},
     1/21.11/gray/{\textbf{0003--0004}: DDColor baseline; training budget (10 epochs/run)},
@@ -44,7 +25,7 @@ of the data-collection log.
     10/7.12/gray/{\textbf{0018}: fine-tuned DDColor-VN baseline},
     11/8.12/clipc/{\textbf{0019}: v4 CLIP + self-attention, final model},
     12/9.12/gray/{Leakage audit (0/454), repository clean-up, demo, report}}{
-    \fill[\c] (0,\y) circle (3.2pt);
+    \fill[\c] (0,\y) circle (2.8pt);
     \node[dt] at (-0.2,\y) {\d};
     \node[ev] at (0.25,\y) {\t};}
 \end{tikzpicture}
@@ -52,6 +33,25 @@ of the data-collection log.
 Colors: gray setup, green Stage C, orange data, blue Stage R, red audit, purple final model.}
 \label{fig:timeline}
 \end{figure}
+
+\subsection{Working rules}
+We fixed four rules at the start (decision 0001) and kept them for the whole project.
+\begin{itemize}
+\item \textbf{One change per experiment.} Each new variant differs from its parent in exactly one component,
+so every gain or loss can be attributed (Chapter~\ref{ch:exp}).
+\item \textbf{Measure the noise first.} We trained the pix2pix baseline A0 with two seeds and used the spread
+as a noise floor (COCO LPIPS $\pm0.001$, FID $\pm2.4$, $\Delta$CF $\pm3.3$; ViCoW LPIPS $\pm0.010$--$0.018$).
+A difference smaller than this is not called an improvement. Key results carry 95\% bootstrap confidence
+intervals (1{,}000 resamples).
+\item \textbf{Write every decision down.} Each step has a decision record in the repository
+(\code{specs/decisions/0001}--\code{0019}) with motivation, configuration, numbers, visual grids and the
+decision taken, including failed attempts.
+\item \textbf{Never trust a single number.} After every run we inspected comparison grids by eye. Several
+important problems (split-colored shoulders and navy indoor uniforms with v3, neon blotches on archival prints)
+were found this way, not by metrics.
+\end{itemize}
+All training ran on the free Kaggle Tesla T4 quota (30 GPU-hours per week, shared by the team), which forced
+short, well-planned runs.
 
 \subsection{Building the Vietnamese dataset}\label{sec:vndata}
 No public dataset covers Vietnamese historical subjects in color, so the team collected one
@@ -65,7 +65,7 @@ together with the automatic re-checks, removed roughly 1{,}400 images.
 
 \begin{figure}[H]
 \centering
-\resizebox{\linewidth}{!}{%
+\resizebox{0.55\linewidth}{!}{%
 \begin{tikzpicture}[node distance=0.22cm]
   \tikzset{st/.style={blk,text width=6.8cm,minimum height=0.5cm,fill=hintc!8,draw=hintc!70}}
   \node[st] (a) {\textbf{Harvest} (Wikimedia Commons, 7 categories; license, color, size, duplicate filters)};
@@ -99,12 +99,13 @@ hash over all train/test pairs: 0 of 454 test photos has a near-duplicate in the
 \begin{table}[H]
 \centering
 \caption{Vietnamese photo dataset: first collection (used by v2) and the hand-labelled uniform classes of
-the final version (950 uniform photos). Sources of the first collection: Commons 1{,}868, Vietnamese press
-$\sim$320, DVIDS 151. Olive army split: 178 train / 12 val / 35 test (masked).}
+the final version (950 uniform photos; 951 were kept in the manual review and 950 remain after processing).
+Sources of the first collection: Commons 1{,}868, Vietnamese press $\sim$320, DVIDS 151.
+Olive army split: 178 train / 12 val / 35 test (masked).}
 \label{tab:vndata}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lr@{\hspace{10pt}}lr@{}}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lr@{\hspace{28pt}}lr@{}}
 \toprule
 \multicolumn{2}{@{}l}{First collection (2{,}359)} & \multicolumn{2}{l@{}}{Uniform labels (final)} \\
 \midrule
@@ -114,33 +115,10 @@ Traditional attire & 360 & White navy & 74 \\
 Rural life & 327 & Police khaki & 35 \\
 Streets, architecture & 324 & Foreign & 19 \\
 People & 260 & Not a uniform & 118 \\
-Flags, symbols & 180 & & \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Compute budget}
-Table~\ref{tab:compute} lists the GPU time recorded in the decision files for the main Kaggle runs. These runs
-alone account for about 30 T4 GPU-hours; earlier baselines and data preparation are not included.
-
-\begin{table}[H]
-\centering
-\caption{Recorded GPU time of the main runs (Kaggle Tesla T4).}
-\label{tab:compute}
-\small
-\begin{tabular}{@{}lll r@{}}
-\toprule
-Dec. & Run & Purpose & GPU-h \\
+Flags, symbols & 180 & Mixed uniform types & 134 \\
+ & & Ceremonial / other uniforms & 85 \\
 \midrule
-0005 & A0, 2 seeds & noise floor & 8.0 \\
-0012 & color fix r1--r3 & C1--C6 (failed) & 7.5 \\
-0013 & re-benchmark & pipeline audit & 1.2 \\
-0015 & v3-clean & clean data + masks & 3.19 \\
-0016 & Stage R 2$\times$2 & restoration & 6.5 \\
-0018 & DDColor-VN & fair baseline & 2.15 \\
-0019 & v4-clip & final model & 1.52 \\
-\midrule
- & \multicolumn{2}{l}{Total of listed runs} & 30.1 \\
+Total & 2{,}359 & Total & 950 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -154,12 +132,12 @@ $+0.07$ hue accuracy for every model without retraining), that checkpoint select
 favoured pale checkpoints, and that the real bottleneck was the data: 34\% of the first uniform set had
 almost no green pixel, and after COCO mixing only about 0.1\% of training pixels were uniform.
 
-\begin{table}[!ht]
+\begin{table}[H]
 \centering
 \caption{Attempts that failed or were rejected, and what we learned.}
 \label{tab:negative}
-\footnotesize
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}X@{}}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X@{}}
 \toprule
 Attempt & Outcome and lesson \\
 \midrule

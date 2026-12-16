@@ -1,7 +1,5 @@
-\section{Visual evaluation: where does the model work?}
+\subsection{Visual evaluation: where does the model work?}
 \label{sec:visual}
-
-
 
 Averages hide the cases a user actually meets. We therefore scored the final model (Stage C v4, automatic mode)
 image by image on test images that have color ground truth (Vietnamese test photos by category, the
@@ -9,38 +7,12 @@ image by image on test images that have color ground truth (Vietnamese test phot
 archival portrait. Fig.~\ref{fig:catchart} ranks the data types; Figs.~\ref{fig:good} and~\ref{fig:bad} show
 representative examples (input, model, ground truth).
 
-\begin{figure*}[p]
-\centering
-\gridlabels{3}{0.740\textwidth}{Gray input & Model & Ground truth}
-\includegraphics[width=0.740\textwidth]{visual/vn_best_07_nong_thon_tv1_1686.jpg}\\[-1pt]{\footnotesize (a) Rice terraces: hue 0.99, LPIPS 0.065}\\[5pt]
-\includegraphics[width=0.740\textwidth]{visual/vn_best_12_nong_thon_tv1_1732.jpg}\\[-1pt]{\footnotesize (b) Rural river bank: hue 0.87, LPIPS 0.093}\\[5pt]
-\includegraphics[width=0.740\textwidth]{visual/vn_best_01_bodoi_oliu_tv1_3483.jpg}\\[-1pt]{\footnotesize (c) Officers, clear light: uniform mask 0.92}\\[5pt]
-\makebox[0.740\textwidth]{\begin{minipage}[b]{0.244\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_best_03_bodoi_oliu_tv1_3196.jpg}\\[-1pt]{\footnotesize (d) Indoor K08: mask 0.91}\end{minipage}\hfill\begin{minipage}[b]{0.478\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_best_10_co_bieu_tuong_tv1_1160.jpg}\\[-1pt]{\footnotesize (g) Flag, fixed symbolic color: hue 0.95}\end{minipage}}\\[5pt]
-\includegraphics[width=0.740\textwidth]{visual/vn_best_05_trang_phuc_tv1_1098.jpg}\\[-1pt]{\footnotesize (e) White \emph{áo dài}, soft light: LPIPS 0.104}\\[5pt]
-\includegraphics[width=0.740\textwidth]{visual/vn_best_09_do_vat_xua_tv1_0210.jpg}\\[-1pt]{\footnotesize (f) Tunnel / artifacts: hue 0.94, LPIPS 0.097}\\[5pt]
-\includegraphics[width=0.740\textwidth]{visual/vicow_best_03_frame_0862.jpg}\\[-1pt]{\footnotesize (h) Held-out film, soldier close-up: hue 0.64}\\[5pt]
-\caption{Where the model works well (automatic mode). Each strip: gray input, model output, ground truth.}
-\label{fig:good}
-\end{figure*}
-\begin{figure*}[p]
-\centering
-\gridlabels{3}{0.920\textwidth}{Gray input & Model & Ground truth}
-\includegraphics[width=0.920\textwidth]{visual/vn_worst_04_haiquan_trang_tv3_3200.jpg}\\[-1pt]{\footnotesize (a) Dark plain backdrop $\rightarrow$ blue: LPIPS 0.441}\\[5pt]
-\includegraphics[width=0.920\textwidth]{visual/vn_worst_02_bodoi_oliu_tv1_3502.jpg}\\[-1pt]{\footnotesize (b) Small soldiers, red hall: mask 0.04}\\[5pt]
-\makebox[0.920\textwidth]{\begin{minipage}[b]{0.399\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_01_bodoi_oliu_tv1_3203.jpg}\\[-1pt]{\footnotesize (c) Surrounded by dry leaves: mask 0.02}\end{minipage}\hfill\begin{minipage}[b]{0.501\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_06_ranri_tv3_4037.jpg}\\[-1pt]{\footnotesize (d) Daylight fire ring $\rightarrow$ green-yellow}\end{minipage}}\\[5pt]
-\makebox[0.920\textwidth]{\begin{minipage}[b]{0.305\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_10_do_vat_xua_tv1_0212.jpg}\\[-1pt]{\footnotesize (e) Green metal $\rightarrow$ rust orange: hue 0.00}\end{minipage}\hfill\begin{minipage}[b]{0.595\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_09_trang_phuc_tv1_0866.jpg}\\[-1pt]{\footnotesize (f) Red \emph{áo dài} $\rightarrow$ pink (ambiguous)}\end{minipage}}\\[5pt]
-\includegraphics[width=0.920\textwidth]{visual/vicow_worst_04_frame_0235.jpg}\\[-1pt]{\footnotesize (g) Film's green grade vs.\ natural skin (type B)}\\[5pt]
-\includegraphics[width=0.920\textwidth]{visual/vicow_worst_06_frame_1008.jpg}\\[-1pt]{\footnotesize (h) Dark bamboo fence: neon blotches (type A)}\\[5pt]
-\caption{Where the model fails (automatic mode). (a)--(e), (h): real errors; (f), (g): plausible colors that differ from the ground truth. Each strip: gray input, model output, ground truth.}
-\label{fig:bad}
-\end{figure*}
-
 \begin{figure}[H]
 \centering
-\resizebox{\linewidth}{!}{%
+{%
 \begin{tikzpicture}
 \begin{axis}[
-  xbar, width=0.98\linewidth, height=6.4cm,
+  xbar, width=10.5cm, height=8.2cm,
   xmin=0, xmax=0.30, bar width=6pt,
   xlabel={LPIPS (lower is better)}, xlabel style={font=\scriptsize},
   symbolic y coords={attire,navy,camo,street,people,flag,olive,vicow,artifact,rural},
@@ -74,7 +46,7 @@ or ambiguous. Numbers of images in brackets.}
 \label{fig:catchart}
 \end{figure}
 
-\subsection{Data on which the model works well}
+\oldsubsubsection{Data on which the model works well}
 The best 20\% of Vietnamese test photos have a mean LPIPS of 0.137 and 63\% hue accuracy. They share one
 property: the color is tied to the object's meaning and the light is clear.
 \begin{itemize}
@@ -89,9 +61,36 @@ background must be guessed.
 \item \textbf{Strong symbols}: red flags with a yellow star and framed medals (flags and emblems: hue 70\%).
 \end{itemize}
 
-\subsection{Data on which the model fails}
+\begin{figure}[p]
+\centering
+\gridlabels{3}{0.740\linewidth}{Gray input & Model & Ground truth}
+\includegraphics[width=0.740\textwidth]{visual/vn_best_07_nong_thon_tv1_1686.jpg}\\[-1pt]{\footnotesize (a) Rice terraces: hue 0.99, LPIPS 0.065}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_12_nong_thon_tv1_1732.jpg}\\[-1pt]{\footnotesize (b) Rural river bank: hue 0.87, LPIPS 0.093}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_01_bodoi_oliu_tv1_3483.jpg}\\[-1pt]{\footnotesize (c) Officers, clear light: uniform mask 0.92}\\[5pt]
+\makebox[0.740\textwidth]{\begin{minipage}[b]{0.244\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_best_03_bodoi_oliu_tv1_3196.jpg}\\[-1pt]{\footnotesize (d) Indoor K08: mask 0.91}\end{minipage}\hfill\begin{minipage}[b]{0.478\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_best_10_co_bieu_tuong_tv1_1160.jpg}\\[-1pt]{\footnotesize (g) Flag, fixed symbolic color: hue 0.95}\end{minipage}}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_05_trang_phuc_tv1_1098.jpg}\\[-1pt]{\footnotesize (e) White \emph{áo dài}, soft light: LPIPS 0.104}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vn_best_09_do_vat_xua_tv1_0210.jpg}\\[-1pt]{\footnotesize (f) Tunnel / artifacts: hue 0.94, LPIPS 0.097}\\[5pt]
+\includegraphics[width=0.740\textwidth]{visual/vicow_best_03_frame_0862.jpg}\\[-1pt]{\footnotesize (h) Held-out film, soldier close-up: hue 0.64}\\[5pt]
+\caption{Where the model works well (automatic mode). Each strip: gray input, model output, ground truth.}
+\label{fig:good}
+\end{figure}
+
+\oldsubsubsection{Data on which the model fails}
 Looking at the worst images showed that two different things are counted as ``bad'' by the metrics, and they
 must be separated.
+
+\begin{figure}[p]
+\centering
+\gridlabels{3}{0.920\linewidth}{Gray input & Model & Ground truth}
+\includegraphics[width=0.920\textwidth]{visual/vn_worst_04_haiquan_trang_tv3_3200.jpg}\\[-1pt]{\footnotesize (a) Dark plain backdrop $\rightarrow$ blue: LPIPS 0.441}\\[5pt]
+\includegraphics[width=0.920\textwidth]{visual/vn_worst_02_bodoi_oliu_tv1_3502.jpg}\\[-1pt]{\footnotesize (b) Small soldiers, red hall: mask 0.04}\\[5pt]
+\makebox[0.920\textwidth]{\begin{minipage}[b]{0.399\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_01_bodoi_oliu_tv1_3203.jpg}\\[-1pt]{\footnotesize (c) Surrounded by dry leaves: mask 0.02}\end{minipage}\hfill\begin{minipage}[b]{0.501\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_06_ranri_tv3_4037.jpg}\\[-1pt]{\footnotesize (d) Daylight fire ring $\rightarrow$ green-yellow}\end{minipage}}\\[5pt]
+\makebox[0.920\textwidth]{\begin{minipage}[b]{0.305\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_10_do_vat_xua_tv1_0212.jpg}\\[-1pt]{\footnotesize (e) Green metal $\rightarrow$ rust orange: hue 0.00}\end{minipage}\hfill\begin{minipage}[b]{0.595\textwidth}\centering\includegraphics[width=\linewidth]{visual/vn_worst_09_trang_phuc_tv1_0866.jpg}\\[-1pt]{\footnotesize (f) Red \emph{áo dài} $\rightarrow$ pink (ambiguous)}\end{minipage}}\\[5pt]
+\includegraphics[width=0.920\textwidth]{visual/vicow_worst_04_frame_0235.jpg}\\[-1pt]{\footnotesize (g) Film's green grade vs.\ natural skin (type B)}\\[5pt]
+\includegraphics[width=0.920\textwidth]{visual/vicow_worst_06_frame_1008.jpg}\\[-1pt]{\footnotesize (h) Dark bamboo fence: neon blotches (type A)}\\[5pt]
+\caption{Where the model fails (automatic mode). (a)--(e), (h): real errors; (f), (g): plausible colors that differ from the ground truth. Each strip: gray input, model output, ground truth.}
+\label{fig:bad}
+\end{figure}
 
 \textit{A. Real errors (the output looks wrong).}
 \begin{enumerate}
@@ -126,15 +125,15 @@ because the film itself has a strong green-cyan grade on faces and walls, while 
 The best and worst groups also differ in image statistics: the worst 20\% have more colorful ground truth
 (CF\textsubscript{gt} 66.9 vs.\ 37.9) and denser edges or noise (edge magnitude 95.3 vs.\ 74.7).
 
-\subsection{Practical guide}
+\oldsubsubsection{Practical guide}
 Table~\ref{tab:guide} turns these findings into a usage guide for the demo.
 
 \begin{table}[H]
 \centering
 \caption{What to expect per type of input photo.}
 \label{tab:guide}
-\footnotesize
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6.2cm}@{}}
 \toprule
 Input & Recommended use \\
 \midrule

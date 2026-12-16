@@ -1,6 +1,6 @@
-\section{Experiments and results}
+\subsection{Results and discussion}
 
-\subsection{Starting point: DDColor and the original pix2pix}
+\subsubsection{Starting point: DDColor and the original pix2pix}
 Before changing anything we measured where the problem stands (decisions 0003 and 0005). DDColor-tiny and
 DDColor-large~\cite{ddcolor} were run without retraining on all four ViCoW films, and the original pix2pix (A0)
 was trained with two seeds for 10 epochs each (8 GPU-hours). Table~\ref{tab:perfilm} shows the first
@@ -13,7 +13,7 @@ DDColor-tiny (22.82\,dB). This is why we later built color-specific metrics (Sec
 \centering
 \caption{Zero-shot baselines per ViCoW film (LPIPS\down) and colorfulness of ground truth vs.\ DDColor-large.}
 \label{tab:perfilm}
-\footnotesize
+\small
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -36,21 +36,15 @@ A0 itself reproduces the known weakness of pix2pix~\cite{pix2pix}: pale, blotchy
 observations set the three directions of the project: improve the colorizer (Axis A), adapt it to Vietnam
 (Sections~\ref{sec:v1v2}--\ref{sec:v4}), and add restoration (Axis B).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=\linewidth]{fig01_baseline_ddcolor_vs_a0.jpg}
-\caption{Baselines on COCO and ViCoW: DDColor-tiny, DDColor-large and the original pix2pix A0 (two seeds).}
+\gridlabels{3}{0.55\linewidth}{Ground truth & A0 pix2pix & DDColor-large}
+\includegraphics[width=0.55\linewidth]{fig01_baseline_ddcolor_vs_a0_grid.jpg}
+\caption{Baselines on COCO (top two rows) and ViCoW (bottom four rows): ground truth, the original pix2pix A0 and DDColor-large.}
 \label{fig:baseline}
 \end{figure}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.92\textwidth]{fig02_ablation_A0_to_A4.jpg}
-\caption{Axis A, visual progression from A0 to A4 on COCO and ViCoW.}
-\label{fig:axisA}
-\end{figure*}
-
-\subsection{Axis A: improving pix2pix}
+\subsubsection{Axis A: improving pix2pix}
 We first reproduced the original pix2pix (A0) and measured DDColor without retraining. A0 reproduces the
 known weakness of pix2pix: pale colors (CF 21--25 against 43.6 for ground truth). We then changed one
 component at a time (Table~\ref{tab:axisA}, Fig.~\ref{fig:axisA}). The pretrained ResNet34 encoder with NoGAN
@@ -63,40 +57,43 @@ too weak to push G away from the average L1 color. Training budget mattered here
 23.4 minutes on a T4 (14.1 it/s), so we fixed all Axis A runs to 10 epochs (7 runs $\approx$ 27\,h instead of
 55\,h for 20 epochs, which would not fit the quota).
 
-\begin{table}[!ht]
+\begin{figure}[!htb]
 \centering
-\caption{Axis A on clean inputs (COCO test; ViCoW averaged over 4 films). s1/s2: two seeds.}
+\gridlabels{7}{0.92\linewidth}{Ground truth & A0 & A1 & A2 & A3 & A4 & DDColor-large}
+\includegraphics[width=0.92\linewidth]{fig02_ablation_A0_to_A4_grid.jpg}
+\caption{Axis A, visual progression from A0 to A4 on COCO (top two rows) and ViCoW (bottom four rows).}
+\label{fig:axisA}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Axis A on clean inputs: COCO test and ViCoW (LPIPS averaged over the 4 films, weighted by frames). s1/s2: two seeds.}
 \label{tab:axisA}
-\footnotesize
+\small
 \setlength{\tabcolsep}{2.6pt}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{@{}lrrcccc@{}}
 \toprule
-Model & Params & T4 ms & LPIPS\down & FID\down & CF \\
+& & & \multicolumn{3}{c}{COCO test} & ViCoW \\
+\cmidrule(lr){4-6}\cmidrule(l){7-7}
+Model & Params & T4 ms & LPIPS\down & FID\down & CF & LPIPS\down \\
 \midrule
-Gray input & -- & 8 & 0.230 & 32.7 & 0.1 \\
-A0 pix2pix (s1/s2) & 54.4M & 18 & 0.192/0.193 & 18.4/20.8 & 25.4/21.1 \\
-A1 +ResNet34+warm-up & 24.5M & 27 & 0.187 & 13.8 & 39.6 \\
-\rowcolor{best} A2 +perceptual (s1/s2) & 24.5M & 21 & 0.168/0.168 & 10.1/10.3 & 39.5/39.6 \\
-A3 +colorfulness & 24.5M & 25 & 0.175 & 10.4 & 44.1 \\
-A2+SN (keep D-BN) & 24.5M & 22 & 0.171 & 10.6 & 40.8 \\
-A4 SN, no D-BN & 24.5M & 22 & 0.153/0.153 & 12.4/12.1 & 26.4/27.0 \\
+Gray input & -- & 8 & 0.230 & 32.7 & 0.1 & 0.173 \\
+A0 pix2pix (s1/s2) & 54.4M & 18 & 0.192/0.193 & 18.4/20.8 & 25.4/21.1 & 0.211/0.200 \\
+A1 +ResNet34+warm-up & 24.5M & 27 & 0.187 & 13.8 & 39.6 & 0.214 \\
+\rowcolor{best} A2 +perceptual (s1/s2) & 24.5M & 21 & 0.168/0.168 & 10.1/10.3 & 39.5/39.6 & 0.224/0.234 \\
+A3 +colorfulness & 24.5M & 25 & 0.175 & 10.4 & 44.1 & 0.231 \\
+A2+SN (keep D-BN) & 24.5M & 22 & 0.171 & 10.6 & 40.8 & 0.222 \\
+A4 SN, no D-BN & 24.5M & 22 & 0.153/0.153 & 12.4/12.1 & 26.4/27.0 & 0.164/0.174 \\
 \midrule
-DDColor-tiny & 55.0M & 142 & 0.152 & 10.6 & 42.6 \\
-DDColor-large & 227.9M & 284 & 0.138 & 9.2 & 42.2 \\
+DDColor-tiny & 55.0M & 142 & 0.152 & 10.6 & 42.6 & 0.212 \\
+DDColor-large & 227.9M & 284 & 0.138 & 9.2 & 42.2 & 0.194 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.72\textwidth]{fig05_ftvn_v2_mix_vn.jpg}
-\caption{A2, v1 and v2 on Vietnamese photos: red flags improve with v2, but helmets and uniforms keep wrong colors.}
-\label{fig:v2}
-\end{figure*}
-
-\subsection{First adaptation: ViCoW only (v1) and Vietnamese photos (v2)}\label{sec:v1v2}
+\subsubsection{First adaptation: ViCoW only (v1) and Vietnamese photos (v2)}\label{sec:v1v2}
 v1 fine-tuned A2 (both G and D, lr $2{\times}10^{-5}$, 20 epochs) on the three training films of each LOFO fold.
 On the held-out film, LPIPS dropped from 0.224 to 0.168--0.173 and colorfulness fell from 38 to about 20,
 matching the muted Vietnamese film look. But two problems appeared (Table~\ref{tab:v1v2}): the model forgot
@@ -107,11 +104,19 @@ the films contain few clear uniform scenes. v2 attacked both at once with the fi
 categories, with clearly better red flags. However, the uniform grids (Fig.~\ref{fig:v2}) still showed brown,
 red and blue helmets and uniforms.
 
-\begin{table}[!ht]
+\begin{figure}[!htb]
+\centering
+\gridlabels{4}{0.64\linewidth}{Ground truth & A2 & v1 & v2}
+\includegraphics[width=0.64\linewidth]{fig05_ftvn_v2_mix_vn_grid.jpg}
+\caption{A2, v1 and v2 on Vietnamese photos: red flags improve with v2, but helmets and uniforms keep wrong colors.}
+\label{fig:v2}
+\end{figure}
+
+\begin{table}[H]
 \centering
 \caption{v1 and v2, mean over the 4 LOFO folds (LPIPS\down\ unless noted). VN test: 389 photos of the first collection.}
 \label{tab:v1v2}
-\footnotesize
+\small
 \setlength{\tabcolsep}{2.5pt}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lcccc@{}}
@@ -128,15 +133,7 @@ VN CF (gt 47.1) & 0.0 & 38.4 & 19.8 & \textbf{41.6} \\
 \end{adjustbox}
 \end{table}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.84\textwidth]{fig06_colorfix_r1_cls.jpg}
-\caption{Color-fix round 1 (columns: GT, A2, v2, C1 rebalanced L1, C2 color classification). None of the
-variants recovers the olive helmet or the khaki police uniform.}
-\label{fig:colorfix}
-\end{figure*}
-
-\subsection{Three rounds of color fixes, then a pipeline audit}
+\subsubsection{Three rounds of color fixes, then a pipeline audit}
 We first tried to fix the uniform color through the loss and the sampling (decision 0012, 7.5 GPU-hours,
 six variants on fold \emph{video2}). Round 1 tested a rarity-weighted L1 (C1, no effect, because green is
 common in foliage; what is rare is the link ``uniform $\rightarrow$ olive'') and a 529-bin color classification
@@ -145,6 +142,15 @@ and 6$\times$ and cut COCO to 30\% (C3, C4): the discriminator memorised the rep
 from 0.70 to 0.13 and the GAN collapsed (green 0.103, FID 22.4). Round 3 removed the GAN (C5, C6): stable,
 but only half as colorful as ground truth (CF 23 vs.\ 47), and lowering the decoding temperature from 0.38 to
 0.1 did not help (Fig.~\ref{fig:colorfix}).
+
+\begin{figure}[!htb]
+\centering
+\gridlabels{5}{0.8\linewidth}{Ground truth & A2 & v2 & C1 & C2}
+\includegraphics[width=0.8\linewidth]{fig06_colorfix_r1_cls_grid.jpg}
+\caption{Color-fix round 1 (columns: GT, A2, v2, C1 rebalanced L1, C2 color classification). None of the
+variants recovers the olive helmet or the khaki police uniform.}
+\label{fig:colorfix}
+\end{figure}
 
 Instead of a fourth round we audited the whole pipeline (decision 0013), from data to inference to metric.
 The audit found four root causes: (i) square inference at $256{\times}256$ while training used
@@ -155,16 +161,7 @@ were only $\sim$0.1\% of training pixels; (iii) checkpoint selection by validati
 checkpoints; and (iv) a \code{green\_acc} metric that mixed uniforms with foliage. Every later step fixes one
 of these.
 
-\begin{figure*}[!t]
-\centering
-\gridlabels{5}{0.74\textwidth}{GT & A2 & v2 & v3oliu2x EMA & v3oliu2x final}
-\includegraphics[width=0.74\textwidth]{crop_fig07_auto.jpg}
-\caption{Four uniform test photos (rows: tv1\_3196, 3203, 3320, 3321). v3oliu2x is the first model with
-green uniforms, but indoor uniforms still drift to navy and shoulders can split in color.}
-\label{fig:v3}
-\end{figure*}
-
-\subsection{Clean data and uniform masks (v3)}
+\subsubsection{Clean data and uniform masks (v3)}
 Following the audit, the uniform category was re-reviewed by hand (Section~\ref{sec:vndata}) and the model was retrained on
 the clean training set \code{vn\_train\_clean} (2{,}045 photos) with three changes: the 178 clean olive-uniform
 photos are repeated twice (not 3--6$\times$), light augmentation (scale 0.9--1.2, rotation $\pm6^{\circ}$,
@@ -175,11 +172,20 @@ accuracy over v2, with non-overlapping CIs, a stable discriminator (D loss 0.48-
 than v2. Fig.~\ref{fig:v3} shows the remaining problem: indoor uniforms still turn bluish and some shoulders
 are split green/purple. A pure CNN sees only a local window, which motivated v4.
 
-\begin{table}[!ht]
+\begin{figure}[!htb]
+\centering
+\gridlabels{5}{0.68\linewidth}{GT & A2 & v2 & v3oliu2x EMA & v3oliu2x final}
+\includegraphics[width=0.68\linewidth]{crop_fig07_auto.jpg}
+\caption{Four uniform test photos (rows: tv1\_3196, 3203, 3320, 3321). v3oliu2x is the first model with
+green uniforms, but indoor uniforms still drift to navy and shoulders can split in color.}
+\label{fig:v3}
+\end{figure}
+
+\begin{table}[H]
 \centering
 \caption{Uniform accuracy on the 35 masked \code{bodoi\_oliu} test photos (fold \emph{video2}).}
 \label{tab:v3}
-\footnotesize
+\small
 \setlength{\tabcolsep}{2.5pt}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lccc@{}}
@@ -196,42 +202,7 @@ v3oliu2x, final & 0.471 [0.389, 0.563] & 0.324 & 16.54 \\
 \end{adjustbox}
 \end{table}
 
-\begin{table*}[!t]
-\centering
-\caption{Automatic domain adaptation on fold \emph{video2} (aspect-preserving inference, clean inputs).
-Brackets: 95\% bootstrap CI. CF of ground truth: 47.7 on \code{vn\_test\_clean}.}
-\label{tab:vn}
-\footnotesize
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lrrcccccc@{}}
-\toprule
-Model & Params & T4 ms & COCO LPIPS\down/FID\down & ViCoW LPIPS\down & VN LPIPS\down/hue\up & \code{mask\_green\_acc}\up & mask hue\up & mask $\Delta E_{ab}$\down \\
-\midrule
-A2 (COCO only) & 24.5M & 21.0 & 0.168 / 10.40 & 0.262 & 0.203 / 0.463 & 0.050 [0.028, 0.078] & 0.033 & 38.15 \\
-v2 (VN + 50\% COCO, noisy) & 24.5M & 23.3 & -- / 11.62 & 0.157 & 0.177 / 0.517 & 0.115 [0.076, 0.163] & 0.073 & 18.25 \\
-v3 clean data, EMA & 24.5M & 27.1 & -- / 10.58 & 0.173 & 0.180 / 0.520 & 0.198 [0.142, 0.261] & 0.114 & 21.12 \\
-v3 + olive$\times$2 (v3oliu2x), EMA & 24.5M & 27.1 & 0.169 / 10.75 & 0.176 & 0.182 / 0.527 & 0.419 [0.338, 0.511] & 0.277 & 17.61 \\
-\rowcolor{best} \textbf{v4 CLIP + self-attn, EMA} & 25.6M & 31.0 & 0.163 / 11.14 & 0.163 & 0.179 / 0.573 & \textbf{0.602} [0.527, 0.686] & 0.402 & 13.68 \\
-v4 CLIP + self-attn, final & 25.6M & 31.0 & -- & 0.162 & 0.179 / 0.581 & 0.618 [0.543, 0.702] & 0.414 & 13.27 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table*}
-
-\begin{figure*}[!t]
-\centering
-\gridlabels{5}{0.76\textwidth}{GT & v3oliu2x EMA & v4 CLIP best & v4 CLIP EMA & v4 CLIP final}
-\includegraphics[width=0.76\textwidth]{crop_fig13.jpg}\\[2pt]
-{\footnotesize (a) Uniform test photos (rows: tv1\_3196, 3203, 3320, 3321)}\\[4pt]
-\includegraphics[width=0.76\textwidth]{crop_fig14.jpg}\\[2pt]
-{\footnotesize (b) Frames of the held-out film \emph{Vào Nam ra Bắc} (\emph{video2})}
-\caption{Automatic results, v3oliu2x vs.\ v4 CLIP. (a) On the same four uniform photos as
-Fig.~\ref{fig:v3}, v4 removes split-colored shoulders and turns dark indoor uniforms from navy to olive.
-(b) On the held-out film, v4 removes false cyan/green casts and keeps the muted film palette.}
-\label{fig:v4}
-\end{figure*}
-
-\subsection{Adapting to Vietnamese data: A2 $\rightarrow$ v4}\label{sec:v4}
+\subsubsection{Adapting to Vietnamese data: A2 $\rightarrow$ v4}\label{sec:v4}
 Table~\ref{tab:vn} follows the uniform metric through the Vietnamese adaptation. v2 (Vietnamese photos plus
 50\% COCO) cured forgetting and won 6 of 7 Vietnamese categories, but uniforms stayed brown, red or blue
 (\code{mask\_green\_acc} 0.115). Cleaning the data and repeating the 178 clean olive-uniform photos twice (v3)
@@ -244,11 +215,49 @@ attention layers were trained (10$\times$ learning rate), then everything was fi
 $1.5{\times}10^{-5}$ with a wider contrast augmentation (0.82--1.38, L shift 0.07) learned from the archival
 case of Section~\ref{sec:archival}. Training was smooth: D loss stayed at 0.467--0.533 and the validation score rose in every
 epoch (0.332$\rightarrow$0.392), for 1.52 GPU-hours. On ViCoW, v4 is the first model of the lineage that beats
-the gray image (LPIPS 0.162 vs.\ 0.173), with the best $\Delta$CF of all models (8.9).
+the gray image (LPIPS 0.163 for the deployed EMA weights and 0.162 for the final weights, vs.\ 0.173), with the
+lowest $\Delta$CF of the lineage (9.0 EMA, 8.9 final). Unless marked ``final'', all v4 numbers in this report
+refer to the deployed EMA weights.
 
-\begin{figure}[!ht]
+\begin{table}[H]
 \centering
-\includegraphics[width=\linewidth]{chart01_uniform_progression_auto.png}
+\caption{Automatic domain adaptation on fold \emph{video2} (aspect-preserving inference, clean inputs).
+Brackets: 95\% bootstrap CI. CF of ground truth: 47.7 on \code{vn\_test\_clean}.}
+\label{tab:vn}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrcccccc@{}}
+\toprule
+Model & Params & \makecell{T4\\ms} & \makecell{COCO\\LPIPS\down/FID\down} & \makecell{ViCoW\\LPIPS\down} & \makecell{VN\\LPIPS\down/hue\up} & \makecell{\code{mask\_green\_acc}\up\\{[95\% CI]}} & \makecell{mask\\hue\up} & \makecell{mask\\$\Delta E_{ab}$\down} \\
+\midrule
+A2 (COCO only) & 24.5M & 21.0 & 0.168 / 10.40 & 0.262 & 0.203 / 0.463 & 0.050 [0.028, 0.078] & 0.033 & 38.15 \\
+\makecell[l]{v2 (VN + 50\% COCO,\\ noisy data)} & 24.5M & 23.3 & -- / 11.62 & 0.157 & 0.177 / 0.517 & 0.115 [0.076, 0.163] & 0.073 & 18.25 \\
+v3 clean data, EMA & 24.5M & 27.1 & -- / 10.58 & 0.173 & 0.180 / 0.520 & 0.198 [0.142, 0.261] & 0.114 & 21.12 \\
+\makecell[l]{v3 + olive$\times$2\\ (v3oliu2x), EMA} & 24.5M & 27.1 & 0.169 / 10.75 & 0.176 & 0.182 / 0.527 & 0.419 [0.338, 0.511] & 0.277 & 17.61 \\
+\rowcolor{best} \makecell[l]{\textbf{v4 CLIP +}\\ \textbf{self-attn, EMA}} & 25.6M & 31.0 & 0.163 / 11.14 & 0.163 & 0.179 / 0.573 & \textbf{0.602} [0.527, 0.686] & 0.402 & 13.68 \\
+\makecell[l]{v4 CLIP +\\ self-attn, final} & 25.6M & 31.0 & -- & 0.162 & 0.179 / 0.581 & 0.618 [0.543, 0.702] & 0.414 & 13.27 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\gridlabels{5}{0.68\linewidth}{GT & v3oliu2x EMA & v4 CLIP best & v4 CLIP EMA & v4 CLIP final}
+\includegraphics[width=0.68\linewidth]{crop_fig13.jpg}\\[2pt]
+{\footnotesize (a) Uniform test photos (rows: tv1\_3196, 3203, 3320, 3321)}\\[4pt]
+\includegraphics[width=0.68\linewidth]{crop_fig14.jpg}\\[2pt]
+{\footnotesize (b) Frames of the held-out film \emph{Vào Nam ra Bắc} (\emph{video2})}
+\caption{Automatic results, v3oliu2x vs.\ v4 CLIP. (a) On the same four uniform photos as
+Fig.~\ref{fig:v3}, v4 removes split-colored shoulders and turns dark indoor uniforms from navy to olive.
+(b) On the held-out film, v4 removes false cyan/green casts and keeps the muted film palette.}
+\label{fig:v4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{chart01_uniform_progression_auto.png}
 \caption{Olive-uniform accuracy across all project stages, with 95\% CIs. Bars after the dashed line exceed the
 0.60 target.}
 \label{fig:progress}
@@ -260,9 +269,10 @@ The gain is not limited to uniforms: v4 improves hue accuracy in every one of th
 
 \begin{table}[H]
 \centering
-\caption{Hue accuracy\up\ per Vietnamese category, v3oliu2x (EMA) vs.\ v4 CLIP (final).}
+\caption{Hue accuracy\up\ per Vietnamese category, v3oliu2x (EMA) vs.\ v4 CLIP (final weights; the per-category
+breakdown was recorded for the final weights only).}
 \label{tab:cat}
-\footnotesize
+\small
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -281,46 +291,49 @@ Traditional attire & 0.473 & 0.502 & +0.029 \\
 \end{adjustbox}
 \end{table}
 
-\subsection{Axis B: does Stage R help?}
+\subsubsection{Axis B: does Stage R help?}
 To isolate the value of restoration we evaluated all four combinations of \{no R, R\} $\times$
 \{C trained on clean inputs, C trained with 50\% damaged inputs\} (Table~\ref{tab:axisB},
 Fig.~\ref{fig:axisB}). On damaged inputs, training C to tolerate damage alone helps little (FID
 $50.49\rightarrow48.05$) because scratches stay in the luminance that is copied to the output; adding Stage R
-cuts FID by 11.17 points to 39.32, ten points better than DDColor-large (49.20). On damage types never seen in
+lowers FID by 8.57 points (50.49$\rightarrow$41.92) with the clean-trained C\textsubscript{clean}, and by 11.17
+points (50.49$\rightarrow$39.32) when combined with the damage-aware C\textsubscript{deg}; both are better than
+DDColor-large (49.20). On damage types never seen in
 training (stain, vignette), Stage R still raises luminance PSNR by +1.75 to +3.00\,dB. On clean inputs
 Stage R is almost an identity (42.6--49.5\,dB), and R + C\textsubscript{clean} keeps the clean uniform
-accuracy unchanged (0.419), whereas C\textsubscript{deg} loses clean accuracy. We therefore deploy Stage R with
+accuracy unchanged (0.419), whereas C\textsubscript{deg} lowers it (0.419$\rightarrow$0.320, and 0.324 with R). We therefore deploy Stage R with
 the clean-trained Stage C and make Stage R a switch in the demo.
 Stage R itself is cheap: it was trained on 23{,}270 images (COCO, ViCoW fold 1 and \code{vn\_train\_clean})
 for 3.0 hours (8.6 epochs, 12{,}523 iterations), and the damage-aware C\textsubscript{deg} needed another
 0.78 hours.
 
-\begin{table*}[!t]
+\begin{table}[H]
 \centering
 \caption{Generalisation of Stage R to unseen damage: luminance quality of C\textsubscript{clean} $\rightarrow$
 R+C on degraded test images containing only seen damage types vs.\ images containing the held-out stain/vignette.}
 \label{tab:holdout}
-\footnotesize
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lcccccc@{}}
+\small
+\begin{tabular}{@{}llrccc@{}}
 \toprule
-& \multicolumn{3}{c}{Seen damage only} & \multicolumn{3}{c}{With held-out stain / vignette} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Test set ($n$ seen / held-out) & PSNR-L (dB)\up & SSIM-L\up & LPIPS\down & PSNR-L (dB)\up & SSIM-L\up & LPIPS\down \\
+Test set & Damage & $n$ & PSNR-L (dB)\up & SSIM-L\up & LPIPS\down \\
 \midrule
-COCO (1{,}189 / 3{,}605) & 21.49$\rightarrow$26.04 (+4.55) & 0.703$\rightarrow$0.822 & 0.447$\rightarrow$0.344 & 19.04$\rightarrow$21.00 (+1.96) & 0.670$\rightarrow$0.777 & 0.475$\rightarrow$0.375 \\
-ViCoW \emph{video2} (121 / 414) & 20.73$\rightarrow$27.99 (+7.26) & 0.665$\rightarrow$0.857 & 0.526$\rightarrow$0.303 & 19.31$\rightarrow$22.31 (+3.00) & 0.685$\rightarrow$0.811 & 0.486$\rightarrow$0.319 \\
-\code{vn\_test\_clean} (118 / 316) & 21.82$\rightarrow$26.13 (+4.31) & 0.721$\rightarrow$0.837 & 0.439$\rightarrow$0.339 & 18.88$\rightarrow$20.63 (+1.75) & 0.692$\rightarrow$0.795 & 0.482$\rightarrow$0.375 \\
+COCO & seen only & 1{,}189 & 21.49$\rightarrow$26.04 (+4.55) & 0.703$\rightarrow$0.822 & 0.447$\rightarrow$0.344 \\
+ & with stain / vignette & 3{,}605 & 19.04$\rightarrow$21.00 (+1.96) & 0.670$\rightarrow$0.777 & 0.475$\rightarrow$0.375 \\
+\midrule
+ViCoW \emph{video2} & seen only & 121 & 20.73$\rightarrow$27.99 (+7.26) & 0.665$\rightarrow$0.857 & 0.526$\rightarrow$0.303 \\
+ & with stain / vignette & 414 & 19.31$\rightarrow$22.31 (+3.00) & 0.685$\rightarrow$0.811 & 0.486$\rightarrow$0.319 \\
+\midrule
+\code{vn\_test\_clean} & seen only & 118 & 21.82$\rightarrow$26.13 (+4.31) & 0.721$\rightarrow$0.837 & 0.439$\rightarrow$0.339 \\
+ & with stain / vignette & 316 & 18.88$\rightarrow$20.63 (+1.75) & 0.692$\rightarrow$0.795 & 0.482$\rightarrow$0.375 \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
-\end{table*}
+\end{table}
 
 \begin{table}[H]
 \centering
 \caption{Axis B $2{\times}2$ ablation (Stage C = v3oliu2x). Deg.: degraded inputs.}
 \label{tab:axisB}
-\footnotesize
+\small
 \setlength{\tabcolsep}{2.4pt}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lccccc@{}}
@@ -342,18 +355,18 @@ R + C\textsubscript{deg} & 39.32 & 0.327 & 0.321 & 12.28 & 0.324 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{chart02_axis_b_2x2_degraded.png}
+\includegraphics[width=0.75\linewidth]{chart02_axis_b_2x2_degraded.png}
 \caption{Axis B on degraded inputs: FID on COCO (left) and LPIPS on COCO and ViCoW (right).}
 \label{fig:axisB}
 \end{figure}
 
-\begin{figure*}[!t]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.9\textwidth]{crop_fig08.jpg}
+\includegraphics[width=0.85\linewidth]{crop_fig08.jpg}
 \caption{Stage R on film frames (4 of the 8 examples). Left column: input with simulated scratches, dust,
 grain and fading. Stage R removes the damage without changing faces.}
 \label{fig:stager-vis}
-\end{figure*}
+\end{figure}
 
 Table~\ref{tab:holdout} separates damage types Stage R saw during training from the two held-out types.
 On seen damage it adds 4.3--7.3\,dB of luminance PSNR; on stain and vignette, never seen in training, the gain
@@ -362,37 +375,7 @@ picture: Stage R does not invent facial details (Fig.~\ref{fig:stager-vis}), and
 slightly red/purple in dark regions, because v3oliu2x had no global context and R's smoother output amplifies
 that bias. This again pointed to v4.
 
-\begin{table*}[!t]
-\centering
-\caption{DDColor, fine-tuned DDColor-VN and our models on fold \emph{video2} (clean inputs). Ground-truth CF:
-47.7 on \code{vn\_test\_clean}, 51.1 on \code{bodoi\_oliu}.}
-\label{tab:ddcvn}
-\footnotesize
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lrrccccc@{}}
-\toprule
-Model & Params & T4 ms & COCO LPIPS\down / FID\down & ViCoW LPIPS\down / $\Delta$CF\down / hue\up & VN hue\up / CF & \code{mask\_green\_acc}\up [95\% CI] & uniform CF \\
-\midrule
-DDColor-tiny (512) & 55.0M & 141.7 & 0.152 / 10.58 & 0.226 / 15.4 / 0.290 & 0.606 / 42.8 & 0.081 [0.042, 0.130] & 49.9 \\
-DDColor-VN EMA (256) & 55.0M & 43.9 & 0.131 / 9.87 & 0.148 / 11.6 / 0.260 & 0.565 / 29.4 & 0.074 [0.028, 0.131] & 29.3 \\
-DDColor-VN EMA (512) & 55.0M & 139.7 & 0.142 / 11.26 & 0.157 / 12.9 / 0.243 & 0.588 / 26.5 & 0.091 [0.044, 0.148] & 29.6 \\
-v3oliu2x EMA & 24.5M & 23.3 & 0.169 / 10.75 & 0.176 / 9.0 / 0.276 & 0.527 / 45.2 & 0.419 [0.338, 0.511] & 48.1 \\
-\rowcolor{best} v4 CLIP EMA & 25.6M & 31.0 & 0.163 / 11.14 & 0.163 / 9.0 / 0.281 & 0.573 / 46.1 & 0.602 [0.527, 0.686] & 48.6 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table*}
-
-\begin{figure*}[!t]
-\centering
-\gridlabels{5}{0.9\textwidth}{GT & DDColor-tiny & DDColor-VN (256) & DDColor-VN (512) & v3oliu2x (ours)}
-\includegraphics[width=0.9\textwidth]{crop_fig11.jpg}
-\caption{DDColor before and after fine-tuning on our data vs.\ our cGAN (rows: tv1\_0012, 3196, 3204, 3320).
-DDColor-VN no longer paints blue uniforms but becomes pale.}
-\label{fig:ddcvn}
-\end{figure*}
-
-\subsection{Fair comparison with a fine-tuned DDColor}
+\subsubsection{Fair comparison with a fine-tuned DDColor}
 To check that our gains do not come only from the data, we fine-tuned DDColor-tiny on exactly the same training
 set with the v3oliu2x recipe (800-iteration discriminator warm-up, then 4 joint epochs with learning rates
 $2{\times}10^{-6}$ / $2{\times}10^{-5}$, AMP and EMA; 2.15 GPU-hours). Table~\ref{tab:ddcvn} and
@@ -405,22 +388,53 @@ larger than the GAN term ($\sim$0.135), so this reflects our fine-tuning recipe 
 itself. Our v4 is 4.5$\times$ faster than DDColor at 512\,px with 2.2$\times$ fewer trainable parameters
 (Fig.~\ref{fig:pareto}).
 
+\begin{table}[H]
+\centering
+\caption{DDColor, fine-tuned DDColor-VN and our models on fold \emph{video2} (clean inputs). Ground-truth CF:
+47.7 on \code{vn\_test\_clean}, 51.1 on \code{bodoi\_oliu}.}
+\label{tab:ddcvn}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrccccc@{}}
+\toprule
+Model & Params & \makecell{T4\\ms} & \makecell{COCO\\LPIPS\down / FID\down} & \makecell{ViCoW\\LPIPS\down / $\Delta$CF\down / hue\up} & \makecell{VN\\hue\up / CF} & \makecell{\code{mask\_green\_acc}\up\\{[95\% CI]}} & \makecell{uniform\\CF} \\
+\midrule
+DDColor-tiny (512) & 55.0M & 141.7 & 0.152 / 10.58 & 0.226 / 15.4 / 0.290 & 0.606 / 42.8 & 0.081 [0.042, 0.130] & 49.9 \\
+DDColor-VN EMA (256) & 55.0M & 43.9 & 0.131 / 9.87 & 0.148 / 11.6 / 0.260 & 0.565 / 29.4 & 0.074 [0.028, 0.131] & 29.3 \\
+DDColor-VN EMA (512) & 55.0M & 139.7 & 0.142 / 11.26 & 0.157 / 12.9 / 0.243 & 0.588 / 26.5 & 0.091 [0.044, 0.148] & 29.6 \\
+v3oliu2x EMA & 24.5M & 27.1 & 0.169 / 10.75 & 0.176 / 9.0 / 0.276 & 0.527 / 45.2 & 0.419 [0.338, 0.511] & 48.1 \\
+\rowcolor{best} v4 CLIP EMA & 25.6M & 31.0 & 0.163 / 11.14 & 0.163 / 9.0 / 0.281 & 0.573 / 46.1 & 0.602 [0.527, 0.686] & 48.6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\gridlabels{5}{0.68\linewidth}{GT & DDColor-tiny & DDColor-VN (256) & DDColor-VN (512) & v3oliu2x (ours)}
+\includegraphics[width=0.68\linewidth]{crop_fig11.jpg}
+\caption{DDColor before and after fine-tuning on our data vs.\ our cGAN (rows: tv1\_0012, 3196, 3204, 3320).
+DDColor-VN no longer paints blue uniforms but becomes pale.}
+\label{fig:ddcvn}
+\end{figure}
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{chart04_speed_vs_accuracy_pareto_auto.png}
+\includegraphics[width=0.75\linewidth]{chart04_speed_vs_accuracy_pareto_auto.png}
 \caption{Speed (ms per image on T4) vs.\ uniform accuracy. Our models occupy the fast and accurate corner.}
 \label{fig:pareto}
 \end{figure}
 
-\begin{figure*}[!t]
+\subsubsection{Real archival photographs}\label{sec:archival}
+On a genuine 1940s--1950s portrait, the raw v4 output shows neon cyan and yellow blotches (Fig.~\ref{fig:archival}b).
+Tone alignment with flip-TTA removes them without retraining and without any user input (c). Because no color ground truth exists for such photos, this result is qualitative only.
+
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.75\textwidth]{fig16_archival_auto.jpg}
+\includegraphics[width=0.85\linewidth]{fig16_archival_auto.jpg}
 \caption{Real archival portrait: (a) input, (b) raw v4 with out-of-distribution neon artifacts, (c) with
 archival tone alignment and flip-TTA (automatic).}
 \label{fig:archival}
-\end{figure*}
-
-\subsection{Real archival photographs}\label{sec:archival}
-On a genuine 1940s--1950s portrait, the raw v4 output shows neon cyan and yellow blotches (Fig.~\ref{fig:archival}b).
-Tone alignment with flip-TTA removes them without retraining and without any user input (c). Because no color ground truth exists for such photos, this result is qualitative only.
+\end{figure}
 

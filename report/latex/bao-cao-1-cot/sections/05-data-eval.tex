@@ -1,14 +1,18 @@
-\section{Data and evaluation protocol}\label{sec:data}
+\section{EXPERIMENTS}\label{ch:exp}
+
+\subsection{Experimental settings}\label{sec:data}
+
+\subsubsection{Datasets}
 
 Historical B/W photos have no color ground truth, so all quantitative results are measured on real color
 photos converted to gray, using the three sources in Table~\ref{tab:data}. Real archival photos are judged
-visually (Section~\ref{sec:archival} and Section~7).
+visually (Sections~\ref{sec:archival} and~\ref{sec:visual}).
 
 \begin{table}[H]
 \centering
 \caption{Datasets and how they are used.}
 \label{tab:data}
-\footnotesize
+\small
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 Dataset & Content and split \\
@@ -23,7 +27,8 @@ Degraded test & Fixed seed 2026. Six damage types seen by Stage R, plus held-out
 \end{tabularx}
 \end{table}
 
-\textit{Metrics.} We report LPIPS~\cite{lpips} (perceptual distance, lower is better), FID~\cite{fid} (COCO
+\subsubsection{Metrics}
+We report LPIPS~\cite{lpips} (perceptual distance, lower is better), FID~\cite{fid} (COCO
 only, $N=4{,}794$), PSNR/SSIM on the luminance for Stage R, and the Hasler--S\"usstrunk colorfulness CF and its
 error $\Delta$CF$=|\mathrm{CF}_{\mathrm{pred}}-\mathrm{CF}_{\mathrm{gt}}|$~\cite{colorfulness}. Because LPIPS
 and L1 reward gray outputs (on ViCoW, the gray image itself scores 0.173 and beats DDColor-large at 0.194),
@@ -33,7 +38,8 @@ of hue, and \code{mask\_green\_acc}, the share of uniform pixels inside the 35 v
 predicted olive/green. Unless stated otherwise, Stage C is evaluated on fold \emph{video2} with
 aspect-preserving inference (short side 286).
 
-\textit{ViCoW folds.} The four films contribute 700, 535, 225 and 436 frames (1{,}896 in total). Table~\ref{tab:lofo}
+\subsubsection{ViCoW folds}
+The four films contribute 700, 535, 225 and 436 frames (1{,}896 in total). Table~\ref{tab:lofo}
 lists the four leave-one-film-out folds; v1 and v2 were evaluated on all four, later stages on fold
 \emph{video2}. All processed data (1.41\,GB, JPEG quality 95 without chroma subsampling, seed 2026) were
 prepared once on a Kaggle CPU kernel in about 20 minutes and shared as Kaggle datasets, so every training
@@ -44,7 +50,7 @@ were dropped.
 \centering
 \caption{ViCoW leave-one-film-out folds (number of frames).}
 \label{tab:lofo}
-\footnotesize
+\small
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Test film & Train & Val & Test \\
@@ -57,10 +63,12 @@ video4 \emph{Hà Nội 12 ngày đêm} & 1{,}314 & 146 & 436 \\
 \end{tabular}
 \end{table}
 
-\textit{Seed noise floor.} Two seeds of A0 differ by 0.001 COCO LPIPS, 2.4 FID, 3.3 $\Delta$CF and 0.010--0.018
+\subsubsection{Seed noise floor}
+Two seeds of A0 differ by 0.001 COCO LPIPS, 2.4 FID, 3.3 $\Delta$CF and 0.010--0.018
 ViCoW LPIPS; differences below these values are not reported as improvements.
 
-\textit{Uniform masks.} A mask pixel must be in the DeepLabV3 \emph{person} region and inside the uniform
+\subsubsection{Uniform masks}
+A mask pixel must be in the DeepLabV3 \emph{person} region and inside the uniform
 color range $a<-2.5$, chroma $>4$, hue $88^{\circ}$--$225^{\circ}$. The range was widened after we found that
 indoor K08 officer uniforms have chroma 4--15 and hue $160^{\circ}$--$220^{\circ}$, which the first threshold
 missed. All 35 masks were checked by eye.

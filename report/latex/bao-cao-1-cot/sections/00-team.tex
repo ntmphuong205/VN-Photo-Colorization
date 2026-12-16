@@ -1,0 +1,73 @@
+% Team members and contributions (content written by the team, 16/12)
+\section*{TEAM MEMBERS AND CONTRIBUTIONS}
+\addcontentsline{toc}{section}{TEAM MEMBERS AND CONTRIBUTIONS}
+\newcommand{\tb}[1]{\begin{minipage}[t]{\hsize}\raggedright\setlength{\parskip}{0pt}\begin{itemize}[nosep,leftmargin=0.9em,label=\textbullet,itemsep=1pt]#1\end{itemize}\vspace{3pt}\end{minipage}}
+{\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{2.6cm}c>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\textbf{No} & \textbf{Name} & \textbf{Student ID} & \textbf{Task} & \textbf{Contribution} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No} & \textbf{Name} & \textbf{Student ID} & \textbf{Task} & \textbf{Contribution} \\
+\midrule
+\endhead
+1 & Phạm Hiền Minh & 20235977 &
+\tb{\item Collect Vietnamese color photos
+\item Filter, label and split the data
+\item Build uniform masks} &
+\tb{\item 2,775 photos, 7 categories
+\item Split by event (train 2,165 / val 156 / test 454), so near-identical photos never land on both sides
+\item 235 clean olive-uniform photos found among 950 labelled uniform photos
+\item 35 hand-checked uniform masks
+\item No test photo leaks into training (0/454)} \\
+\midrule
+2 & Phạm Đức Duy & 20235588 &
+\tb{\item Re-implement pix2pix (A0)
+\item Improve it step by step (A1, A2)} &
+\tb{\item A2 as good as DDColor-tiny (FID 10.1 vs 10.6)
+\item 2.2$\times$ smaller and 6.7$\times$ faster
+\item A2 is the base of every later model} \\
+\midrule
+3 & Nguyễn Thị Minh Phương & 20235989 &
+\tb{\item Extra tests A3, A4, A2+SN (rejected)
+\item First Vietnamese models v1, v2
+\item Color fixes C1--C6
+\item Pipeline audit (0013)
+\item Clean-data model v3
+\item Compile the project documents} &
+\tb{\item Found why A4 looks pale
+\item v2 stopped the model forgetting normal photos
+\item Audit found the 4 real causes of wrong uniform colors, mainly dirty data
+\item v3 on clean data: 0.198
+\item Collected and organised the team's documents into the final report} \\
+\midrule
+4 & Nguyễn Thuỳ Linh & 20235965 &
+\tb{\item v3oliu2x (olive photos $\times$2)
+\item v4 (CLIP + self-attention)
+\item Pick the EMA checkpoint
+\item Build the final system and demo} &
+\tb{\item Uniform accuracy 0.198 $\rightarrow$ 0.419 $\rightarrow$ 0.602, fully automatic
+\item CLIP adds only 3.9\,ms per image
+\item Fixed neon colors on real archive photos (tone alignment + flip-TTA)
+\item Final Stage R + v4 system and Gradio demo} \\
+\midrule
+5 & Trần Lê Minh & 20235979 &
+\tb{\item Restoration model (Stage R)
+\item 2$\times$2 test with and without Stage R} &
+\tb{\item Small model (7.75M), no GAN, so it does not invent details
+\item Damaged photos: FID 50.49 $\rightarrow$ 41.92
+\item Clean photos stay unchanged (0.419)} \\
+\midrule
+6 & Hà Mai Trang & 20236001 &
+\tb{\item Design the evaluation protocol and metrics
+\item Benchmark against DDColor / DDColor-VN
+\item Visual analysis of best and worst cases} &
+\tb{\item Showed LPIPS rewards gray images (gray image 0.173 beats DDColor-large 0.194)
+\item Added two color metrics: \code{hue\_acc} and \code{mask\_green\_acc}
+\item Retrained DDColor on our data for a fair test: uniforms only 0.091 vs 0.602 for ours
+\item Usage guide: which photo types the model handles well or badly} \\
+\bottomrule
+\end{longtable}}

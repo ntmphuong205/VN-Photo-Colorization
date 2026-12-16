@@ -1,4 +1,4 @@
-\section{Introduction}
+\section*{INTRODUCTION}\addcontentsline{toc}{section}{INTRODUCTION}\markboth{}{}
 
 Black-and-white photographs of twentieth-century Vietnam are an important visual record, but most of the
 surviving prints and scans are physically damaged. Colorizing them is attractive for museums, teaching and
@@ -21,39 +21,6 @@ LPIPS and L1 reward pale, ``safe'' outputs, so a model can look good on paper an
 blotches at inference time.
 \end{enumerate}
 
-\begin{figure*}[!t]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[node distance=0.45cm and 0.42cm]
-  % input
-  \node[blk,fill=gray!15,minimum width=1.7cm] (in) {Damaged B/W\\photo};
-  \node[blk,fill=gray!8,right=of in,minimum width=1.4cm] (lab) {RGB$\rightarrow$Lab\\keep $L_{\mathrm{deg}}$};
-  % stage R
-  \node[blk,fill=stageR!15,draw=stageR,right=of lab,minimum width=2.4cm,minimum height=1.25cm] (R)
-       {\textbf{Stage R}\\NAFNet restorer\\7.75M, no GAN\\$\hat L = L_{\mathrm{deg}}+f_\phi(L_{\mathrm{deg}})$};
-  \node[blk,fill=yellow!12,right=of R,minimum width=2.1cm,minimum height=1.25cm] (align)
-       {Archival tone\\alignment\\(only if std$(L)>0.25$)\\$\tilde L$};
-  % stage C
-  \node[blk,fill=stageC!15,draw=stageC,right=of align,minimum width=3.0cm,minimum height=1.25cm] (C)
-       {\textbf{Stage C (A2-VN v4)}\\ResNet34 U-Net\\+ frozen CLIP ViT-B/16 (FiLM)\\+ self-attention};
-  \node[blk,fill=gray!8,right=of C,minimum width=1.6cm] (merge) {Lab merge\\$(\hat L,\widehat{ab})$\\$\rightarrow$ RGB};
-  \node[blk,fill=gray!15,right=of merge,minimum width=1.4cm] (out) {Color\\photo};
-  \node[blk,fill=gray!5,dashed,below=0.35cm of C,minimum width=3.0cm,minimum height=0.5cm] (tta) {Flip-TTA (optional, demo)};
-  \draw[arr] (in) -- (lab);
-  \draw[arr] (lab) -- (R);
-  \draw[arr] (R) -- (align);
-  \draw[arr] (align) -- (C);
-  \draw[arr] (C) -- node[above,lab]{$\widehat{ab}$} (merge);
-  \draw[arr] (merge) -- (out);
-  \draw[darr] (tta) -- (C);
-  % skip L-hat straight to merge
-  \draw[arr,stageR] (R.south) -- ++(0,-1.55) -| node[pos=0.25,below,lab,text=stageR]{restored $\hat L$ is reused unchanged for the output (sharp details are never re-generated)} (merge.south);
-\end{tikzpicture}}
-\caption{Final system (decision 0019). Stage R cleans the luminance; Stage C predicts only the two color
-channels $ab$; the output reuses the restored $\hat L$, so faces and text are never redrawn.}
-\label{fig:pipeline}
-\end{figure*}
-
 This report describes how a six-member team built and evaluated a system that addresses these problems.
 Because this is a course project, we put as much weight on the \emph{process} as on the final numbers:
 every design choice was written down as a numbered decision record (0001--0019), every change was tested
@@ -67,6 +34,27 @@ and labelled for uniforms, together with 35 verified uniform masks for a targete
 \item a controlled path from pix2pix to the final Stage C (A0 $\rightarrow$ A2 $\rightarrow$ v2 $\rightarrow$
 v3 $\rightarrow$ v4) that raises automatic uniform accuracy from 0.050 to 0.602 at 31 ms per image;
 \item a visual audit of the best and worst images per data type, which shows on which kinds of photo the
-automatic result can be trusted and where it still fails (Section~7).
+automatic result can be trusted and where it still fails (Section~\ref{sec:visual}).
 \end{itemize}
 
+The rest of this report is organized as follows. Chapter~\ref{ch:related} reviews related work on
+colorization, old photo restoration and global conditioning. Chapter~\ref{ch:process} describes how the team
+worked and how the Vietnamese dataset was built. Chapter~\ref{ch:method} presents Stage R, Stage C and the
+archival tone alignment. Chapter~\ref{ch:exp} gives the experimental settings, the results of every step from
+A0 to v4 and the visual audit. Chapter~\ref{ch:system} covers the demo system, its limitations and the
+lessons we learned, and Chapter~\ref{ch:concl} concludes with future work.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{framework_v4.png}
+\caption{\textbf{Overview of the proposed A2-VN v4 framework and incremental ablation path.}
+\textbf{Top:} step-by-step progression from vanilla pix2pix (A0) to A2-VN v4 under our one-change-per-step
+protocol. \textbf{Middle:} two-stage inference pipeline combining a GAN-free luminance restorer
+(\textbf{Stage R}, 7.75M-parameter NAFNet predicting the residual $\hat L=\mathrm{clip}(L_{\mathrm{deg}}+\delta)$),
+optional archival tone alignment for high-contrast prints (std$(L)>0.25$), and a semantic-aware conditional GAN
+colorizer (\textbf{Stage C}, 25.6M trainable parameters) conditioned on a frozen CLIP ViT-B/16 backbone via
+zero-initialised global--spatial FiLM modulation (\code{CLIPContextFusion}) at strides $/16$ and $/32$ and
+self-attention at decoder stride $/8$. The output reuses the restored $\hat L$, so faces and text are never
+redrawn. \textbf{Bottom:} two-phase warm-start training objective and schedule.}
+\label{fig:pipeline}
+\end{figure}

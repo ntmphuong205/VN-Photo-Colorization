@@ -1,0 +1,73 @@
+\section{BACKGROUND AND RELATED WORK}\label{ch:related}
+
+Our system touches three lines of work: automatic colorization of a gray image, restoration of damaged
+photographs, and ways of injecting global context into a convolutional generator. This chapter reviews each
+line briefly and states, at the end of each part, what we take from it and where our setting differs.
+
+\subsection{Automatic colorization}
+
+\paragraph{CNN-based colorization.} Most learning-based colorizers work in the CIE Lab space: the network
+sees the lightness $L$ and predicts the two chroma channels $ab$. Iizuka \textit{et al.}~\cite{iizuka2016}
+fuse a global feature, learned jointly with scene classification, into a local feature map, so that the scene
+type guides the colors of each region. Larsson \textit{et al.}~\cite{larsson2016} combine low-level and
+semantic features and predict a per-pixel color histogram, because many objects have several plausible
+colors. Zhang \textit{et al.}~\cite{zhang2016} make the same point more strongly: they quantize the $ab$ plane
+into bins and train with a re-weighted classification loss, since plain regression towards the mean color
+gives pale, grayish results. We meet exactly this ``gray bias'' in our own experiments: LPIPS and L1 favor
+desaturated outputs (Chapter~\ref{ch:exp}), which is why we add colorfulness and a uniform-specific metric.
+
+\paragraph{GAN-based colorization.} Pix2pix~\cite{pix2pix} treats colorization as one case of conditional
+image-to-image translation: a U-Net generator, a PatchGAN discriminator that judges local patches, and an L1
+term that keeps the output close to the target. DeOldify~\cite{deoldify}, an open-source project aimed at old
+photos, popularized ``NoGAN'' training, in which the generator and critic are first pre-trained separately and
+the adversarial phase is kept short to reduce artifacts. Our Stage C starts from pix2pix (A0) and reuses the
+NoGAN-style warm-up in A1; all later variants keep this conditional GAN backbone.
+
+\paragraph{Transformer and diffusion colorizers.} ColTran~\cite{coltran} first predicts a coarse low-resolution
+coloring with an autoregressive transformer and then upsamples it, which allows several diverse colorings per
+image. CT2~\cite{ct2} turns quantized $ab$ values into ``color tokens'' that attend jointly with image patches.
+ColorFormer~\cite{colorformer} uses a hybrid-attention transformer and a color memory that links semantic
+features to likely colors. DDColor~\cite{ddcolor} adds a query-based color decoder next to the usual pixel
+decoder and currently gives strong results on ImageNet and COCO. Diffusion models such as Palette~\cite{palette}
+and Control Color~\cite{controlcolor} (built on Stable Diffusion, with text, stroke and exemplar control) give
+vivid outputs but are much heavier at inference time, and because they regenerate the image they can change
+fine details. We use DDColor as our strong baseline and also fine-tune it on Vietnamese data
+(Chapter~\ref{ch:exp}); for the final system we prefer a smaller GAN that keeps the input lightness unchanged,
+so faces and text cannot be redrawn.
+
+\subsection{Old photo restoration}
+
+Real old photos are damaged before they are colorized: they have scratches, dust, film grain, blur and
+fading. Wan \textit{et al.}~\cite{oldphoto} restore them by translating between the latent spaces of two
+variational autoencoders (one for old photos, one for clean photos), trained with synthetic pairs; a global
+branch with a partial non-local block handles structured defects such as scratches, and a local branch handles
+noise and blur. DeepRemaster~\cite{deepremaster} remasters old films in a single network that removes noise,
+enhances contrast, raises resolution and colorizes, using temporal convolutions and attention to an arbitrary
+number of reference color images. General restoration networks have also become simpler: NAFNet~\cite{nafnet}
+reaches state-of-the-art denoising and deblurring with a plain U-shaped network that replaces nonlinear
+activation functions by a ``SimpleGate'' multiplication.
+
+Unlike Wan \textit{et al.}, we do not attempt to inpaint large missing areas, and unlike DeepRemaster we work
+on single photographs with no reference images. Our Stage R is a small NAFNet that only predicts a residual on
+the $L$ channel, trained with random synthetic damage and no adversarial loss; keeping restoration and colorization as two
+separate stages lets us measure the effect of each with a $2{\times}2$ ablation (Chapter~\ref{ch:exp}).
+
+\subsection{Global context in convolutional generators}
+
+A U-Net generator sees mostly local neighborhoods, while the right color of a uniform often depends on the
+whole scene. Two simple tools help. FiLM~\cite{film} conditions a network by predicting a per-channel scale
+and shift, $\gamma\odot F+\beta$, from an external signal. Self-attention, as used in SAGAN~\cite{sagan},
+lets every position of a feature map draw on all other positions and so models long-range dependencies. For
+the external signal, CLIP~\cite{clip} provides image features trained on image--text pairs, which carry strong
+scene semantics. Our v4 generator uses only CLIP's frozen image encoder (no text prompts), injects its
+features with zero-initialised FiLM layers at strides $/16$ and $/32$, and adds one self-attention block at
+decoder stride $/8$ (Chapter~\ref{ch:method}).
+
+\subsection{Position of this work}
+
+Published colorizers are trained and tested on clean, modern ImageNet/COCO images. Our target is different
+in three ways: the inputs are damaged prints, the content is Vietnamese (uniforms, traditional attire, rural scenes) and largely
+absent from those datasets, and the main failure we care about, wrong uniform
+colors, is not visible in LPIPS or FID. We therefore combine known parts (a NAFNet restorer, a pix2pix-style
+GAN, CLIP features injected with FiLM, self-attention) and spend most of our effort on a Vietnamese dataset,
+targeted metrics and controlled ablations rather than on a new architecture.
