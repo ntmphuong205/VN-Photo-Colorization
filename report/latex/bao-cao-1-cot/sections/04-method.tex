@@ -120,8 +120,21 @@ and a self-attention block~\cite{sagan} is added in the decoder at $1/8$. All ne
 zero, so at step 0 the v4 model reproduces its parent v3 bit for bit; only 1.10M parameters are added
 (25.6M trainable in total; CLIP's 85.8M weights stay frozen and are not stored in the checkpoint).
 
-Training uses
-$\mathcal L_G = \mathcal L_{\mathrm{cGAN}} + 100\,\|\widehat{ab}-ab\|_1 + 45\,\mathcal L_{\mathrm{VGG}}$.
+As in pix2pix, the discriminator $D$ is conditional: it sees the gray input $L$ concatenated with a color map
+($ab$ or $\widehat{ab}$) and outputs a grid of real/fake logits. Both networks use the vanilla (binary
+cross-entropy) GAN loss:
+\begin{align}
+\mathcal L_D &= -\tfrac12\,\mathbb E\bigl[\log D(L,ab)+\log\bigl(1-D(L,\widehat{ab})\bigr)\bigr],\\
+\mathcal L_G &= -\mathbb E\bigl[\log D(L,\widehat{ab})\bigr] + 100\,\|\widehat{ab}-ab\|_1 + 45\,\mathcal L_{\mathrm{perc}},
+\end{align}
+where $ab$ is normalised as above and the L1 term is a mean over pixels. The perceptual loss compares the
+predicted and ground-truth color images $\hat I,I$ (RGB, ImageNet-normalised) in a frozen ImageNet VGG16-BN:
+\begin{equation}
+\mathcal L_{\mathrm{perc}}=\sum_{k=1}^{5} w_k\,\bigl\|\phi_k(\hat I)-\phi_k(I)\bigr\|_1,\qquad
+(w_1,\dots,w_5)=\bigl(\tfrac1{16},\tfrac18,\tfrac14,\tfrac12,1\bigr),
+\end{equation}
+where $\phi_k$ is the output of layer conv$k$\_1 (before batch norm and ReLU). A2 switches the GAN term
+off for its first two epochs (NoGAN warm-up); v4 keeps it on from the start.
 In the first epoch the ResNet34 U-Net is frozen and only the new CLIP-fusion and attention layers learn
 (learning rate $1.5{\times}10^{-4}$); then the whole network is fine-tuned at $1.5{\times}10^{-5}$.
 Checkpoints are selected by \code{hue\_dcf} $=$ hue accuracy $-0.008\,\Delta$CF, because selecting by L1

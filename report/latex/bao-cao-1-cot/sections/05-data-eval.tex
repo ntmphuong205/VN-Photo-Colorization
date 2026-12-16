@@ -32,10 +32,24 @@ We report LPIPS~\cite{lpips} (perceptual distance, lower is better), FID~\cite{f
 only, $N=4{,}794$), PSNR/SSIM on the luminance for Stage R, and the Hasler--S\"usstrunk colorfulness CF and its
 error $\Delta$CF$=|\mathrm{CF}_{\mathrm{pred}}-\mathrm{CF}_{\mathrm{gt}}|$~\cite{colorfulness}. Because LPIPS
 and L1 reward gray outputs (on ViCoW, the gray image itself scores 0.173 and beats DDColor-large at 0.194),
-we added two metrics that check the \emph{right} color:
-\code{hue\_acc}, the share of clearly colored ground-truth pixels (chroma $>15$) predicted within $30^{\circ}$
-of hue, and \code{mask\_green\_acc}, the share of uniform pixels inside the 35 verified masks that are
-predicted olive/green. Unless stated otherwise, Stage C is evaluated on fold \emph{video2} with
+we added two metrics that check the \emph{right} color. They are computed in true Lab units (no
+normalisation) from the chroma $C=\sqrt{a^2+b^2}$ and the hue $h=\operatorname{atan2}(b,a)$; $\Delta h$ is the
+circular hue difference between prediction and ground truth. \code{hue\_acc} is the share of clearly colored
+ground-truth pixels whose predicted color is also colored and has the right hue:
+\begin{equation}
+\mathrm{hue\_acc}=\frac{\bigl|\{p:\ C^{\mathrm{gt}}_p>15,\ C^{\mathrm{pred}}_p>7,\ \Delta h_p<30^{\circ}\}\bigr|}
+{\bigl|\{p:\ C^{\mathrm{gt}}_p>15\}\bigr|}.
+\end{equation}
+\code{mask\_green\_acc} looks only at uniform pixels that are olive in the ground truth,
+$\Omega=\{p\in M:\ a^{\mathrm{gt}}_p<-2.5,\ C^{\mathrm{gt}}_p>4,\ h^{\mathrm{gt}}_p\in[88^{\circ},225^{\circ}]\}$,
+where $M$ is one of the 35 verified uniform masks, and counts how many are predicted green:
+\begin{equation}
+\mathrm{mask\_green\_acc}=\frac{1}{|\Omega|}\bigl|\{p\in\Omega:\ a^{\mathrm{pred}}_p<-2,\ C^{\mathrm{pred}}_p>4,\
+h^{\mathrm{pred}}_p\in[85^{\circ},230^{\circ}]\}\bigr|.
+\end{equation}
+Both are computed per image (an image is skipped when the denominator has fewer than 100 or 25 pixels,
+respectively) and then averaged over images.
+Unless stated otherwise, Stage C is evaluated on fold \emph{video2} with
 aspect-preserving inference (short side 286).
 
 \subsubsection{ViCoW folds}
